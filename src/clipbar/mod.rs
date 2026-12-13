@@ -42,14 +42,15 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 
 const CLASS: PCWSTR = w!("TotthodharaShelfBar");
 
-/// Gap around the bar: to the taskbar below and the screen's sides (DIP).
-const GAP: f32 = 6.0;
+/// Gap above and below the bar (none: it sits flush on the taskbar or dock
+/// and windows end right on it), and to the screen's sides (DIP).
+const GAP: f32 = 0.0;
 const SIDE: f32 = 10.0;
 const RADIUS: f32 = 14.0;
 /// Room inside the bar's ends, and between its parts (DIP).
 const PAD: f32 = 8.0;
-const SPACE: f32 = 6.0;
-const CARD_W: f32 = 184.0;
+const SPACE: f32 = 5.0;
+const CARD_W: f32 = 210.0;
 const CARD_GAP: f32 = 6.0;
 const ARROW_W: f32 = 24.0;
 const BUTTON_W: f32 = 32.0;
@@ -327,10 +328,20 @@ impl ShelfBar {
         let (mon, s) = (self.monitor.rect, self.monitor.scale);
         let mut d = appbar_data(self.hwnd, strip_above(mon, mon.bottom, s, self.height));
         unsafe { SHAppBarMessage(ABM_QUERYPOS, &mut d) };
-        let strip = strip_above(mon, d.rc.bottom, s, self.height);
+        // On a dock that is out, else on Windows' taskbar or the edge.
+        let bottom = crate::taskbar::shelf_floor(mon).map_or(d.rc.bottom, |f| f.min(d.rc.bottom));
+        let strip = strip_above(mon, bottom, s, self.height);
         let mut d = appbar_data(self.hwnd, strip);
         unsafe { SHAppBarMessage(ABM_SETPOS, &mut d) };
         self.strip = Some(strip);
+        // Maximised windows end right on the bar: Windows' hidden taskbar
+        // can leave its old strip held below it.
+        if let Some(work) = monitors::work_area(mon)
+            && work.bottom != strip.top
+            && work.top < strip.top
+        {
+            crate::taskbar::workarea::change(work, RectI { bottom: strip.top, ..work });
+        }
         let r = bar_in(strip, s);
         log::debug(&format!("shelf bar: monitor {mon:?} scale {s}, Windows gave bottom {}, bar {r:?}", d.rc.bottom));
         self.rect = r;
@@ -375,8 +386,8 @@ impl ShelfBar {
             self.scene = sc;
         }
         let (w, h) = self.size_dip();
-        let small = TextStyle { size: 11.5, weight: 600, mono: true, ..TextStyle::default() };
-        let measure = |s: &str| text_width_guess(s, small.size) + 32.0;
+        let small = TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() };
+        let measure = |s: &str| text_width_guess(s, small.size) + 38.0;
         let sc = &self.scene;
         let mut left = Vec::new();
         if sc.show_meters && sc.meters.is_some() {
@@ -384,7 +395,7 @@ impl ShelfBar {
             left.push(measure("100%"));
         }
         for (tag, time) in &sc.clocks {
-            left.push(measure(&format!("{tag} {time}")) + 8.0);
+            left.push(measure(&format!("{tag} {time}")));
         }
         let mut right = Vec::new();
         if sc.show_net && sc.meters.is_some() {
@@ -483,11 +494,15 @@ fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
 
+/// Text in the chips: one size, so icons, tags and values line up.
+const CHIP_TEXT: f32 = 12.5;
+const CHIP_ICON: f32 = 14.0;
+
 fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyph_color: Rgba) {
     p.round_rect(r, CHIP_R, faint(theme.text, 0x10));
-    p.icon(glyph, RectF { x: r.x + 6.0, w: 16.0, ..r }, 12.0, glyph_color);
-    let st = TextStyle { size: 11.5, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
-    p.text(words, RectF { x: r.x + 24.0, w: r.w - 28.0, ..r }, &st);
+    p.icon(glyph, RectF { x: r.x + 7.0, w: 18.0, ..r }, CHIP_ICON, glyph_color);
+    let st = TextStyle { size: CHIP_TEXT, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
+    p.text(words, RectF { x: r.x + 29.0, w: r.w - 33.0, ..r }, &st);
 }
 
 fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, scroll: f32, theme: &Theme) {
@@ -496,20 +511,18 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, scroll: f32, theme: &Theme)
         && let Some(m) = sc.meters
     {
         if let Some(r) = left.next() {
-            chip(p, *r, G_CPU, &format!("{}%", m.cpu), theme, theme.accent);
+            chip(p, *r, G_CPU, &format!("{}%", m.cpu), theme, theme.text);
         }
         if let Some(r) = left.next() {
-            chip(p, *r, G_RAM, &format!("{}%", m.ram), theme, theme.accent);
+            chip(p, *r, G_RAM, &format!("{}%", m.ram), theme, theme.text);
         }
     }
     for ((tag, time), r) in sc.clocks.iter().zip(left) {
         p.round_rect(*r, CHIP_R, faint(theme.text, 0x10));
-        p.icon(G_CLOCK, RectF { x: r.x + 6.0, w: 16.0, ..*r }, 12.0, theme.accent);
-        let t = TextStyle { size: 11.0, weight: 700, color: theme.subtext, ..TextStyle::default() };
-        let tw = p.text_width(tag, &t).ceil();
-        p.text(tag, RectF { x: r.x + 24.0, w: tw + 2.0, ..*r }, &t);
-        let st = TextStyle { size: 11.5, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
-        p.text(time, RectF { x: r.x + 28.0 + tw, w: r.w - 32.0 - tw, ..*r }, &st);
+        p.icon(G_CLOCK, RectF { x: r.x + 7.0, w: 18.0, ..*r }, CHIP_ICON, theme.text);
+        // Tag and time in one size and one box, so they share a baseline.
+        let st = TextStyle { size: CHIP_TEXT, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
+        p.text(&format!("{tag} {time}"), RectF { x: r.x + 29.0, w: r.w - 33.0, ..*r }, &st);
     }
     if sc.show_net
         && let Some(m) = sc.meters
@@ -541,17 +554,17 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, scroll: f32, theme: &Theme)
             p.icon(g, r, 11.0, theme.subtext);
         }
     }
-    p.icon(G_PANEL, parts.panel, 14.0, theme.text);
-    p.icon(G_SETTINGS, parts.settings, 14.0, theme.text);
+    p.icon(G_PANEL, parts.panel, 16.0, theme.text);
+    p.icon(G_SETTINGS, parts.settings, 16.0, theme.text);
 }
 
 fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
     p.round_rect(r, CHIP_R, faint(theme.text, 0x14));
-    let num = TextStyle { size: 11.0, weight: 700, color: theme.subtext, align: Align::Center, mono: true, ..TextStyle::default() };
-    p.text(&n.to_string(), RectF { x: r.x + 4.0, w: 18.0, ..r }, &num);
-    let icon = RectF { x: r.x + 24.0, y: r.y + (r.h - 18.0) / 2.0, w: 18.0, h: 18.0 };
+    let num = TextStyle { size: 13.0, weight: 700, color: theme.text, align: Align::Center, mono: true, ..TextStyle::default() };
+    p.text(&n.to_string(), RectF { x: r.x + 4.0, w: 22.0, ..r }, &num);
+    let icon = RectF { x: r.x + 28.0, y: r.y + (r.h - 22.0) / 2.0, w: 22.0, h: 22.0 };
     match (&c.thumb, c.kind) {
-        (Some(b), ClipKind::Image) => p.image(b, RectF { x: icon.x - 2.0, y: r.y + 3.0, w: 30.0, h: r.h - 6.0 }, 4.0),
+        (Some(b), ClipKind::Image) => p.image(b, RectF { x: icon.x - 2.0, y: r.y + 3.0, w: 38.0, h: r.h - 6.0 }, 5.0),
         (Some(b), _) => p.image(b, icon, 0.0),
         (None, k) => {
             let g = match k {
@@ -561,12 +574,12 @@ fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
                 ClipKind::Image => G_IMAGE,
                 ClipKind::Files => G_FILES,
             };
-            p.icon(g, icon, 12.0, theme.accent);
+            p.icon(g, icon, 15.0, theme.accent);
         }
     }
-    let after = if c.kind == ClipKind::Image && c.thumb.is_some() { 32.0 } else { 22.0 };
+    let after = if c.kind == ClipKind::Image && c.thumb.is_some() { 42.0 } else { 28.0 };
     let pin_w = if c.pinned { 16.0 } else { 0.0 };
-    let st = TextStyle { size: 12.0, weight: 500, color: theme.text, ..TextStyle::default() };
+    let st = TextStyle { size: 13.0, weight: 500, color: theme.text, ..TextStyle::default() };
     p.text(&c.label, RectF { x: icon.x + after, w: r.x + r.w - icon.x - after - 8.0 - pin_w, ..r }, &st);
     if c.pinned {
         p.icon(G_PINNED, RectF { x: r.x + r.w - 20.0, w: 16.0, ..r }, 10.0, theme.accent);
@@ -600,8 +613,8 @@ mod tests {
     fn the_strip_sits_on_what_is_below_it() {
         let mon = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
         let s = strip_above(mon, 1032, 1.0, 40.0);
-        assert_eq!((s.top, s.bottom), (1032 - 52, 1032));
+        assert_eq!((s.top, s.bottom), (1032 - 40, 1032));
         let b = bar_in(s, 1.0);
-        assert_eq!((b.left, b.right, b.top, b.bottom), (10, 1910, 986, 1026));
+        assert_eq!((b.left, b.right, b.top, b.bottom), (10, 1910, 992, 1032));
     }
 }

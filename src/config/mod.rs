@@ -387,7 +387,7 @@ pub struct ShelfBarCfg {
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 40.0 }
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 46.0 }
     }
 }
 

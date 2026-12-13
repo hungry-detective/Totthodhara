@@ -233,6 +233,7 @@ impl Host {
         if let Err(e) = done {
             log::debug(&format!("taskbar hide failed: {e}"));
         }
+        self.note_floor();
     }
 
     /// The pointer touched the window of a tucked dock. The time runs from

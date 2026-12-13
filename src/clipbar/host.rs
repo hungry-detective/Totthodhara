@@ -250,7 +250,10 @@ impl App {
                         self.redraw_shelf_bar();
                     }
                     Some(Hit::Panel) => {
-                        self.show_tab(PanelId::Clipboard);
+                        // Opened from afar, as from the dock: it waits for the pointer.
+                        if self.show_tab(PanelId::Clipboard) {
+                            self.held_until = Some(Self::now_ms() + super::DOCK_HOLD_MS);
+                        }
                     }
                     Some(Hit::Settings) => self.open_settings(),
                     _ => {}

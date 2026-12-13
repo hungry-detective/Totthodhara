@@ -98,6 +98,11 @@ impl Hiding {
         }
     }
 
+    /// Out on its own (nothing covers its place): the shelf bar sits on it.
+    pub fn sits_out(&self) -> bool {
+        self.cover == Cover::Clear
+    }
+
     /// Whether the dock is out over a window, and so must notice the
     /// pointer leaving.
     pub fn watching(&self) -> bool {

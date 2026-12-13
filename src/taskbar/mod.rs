@@ -195,6 +195,9 @@ thread_local! {
     static QUEUE: RefCell<VecDeque<Deferred>> = const { RefCell::new(VecDeque::new()) };
     /// Whether our bar is replacing Windows' (readable while busy).
     static ENABLED: Cell<bool> = const { Cell::new(false) };
+    /// A dock out on its own along the main screen's bottom: that screen
+    /// and the dock's top edge (px), for the shelf bar to sit on.
+    static FLOOR: Cell<Option<(RectI, i32)>> = const { Cell::new(None) };
     /// Whether the island is paused, as `App` last said; the dock menu's
     /// "Pause notch" line reads it.
     static PAUSED: Cell<bool> = const { Cell::new(false) };
@@ -342,7 +345,8 @@ fn run(job: Deferred) {
         QUEUE.with_borrow_mut(|q| q.push_back(job));
         return;
     }
-    enter(|slot| match job {
+    enter(|slot| {
+    match job {
         Deferred::Sync(cfg, dev, tx) => sync_slot(slot, &cfg, &dev, &tx),
         Deferred::Foreground => slot.iter_mut().for_each(Host::on_foreground),
         Deferred::Displays => slot.iter_mut().for_each(Host::on_displays_changed),
@@ -361,6 +365,11 @@ fn run(job: Deferred) {
         Deferred::Number(n, new) => slot.iter_mut().for_each(|h| h.on_number(n, new)),
         Deferred::Pins => slot.iter_mut().for_each(Host::on_windows_pins),
         Deferred::Net => slot.iter_mut().for_each(Host::on_net_changed),
+    }
+    match slot {
+        Some(h) => h.note_floor(),
+        None => FLOOR.set(None),
+    }
     });
 }
 
@@ -430,6 +439,12 @@ pub fn on_displays_changed() {
 /// Takes the bars down and gives Windows' taskbar back.
 pub fn shutdown() {
     run(Deferred::Shutdown);
+}
+
+/// Where the shelf bar sits on screen `mon`: on top of a dock that is out
+/// along its bottom (px), if there is one.
+pub fn shelf_floor(mon: RectI) -> Option<i32> {
+    FLOOR.get().filter(|(m, _)| *m == mon).map(|(_, top)| top)
 }
 
 /// Whether our bar is replacing Windows' right now (not a preview).
@@ -1238,7 +1253,7 @@ impl Host {
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
-                self.quick_was_open = matches!(self.bars[i].hit(x, y), Some(BarHit::Battery | BarHit::Quick | BarHit::Sound)) && quick::is_open();
+                self.quick_was_open = matches!(self.bars[i].hit(x, y), Some(BarHit::Battery | BarHit::Quick | BarHit::Sound | BarHit::Net)) && quick::is_open();
                 self.on_press(i, x, y);
             }
             WM_MOUSEMOVE => {
@@ -1274,7 +1289,6 @@ impl Host {
                     }
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
-                    Some(BarHit::Net) => self.toggle_speed(i),
                     Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
                     None => {}
                 }
@@ -1378,11 +1392,27 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
         BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
         BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
-        BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
+        // Wi-Fi opens the controls with the networks, like Windows' own bar.
+        BarHit::Battery | BarHit::Quick | BarHit::Sound | BarHit::Net => match battery {
             BatteryOpens::Island => tx.send(AppEvent::OpenControls),
             BatteryOpens::Windows => quick::toggle(quick_was_open),
         },
-        BarHit::Task(_) | BarHit::More | BarHit::Tray(_) | BarHit::Chevron | BarHit::Lang | BarHit::Net => {}
+        BarHit::Task(_) | BarHit::More | BarHit::Tray(_) | BarHit::Chevron | BarHit::Lang => {}
+    }
+}
+
+impl Host {
+    /// Tells the app when the dock the shelf bar sits on comes or goes.
+    pub(super) fn note_floor(&self) {
+        let floor = self
+            .bars
+            .iter()
+            .find(|b| b.side == Side::Bottom && b.monitor.primary && b.hiding.sits_out())
+            .map(|b| (b.monitor.rect, b.area.top));
+        if FLOOR.get() != floor {
+            FLOOR.set(floor);
+            self.tx.send(AppEvent::WorkArea);
+        }
     }
 }
 
@@ -1390,6 +1420,10 @@ impl Drop for Host {
     /// Takes the bars down; in Real mode gives Windows' bar back, then
     /// ends the watchdog.
     fn drop(&mut self) {
+        if FLOOR.get().is_some() {
+            FLOOR.set(None);
+            self.tx.send(AppEvent::WorkArea);
+        }
         self.number_keys = None;
         // Apps' icons go back to Windows' bar alone before it returns.
         self.tray = None;

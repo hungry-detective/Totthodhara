@@ -168,7 +168,7 @@ pub fn give_back(gone: &[RectI], here: &[RectI]) {
 
 /// Turns the work area `old` of a screen into `new` (until sign-out;
 /// Windows doesn't save it) and moves the windows that filled it.
-fn change(old: RectI, new: RectI) {
+pub fn change(old: RectI, new: RectI) {
     let mut r = RECT { left: new.left, top: new.top, right: new.right, bottom: new.bottom };
     let quietly = SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0);
     match unsafe { SystemParametersInfoW(SPI_SETWORKAREA, 0, Some((&mut r as *mut RECT).cast()), quietly) } {
