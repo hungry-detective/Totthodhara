@@ -1,3 +1,7 @@
 /target
 /data
 /dist
+/app
+/.tmp
+*.pfx
+/.tmp-run.log

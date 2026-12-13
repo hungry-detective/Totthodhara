@@ -2,10 +2,10 @@
 
 ## PixelPerch
 
-The clipboard panel (`src/panel.rs`) follows the layout and look of the
-clipboard and file-shelf panels of [PixelPerch](https://github.com/Rover1218/PixelPerch)
-(filter tabs, search, large cards with pin and delete, coloured file-type
-tiles), redrawn with egui.
+Totthodhara 3 is built on [PixelPerch](https://github.com/Rover1218/PixelPerch)
+by Rover1218: the island, the dock, every tab, the Settings window and the
+drawing code come from it, renamed and changed (Windows 10 support, the
+shelf bar in `src/clipbar/`, updates switched off). Its licence:
 
 ```
 MIT License

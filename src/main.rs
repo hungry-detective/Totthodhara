@@ -1,119 +1,129 @@
-//! Totthodhara — floating clipboard shelf. Rust + egui port of the WPF app.
 #![windows_subsystem = "windows"]
+// Modules are wired up task by task; remove this allow in Task 17.
+#![allow(dead_code)]
 
+#[macro_use]
+mod i18n;
+mod ai;
 mod app;
+mod autostart;
+mod calendar;
 mod clipboard;
-mod clock;
-mod db;
-mod dragdrop;
-mod tools;
+mod clipbar;
+mod controls;
+mod notes;
+mod notifications;
+mod config;
 mod events;
-mod fade;
-mod icons;
-mod msgwin;
-mod paths;
-mod popup;
+mod kept;
+mod layout;
+mod log;
+mod monitors;
+mod music;
+mod net;
+mod panels;
 mod settings;
-mod settings_ui;
-mod storage;
-mod sysmon;
-mod theme;
+mod shelf;
+mod setup;
+mod store;
+mod support;
+mod taskbar;
+mod popups;
+mod presence;
+mod preview;
+mod render;
+mod screentime;
+mod search;
+mod taskmgr;
+mod todo;
+mod tools;
+mod ui;
 mod update;
-mod winsys;
-mod worker;
+mod wallpaper;
+mod widgets;
+mod window;
+
+use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WPARAM};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::WinRT::{CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT, DispatcherQueueOptions};
+use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, FindWindowW, GetMessageW, MSG, PostMessageW, TranslateMessage};
+use windows::System::DispatcherQueueController;
+use windows::core::{Result, w};
 
 fn main() {
-    // Headless self-update (support / scripted): `Totthodhara.exe --update`.
-    // Checks the latest release, installs it if newer, and exits; the swap
-    // script relaunches the app. Result goes to datapp_debug.txt.
-    if std::env::args().any(|a| a == "--update") {
-        let info = update::check(false);
-        paths::log(format!("[Update] --update: current {} latest {} available {} {}", info.current_version, info.latest_version, info.is_update_available, info.error_message));
-        if info.is_update_available {
-            match update::stage_and_launch(&info) {
-                Ok(()) => paths::log("[Update] --update: staged, exiting for swap"),
-                Err(e) => paths::log(format!("[Update] --update failed: {e}")),
+    if let Err(e) = run() {
+        log::debug(&format!("fatal: {e}"));
+        std::process::exit(1);
+    }
+}
+
+/// What windows with glass need on their thread. Keep it while they are there.
+pub fn ui_thread() -> Result<DispatcherQueueController> {
+    unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
+        // Drag-out of clipboard items needs OLE on the UI thread.
+        windows::Win32::System::Ole::OleInitialize(None)?;
+        // The compositor needs a DispatcherQueue on this (UI) thread.
+        CreateDispatcherQueueController(DispatcherQueueOptions {
+            dwSize: size_of::<DispatcherQueueOptions>() as u32,
+            threadType: DQTYPE_THREAD_CURRENT,
+            apartmentType: DQTAT_COM_STA,
+        })
+    }
+}
+
+fn run() -> Result<()> {
+    // `totthodhara.exe --settings` opens the Settings window.
+    let args: Vec<String> = std::env::args().collect();
+    // `totthodhara.exe --watchdog <pid>` restores Windows' taskbar if that
+    // process dies while it is hidden. Not a second instance of the app.
+    if let Some(pid) = taskbar::watchdog::watchdog_pid(&args) {
+        taskbar::watchdog::run(pid);
+        return Ok(());
+    }
+    // The words' language, for the setup window too.
+    i18n::apply(&app::load_startup_config().0.general.language);
+    // Installing, updating, removing.
+    let exe = std::env::current_exe().unwrap_or_default();
+    if let Some(job) = setup::job(&exe, &args[1.min(args.len())..]) {
+        std::process::exit(setup::run(job));
+    }
+    let settings = args.iter().any(|a| a == "--settings");
+    unsafe {
+        let mutex = CreateMutexW(None, true, w!("Local\\Totthodhara.Personal.SingleInstance"))?;
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            if let Ok(existing) = FindWindowW(window::overlay::CLASS_NAME, None) {
+                let _ = PostMessageW(Some(existing), events::WM_APP_SHOW, WPARAM(settings as usize), LPARAM(0));
             }
+            return Ok(());
         }
-        return;
-    }
-    // Single instance: kill older Totthodhara/ClipDropPro processes, then mutex.
-    // TOTTHODHARA_DEV=1: side-by-side testing (no kill, no mutex).
-    let dev = std::env::var("TOTTHODHARA_DEV").is_ok();
-    if !dev {
-        winsys::replace_old_instances();
-    }
-    // The replaced instance may still be releasing the mutex for a moment.
-    let mut got = dev;
-    for _ in 0..30 {
-        if got || winsys::acquire_single_instance() {
-            got = true;
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
-    if !got {
-        winsys::message_box("Totthodhara", "Totthodhara is already running.");
-        return;
-    }
-    paths::log("──────── Totthodhara (Rust) starting ────────");
 
-    let db = match db::Db::open() {
-        Ok(d) => d,
-        Err(e) => {
-            winsys::message_box("Totthodhara", &format!("Could not open the database:\n{e}"));
-            return;
+        // A run that ended without restoring Windows' taskbar left a marker.
+        // With the dock on, it takes over the taskbar as it is, still hidden.
+        let (cfg, cfg_err) = app::load_startup_config();
+        if !taskbar::takes_over(&cfg.taskbar) {
+            taskbar::explorer::recover_at_startup();
         }
-    };
-    db.delete_welcome();
-    let settings = settings::Settings::load();
-    if settings.start_with_windows != winsys::is_startup_enabled() {
-        winsys::set_startup(settings.start_with_windows);
-    }
-    let core = worker::Core::new(db, settings.clone());
+        store::come_back_after_updates();
+        let _queue = ui_thread()?;
 
-    msgwin::start(&settings.hotkey_string, settings.hotkey_modifiers);
-    sysmon::start();
-    worker::startup_cleanup(&core);
-
-    let icon = icons::app_icon_rgba();
-    let viewport = egui::ViewportBuilder::default()
-        .with_title("Totthodhara")
-        .with_inner_size([800.0, 26.0])
-        .with_decorations(false)
-        .with_transparent(true)
-        .with_taskbar(false)
-        .with_resizable(false)
-        .with_active(false)
-        .with_always_on_top()
-        .with_drag_and_drop(true)
-        .with_icon(egui::IconData { rgba: icon.as_raw().clone(), width: icon.width(), height: icon.height() });
-    // README showcase render (see App::run_showcase): fixed off-screen canvas.
-    let viewport = match std::env::var("TOTTHODHARA_SHOWCASE").ok().and_then(|v| v.split_once(':').map(|(k, _)| k.to_string())) {
-        Some(k) => {
-            let size = match (k.as_str(), settings::Settings::load().bar_size.as_str()) {
-                ("bar", "Small") => [1366.0, 26.0],
-                ("bar", "Large") => [1366.0, 36.0],
-                ("bar", _) => [1366.0, 30.0],
-                _ => [720.0, 560.0],
-            };
-            viewport.with_inner_size(size).with_position([-6000.0, 0.0])
+        let hwnd = window::overlay::create()?;
+        let (tx, rx) = events::EventSender::new(hwnd);
+        if let Some(e) = cfg_err {
+            log::debug(&e.to_string());
         }
-        None => viewport,
-    };
-    let options = eframe::NativeOptions {
-        viewport,
-        centered: false,
-        persist_window: false,
-        ..Default::default()
-    };
-    let r = eframe::run_native(
-        "Totthodhara",
-        options,
-        Box::new(move |cc| Ok(Box::new(app::App::new(cc, core)))),
-    );
-    if let Err(e) = r {
-        paths::log(format!("eframe error: {e}"));
-        winsys::message_box("Totthodhara", &format!("Failed to start the UI:\n{e}"));
+        let app = app::App::new(cfg, tx, rx, mutex)?;
+        window::overlay::attach(hwnd, Box::new(app));
+        if settings {
+            let _ = PostMessageW(Some(hwnd), events::WM_APP_SHOW, WPARAM(1), LPARAM(0));
+        }
+
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        Ok(())
     }
 }

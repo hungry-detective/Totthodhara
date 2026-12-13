@@ -1,2305 +1,2324 @@
-//! The shelf (Qt-edition design): state, events, layout, painting, popups.
-use crate::db::Item;
-use crate::events::{self, Event};
-use crate::icons::{self, fam, Meter};
-use crate::popup::PopupWin;
-use crate::settings::Settings;
-use crate::theme::{self, OsState, Pal};
-use crate::update::UpdateInfo;
-use crate::winsys::{self, Hwnd, IRect};
-use crate::worker::{self, CoreRef};
-use egui::{pos2, vec2, Align2, Color32, FontFamily, FontId, Id, Rect, Sense, Shape, Stroke, StrokeKind, TextureHandle, Ui};
-use std::collections::HashMap;
-use std::sync::atomic::Ordering::SeqCst;
+//! App: owns config, devices, the island visual, panels and the tray; reacts
+//! to window messages and `AppEvent`s on the UI thread.
+//!
+//! The closed island (collapsed pill or slim line) is click-through: a 100 ms
+//! poll watches the cursor and opens the island after it rests there for
+//! `hover_delay_ms`. The open island takes mouse input normally.
+
 use std::sync::mpsc::Receiver;
 
-#[path = "panel.rs"]
-mod panel;
+use windows::Foundation::Numerics::Vector2;
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::System::SystemInformation::GetTickCount64;
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_LWIN};
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
+    SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
+    WM_LBUTTONUP,
+    WM_CHAR, WM_CLIPBOARDUPDATE, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
+};
+use windows::core::{HSTRING, Result, w};
 
-pub fn fid(size: f32, family: &str) -> FontId {
-    match family {
-        "" | "regular" => FontId::new(size, FontFamily::Proportional),
-        f => FontId::new(size, fam(f)),
-    }
-}
+use crate::i18n::{tr, trf};
+use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode};
+use crate::events::{
+    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
+};
+use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect, island_size_dip};
+use crate::log;
+use crate::monitors::{self, MonitorInfo};
 
-pub fn ease_out(t: f32) -> f32 {
-    1.0 - (1.0 - t.clamp(0.0, 1.0)).powi(3)
-}
+use crate::music::panel::MusicPanel;
+use crate::panels::{Ctx, Panel, PanelId, panel_order};
+use crate::popups::sources::{self, AudioWatch, BluetoothWatch};
+use crate::popups::volume_keys::{self, VolumeKeys};
+use crate::setup::identity::Outcome;
+use crate::popups::{self as popup, PopupKind, PopupQueue};
+use crate::preview::{Preview, Signal};
+use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size};
+use crate::render::device::RenderDevice;
+use crate::render::island::IslandVisual;
+use crate::search::panel::SearchAction;
+use crate::taskbar::{self, clock};
+use crate::tools::{self, News, capture, picker::{self, Picked, Picker}};
+use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
+use crate::ui::painter::{Painter, TextCache, TextStyle, draw_on};
+use crate::ui::tabs::{TAB_ROW_HEIGHT, TabWheel, draw_tabs, draw_update, step_tab};
+use crate::ui::touch::{self, Lift, TouchDrag};
+use crate::update::{self, Finished, Status};
+use crate::window::tray::{Tray, TrayCommand};
+use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
+use crate::window::{foreground, overlay};
 
-/// AppState.barHeight (cardHeight = bar − 5).
-pub fn bar_h(size: &str) -> f32 {
-    match size {
-        "Small" => 26.0,
-        "Large" => 34.0,
-        _ => 28.0,
-    }
-}
+#[path = "clipbar/host.rs"]
+mod shelf_host;
 
-/// Top-left that puts a galley's CAPITALS (not its line box) on `c`.
-/// Font line boxes include descender space, so plain centering sits caps high.
-pub fn caps_center(g: &egui::Galley, c: egui::Pos2, size: f32) -> egui::Pos2 {
-    let base = g.rows.first().and_then(|r| r.row.glyphs.first().map(|gl| r.pos.y + gl.pos.y)).unwrap_or(g.size().y * 0.75);
-    pos2(c.x - g.size().x / 2.0, (c.y - (base - 0.35 * size)).round())
-}
-
-/// Baseline offset of a single-row galley from its top.
-pub fn baseline(g: &egui::Galley) -> f32 {
-    g.rows.first().and_then(|r| r.row.glyphs.first().map(|gl| r.pos.y + gl.pos.y)).unwrap_or(g.size().y * 0.75)
-}
-
-/// Paint `t` left-aligned at `x` with its caps/digits centered on `cy`
-/// (the shelf's one shared centerline — icons are centered on it too).
-pub fn text_vc(p: &egui::Painter, x: f32, cy: f32, t: &str, size: f32, family: &str, color: Color32) -> f32 {
-    let g = p.layout_no_wrap(t.to_string(), fid(size, family), color);
-    let at = caps_center(&g, pos2(0.0, cy), size);
-    let w = g.size().x;
-    p.galley(pos2(x, at.y), g, color);
-    w
-}
-
-pub fn text_w(ctx: &egui::Context, text: &str, font: FontId) -> f32 {
-    ctx.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font, Color32::WHITE).size().x)
-}
-
-pub fn elide(ctx: &egui::Context, text: &str, font: FontId, color: Color32, max_w: f32) -> std::sync::Arc<egui::Galley> {
-    let mut job = egui::text::LayoutJob::single_section(text.to_string(), egui::TextFormat::simple(font, color));
-    job.wrap = egui::text::TextWrapping { max_width: max_w.max(1.0), max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
-    ctx.fonts_mut(|f| f.layout_job(job))
-}
-
-// ───────────────────────── cards ─────────────────────────
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Kind {
-    Text,
-    Url,
-    Color,
-    Image,
-    File,
-}
-
-pub struct Card {
-    pub it: Item,
-    pub pos: usize,
-    pub kind: Kind,
-    pub title: String,
-    pub host: String,
-    pub ext: String,
-    pub selected: bool,
-    pub flash: Option<(String, f64)>,
-    pub locked_w: Option<f32>,
-    pub pulse: Option<f64>,
-    pub appear: Option<f64>,
-    pub removing: Option<f64>,
-}
-
-/// ClipboardService::shortTitle — first 4 words + " …", else left(60).
-pub fn short_title(t: &str) -> String {
-    let flat = t.replace(['\r', '\n', '\t'], " ").trim().to_string();
-    let words: Vec<&str> = flat.split(' ').filter(|w| !w.is_empty()).collect();
-    if words.len() <= 4 {
-        flat.chars().take(60).collect()
-    } else {
-        format!("{} …", words[..4].join(" "))
-    }
-}
-
-fn is_color_text(t: &str) -> bool {
-    let t = t.trim();
-    t.starts_with('#') && matches!(t.len(), 4 | 7 | 9) && t[1..].chars().all(|c| c.is_ascii_hexdigit())
-}
-
-impl Card {
-    fn new(it: Item, pos: usize, dims: Option<(u32, u32)>) -> Self {
-        let text = it.text_content.trim();
-        let (kind, title, host) = if it.is_file {
-            if it.is_image() {
-                (Kind::Image, dims.map(|(w, h)| format!("{w}x{h}")).unwrap_or_else(|| "Image".into()), String::new())
-            } else {
-                let name = if it.file_name.is_empty() {
-                    std::path::Path::new(&it.file_path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
-                } else {
-                    it.file_name.clone()
-                };
-                (Kind::File, name, String::new())
-            }
-        } else if let Some(h) = worker::url_host(text) {
-            (Kind::Url, h.clone(), h)
-        } else if is_color_text(text) {
-            (Kind::Color, text.to_string(), String::new())
-        } else {
-            (Kind::Text, short_title(&it.text_content.replace('\0', "")), String::new())
-        };
-        let ext = if kind == Kind::File {
-            std::path::Path::new(&it.file_path).extension().map(|e| e.to_string_lossy().to_uppercase()).unwrap_or_else(|| "FILE".into())
-        } else {
-            String::new()
-        };
-        Self { it, pos, kind, title, host, ext, selected: false, flash: None, locked_w: None, pulse: None, appear: None, removing: None }
-    }
-    fn matches(&self, q: &str) -> bool {
-        let q = q.trim().to_lowercase();
-        q.is_empty() || self.title.to_lowercase().contains(&q) || self.it.text_content.to_lowercase().contains(&q) || self.it.file_name.to_lowercase().contains(&q)
-    }
-    fn is_video(&self) -> bool {
-        matches!(self.ext.as_str(), "MP4" | "AVI" | "MKV" | "MOV" | "WMV")
-    }
-    fn is_audio(&self) -> bool {
-        matches!(self.ext.as_str(), "MP3" | "WAV" | "WMA" | "M4A" | "OGG" | "FLAC" | "AAC")
-    }
-    fn is_code(&self) -> bool {
-        matches!(
-            self.ext.as_str(),
-            "JS" | "TS" | "PY" | "CS" | "CPP" | "H" | "C" | "JAVA" | "GO" | "RS" | "RB" | "PHP" | "SWIFT" | "KT" | "SQL" | "SH" | "PS1" | "BAT" | "CMD" | "JSON" | "XML" | "HTML" | "CSS" | "SCSS" | "YML" | "YAML"
-        )
-    }
-}
-
-// ───────────────────────── menus ─────────────────────────
-
-struct MeterDrag {
-    group: Group,
-    grab: f32,
-    w: f32,
-    y: f32,
-}
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Group {
-    Clock,
-    Hw,
-    Net,
-}
-
-#[derive(Clone, PartialEq, Debug)]
-pub enum MenuId {
-    Pin,
-    Snippet,
-    Tool(&'static str),
-    ColorHex,
-    ColorRgb,
-    ColorHsl,
-    CopyTitle,
-    CopyMail,
-    ComposeMail,
-    CopyPhone,
-    Delete,
-    Search,
-    ClearHistory,
-    Settings,
-    Exit,
-    ToggleShelf,
-    OpenPanel,
-    Move(Group),
-    ChangeTime,
-    Sub,
-}
-
-#[derive(Clone)]
-pub struct MenuRow {
-    pub id: MenuId,
-    pub glyph: char,
-    pub label: String,
-    pub sub: Option<Vec<MenuRow>>,
-}
-
-fn row(id: MenuId, glyph: char, label: &str) -> MenuRow {
-    MenuRow { id, glyph, label: label.into(), sub: None }
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum MenuKind {
-    Clip(i64),
-    Gear,
-    Tray,
-    Meter,
-}
-
-struct Menu {
-    kind: MenuKind,
-    rows: Vec<MenuRow>,
-    sub: Option<Vec<MenuRow>>,
-    win: PopupWin,
-    width: f32,
-    anchor_x: i32,
-    was_focused: bool,
-}
-
-enum PreviewKind {
-    Image(i64),
-    Text(String),
-    File { glyph: char, title: String, sub: String },
-}
-
-struct Preview {
-    card: i64,
-    kind: PreviewKind,
-    anchor_x: i32,
-    win: PopupWin,
-}
-
-struct Toast {
-    text: String,
-    until: f64,
-    win: PopupWin,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum UpdState {
-    Idle,
-    Checking,
-    Available,
-    Downloading,
-    Installing,
-    UpToDate,
-}
-
-pub struct Upd {
-    pub state: UpdState,
-    pub version: String,
-    pub note: String,
-    pub notes_full: String,
-    pub details_open: bool,
-    pub info: Option<UpdateInfo>,
-    pub uptodate_at: f64,
-    pub auto: bool,
-    pub pct: f32,
-    pub exit_at: Option<f64>,
-}
-
-// ───────────────────────── app ─────────────────────────
+const TIMER_COLLAPSE: usize = 1;
+const TIMER_POLL: usize = 2;
+const TIMER_POPUP: usize = 3;
+/// Twice a second while the open panel shows something that moves (seek bar, lyrics).
+const TIMER_TICK: usize = 4;
+/// Waits after a clipboard change before reading it, so the copying app
+/// can finish writing (reading at once makes its write fail).
+const TIMER_CLIP: usize = 5;
+const CLIP_SETTLE_MS: u32 = 150;
+/// Windows' volume popup can come a little after ours.
+const OSD_AWAY_MS: u64 = 2500;
+/// The idle island's clock moves on.
+const TIMER_IDLE: usize = 6;
+/// Now and then, with "Change every day" on: is there a new wallpaper?
+const TIMER_DAILY: usize = 7;
+/// The file preview follows the selection.
+const TIMER_PREVIEW: usize = 8;
+/// The island closes before a screenshot asked for in it.
+const TIMER_SHOT: usize = 9;
+const SHOT_WAIT_MS: u32 = 450;
+const GLYPH_UPDATE: char = '\u{E896}';
+const GLYPH_BELL_OFF: char = '\u{E7ED}';
+/// Windows have settled after another one came to the front.
+const TIMER_SETTLE: usize = 11;
+const SETTLE_MS: u32 = 400;
+/// A browser can finish going fullscreen late: look again a few times after
+/// each window event, then rest.
+const TIMER_RECHECK: usize = 12;
+const RECHECK_MS: u32 = 500;
+const RECHECK_LOOKS: u32 = 6;
+/// Asks again for keys another program had.
+const TIMER_KEYS: usize = 10;
+/// A second look at the work area: Windows can finish moving it a little later.
+const TIMER_AREA: usize = 13;
+const AREA_AGAIN_MS: u32 = 400;
+/// Room between a bar along the top and the island below it (DIP): more
+/// than a dock grows under the pointer.
+const BAR_CLEAR_DIP: f32 = 6.0;
+/// How far below such a bar the closed island catches the pointer (DIP).
+const BAR_CATCH_DIP: f32 = 30.0;
+const DAILY_MS: u32 = 30 * 60_000;
+/// The idle island while a timer runs.
+const COUNTDOWN_MS: u32 = 1000;
+/// The idle island's text (DIP), and the gap between time and day.
+const IDLE_TEXT: f32 = 12.5;
+const IDLE_GAP: f32 = 8.0;
+/// Room kept at each end of the closed clock.
+const IDLE_PAD: f32 = 8.0;
+/// The clock gets this much smaller at most before the day is left out.
+const IDLE_MIN_SCALE: f32 = 0.82;
+/// Pointer travel (DIP) with the button down that turns a click into a drag.
+const DRAG_START_DIP: f32 = 6.0;
+/// Live activity on the closed island: art at the left, bars at the right (DIP).
+const LIVE_ART: f32 = 22.0;
+const LIVE_BARS_W: f32 = 19.5;
+const LIVE_BARS_H: f32 = 14.0;
+const LIVE_PAD: f32 = 7.0;
+const WM_INPUT: u32 = 0x00FF;
+const WM_POWERBROADCAST: u32 = 0x0218;
+/// Cursor poll while the island is visible: hover dwell and monitor follow.
+const POLL_MS: u32 = 100;
+/// From Win32_UI_Controls; defined here to avoid pulling in that whole feature.
+const WM_MOUSELEAVE: u32 = 0x02A3;
+/// One wheel notch: a finger's swipe turns the tabs by this much.
+const WHEEL_NOTCH: i32 = 120;
+/// Content fades: out fast when closing, in once the shape has mostly grown.
+const FADE_OUT_MS: i64 = 90;
+const FADE_IN_MS: i64 = 160;
+const FADE_IN_DELAY_MS: i64 = 90;
 
 pub struct App {
-    core: CoreRef,
-    rx: Receiver<Event>,
-    pub s: Settings,
-    saved: Settings,
-    pub os: OsState,
-    pub pal: Pal,
-    hwnd: Hwnd,
-    shelf_px: IRect,
-    shelf_visible: bool,
-    fs_hidden: bool,
-    first_load: bool,
-    cards: Vec<Card>,
-    dims: HashMap<i64, (u32, u32)>,
-    thumbs: HashMap<i64, TextureHandle>,
-    favicons: HashMap<String, Option<TextureHandle>>,
-    scroll: f32,
-    scroll_anim: Option<(f32, f32, f64)>,
-    max_scroll: f32,
-    menu: Option<Menu>,
+    pub cfg: ConfigHolder,
+    config_text: String,
+    tx: EventSender,
+    rx: Receiver<AppEvent>,
+    dev: RenderDevice,
+    visual: IslandVisual,
+    /// The music's colour the island is tinted with, while it plays.
+    tinted: Option<crate::config::Rgba>,
+    /// Whether the island is solid now (see `solid_closed`).
+    solid_now: bool,
+    text: TextCache,
+    monitor: MonitorInfo,
+    monitor_count: usize,
+    size: SizeClass,
+    presence: Presence,
+    dwell: HoverDwell,
+    /// Where the window currently is (physical px).
+    window_rect: RectI,
+    /// Where the island is heading (physical px).
+    target_rect: RectI,
+    /// Where the island may sit: the screen less any bar along its top.
+    area: RectI,
+    /// The strip Windows keeps free for the island, when it does (#28).
+    reserved: Option<RectI>,
+    paused: bool,
+    polling: bool,
+    tracking_leave: bool,
+    collapse_pending: bool,
+    panels: Vec<Box<dyn Panel>>,
+    active: usize,
+    hits: Vec<HitRegion>,
+    /// The seek bar being dragged (DIP rect), while the button is down.
+    /// A slider or seek bar being dragged: its rect and its action.
+    dragging: Option<(RectF, Action)>,
+    /// Looks left before the re-check timer stops.
+    recheck_looks: u32,
+    /// A tab pressed in the top row: which, where, and whether it has moved.
+    tab_drag: Option<(PanelId, f32, bool)>,
+    /// Something that can be dragged out is pressed (DIP point): moving
+    /// 6 DIP does this.
+    press: Option<(f32, f32, Action)>,
+    /// The wheel over the tabs (or sideways) going from tab to tab.
+    tab_wheel: TabWheel,
+    /// A finger on the open island, from touch-down to lift.
+    touch: Option<TouchDrag>,
+    /// The active panel follows the pointer until the button is up.
+    pressed_in: bool,
+    /// The first half of a character that comes in two.
+    half_char: Option<u16>,
+    popups: PopupQueue,
+    /// Popups that wait until the island can show them.
+    waiting: Vec<PopupKind>,
+    audio: Option<AudioWatch>,
+    bluetooth: Option<BluetoothWatch>,
+    /// Holds the volume keys so only the notch shows the volume popup.
+    volume_keys: Option<VolumeKeys>,
+    /// Opened from the dock: stays open until this tick (ms) or until the
+    /// pointer arrives, as it starts far from the island.
+    held_until: Option<u64>,
+    brightness: Option<windows::Win32::System::Power::HPOWERNOTIFY>,
+    /// The first brightness broadcast after registering is the current value.
+    brightness_primed: bool,
+    caps_registered: bool,
+    hotkeys: Hotkeys,
+    refused: Refused,
     preview: Option<Preview>,
-    hover_card: Option<(i64, f64, i32)>,
-    toast: Option<Toast>,
-    search_open: bool,
-    search_text: String,
-    search_focus_req: bool,
-    sys: crate::sysmon::Sample,
-    pub clocks: crate::clock::Clocks,
-    last_clock: f64,
-    last_os_poll: f64,
-    pub settings_win: Option<crate::settings_ui::SettingsWin>,
-    pub upd: Upd,
-    pub app_tex: Option<TextureHandle>,
-    pending_reload: bool,
-    painted_once: bool,
-    glass_key: String,
-    tray_click_at: Option<f64>,
-    title_w: HashMap<(String, u32), f32>,
-    meter_drag: Option<MeterDrag>,
-    group_rects: HashMap<u8, Rect>,
-    drag_out: Option<i64>,
-    ignore_drops_until: f64,
-    panel: Option<panel::Panel>,
-    panel_closed_at: f64,
-    panel_btn_px: IRect,
-    last_frame: f64,
+    picker: Option<Picker>,
+    /// The screenshot waiting for the island to close is of the whole screen.
+    shot_whole: bool,
+    /// The wallpaper section a new picture comes from every day.
+    daily_from: Option<crate::wallpaper::sources::Section>,
+    /// The calendar was opened for want of music, not picked.
+    stood_in: bool,
+    tray: Tray,
+    taskbar_created: u32,
+    /// Single-instance mutex; released early on Restart.
+    mutex: HANDLE,
+    /// Totthodhara's shelf bar (`clipbar`).
+    shelf: shelf_host::ShelfState,
+}
+
+/// Corner radius (px), whether the top is flush with the screen edge, and
+/// shoulder width (px) for a state.
+/// Whether an event that changed the panels needs the island redrawn. The slim
+/// line only shows the music colour, so it redraws just when that changes.
+fn needs_redraw(size: SizeClass, changed: bool, before: Option<crate::config::Rgba>, after: Option<crate::config::Rgba>) -> bool {
+    changed && (size != SizeClass::Slim || before != after)
+}
+
+fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (f32, Option<crate::render::shoulder::Edge>, f32) {
+    let hang = island.shape == crate::config::Shape::Hanging || size == SizeClass::Slim;
+    let edge = hang.then_some(crate::render::shoulder::Edge::Top);
+    (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
+}
+
+/// Between the cover and the moving bars: where the song's title goes.
+fn live_title_area(full: RectF) -> RectF {
+    const GAP: f32 = 9.0;
+    let x = full.x + LIVE_PAD + LIVE_ART + GAP;
+    let end = full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W - GAP;
+    RectF { x, w: (end - x).max(0.0), ..full }
+}
+
+/// The song's title over its artist, each cut short with "…".
+fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme: &crate::config::Theme) {
+    let mid = area.y + area.h / 2.0;
+    let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    if l.artist.is_empty() {
+        p.text(&l.title, RectF { y: mid - 8.0, h: 16.0, ..area }, &title);
+        return;
+    }
+    p.text(&l.title, RectF { y: mid - 15.0, h: 15.0, ..area }, &title);
+    let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
+    p.text(&l.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
+}
+
+/// The closed island with nothing going on: the time, the day (or what is
+/// left of a running timer), and a dot for unread notifications.
+fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>) {
+    let time = clock::clock_text().0;
+    let soft_color = if countdown.is_some() { theme.accent } else { theme.subtext };
+    let day = countdown.unwrap_or_else(clock::day_text);
+    let bold = TextStyle { size: IDLE_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
+    let soft = TextStyle { size: IDLE_TEXT, color: soft_color, ..TextStyle::default() };
+    let mark = if dot.is_some() { 14.0 } else { 0.0 };
+    let width = |p: &mut Painter, s: &str, st: &TextStyle| p.text_width(s, st).ceil() + 1.0;
+    let (tw, dw) = (width(p, &time, &bold), width(p, &day, &soft));
+    // Longer words in some languages: smaller, then without the day (#47).
+    let (k, show_day) = idle_fit(area.w, tw, dw, mark);
+    let (bold, soft) = (TextStyle { size: IDLE_TEXT * k, ..bold }, TextStyle { size: IDLE_TEXT * k, ..soft });
+    let tw = width(p, &time, &bold);
+    let (gap, dw) = if show_day { (IDLE_GAP * k, width(p, &day, &soft)) } else { (0.0, 0.0) };
+    let x = area.x + ((area.w - tw - gap - dw - mark) / 2.0).max(IDLE_PAD);
+    p.text(&time, RectF { x, y: area.y, w: tw, h: area.h }, &bold);
+    if show_day {
+        p.text(&day, RectF { x: x + tw + gap, y: area.y, w: dw, h: area.h }, &soft);
+    }
+    if let Some(d) = dot {
+        p.icon(d.glyph, RectF { x: x + tw + gap + dw + 2.0, y: area.y, w: 12.0, h: area.h }, 9.0, d.color);
+    }
+}
+
+/// How the closed clock fits in `w`: the text's scale, and whether the day
+/// still shows. `tw` and `dw` are the time's and day's widths at full size.
+fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
+    let room = w - 2.0 * IDLE_PAD;
+    let all = tw + IDLE_GAP + dw + mark;
+    if all <= room {
+        return (1.0, true);
+    }
+    let k = room / all;
+    if k >= IDLE_MIN_SCALE {
+        return (k, true);
+    }
+    ((room / (tw + mark)).min(1.0), false)
+}
+
+fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
+    match id {
+        PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
+        PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
+        PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
+        PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
+        PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
+        PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
+        PanelId::ScreenTime => Box::new(crate::screentime::panel::TimePanel::new()),
+        PanelId::Widgets => Box::new(crate::widgets::panel::WidgetsPanel::new()),
+        PanelId::Wallpapers => Box::new(crate::wallpaper::panel::WallPanel::new()),
+        PanelId::Search => Box::new(crate::search::panel::SearchPanel::new()),
+        PanelId::Tools => Box::new(tools::panel::ToolsPanel::new()),
+        PanelId::TaskMgr => Box::new(crate::taskmgr::panel::TaskPanel::new()),
+        PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
+        PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
+        PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
+    }
+}
+
+/// The tab the island opens on: a notification's own while one shows.
+fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usize {
+    match popup {
+        Some(PopupKind::Notification { .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        _ => active,
+    }
+}
+
+/// The app a click on `popup` opens: a notification's, when known.
+fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
+    match popup {
+        Some(PopupKind::Notification { aumid, .. }) if !aumid.is_empty() => Some(aumid),
+        _ => None,
+    }
+}
+
+fn panel_ids(cfg: &Config) -> Vec<PanelId> {
+    // The dock's battery opens Windows' quick settings instead.
+    let windows_quick = cfg.taskbar.enabled && cfg.taskbar.battery == crate::config::BatteryOpens::Windows;
+    let order: Vec<PanelId> = panel_order(&cfg.panels).into_iter().filter(|id| !(windows_quick && *id == PanelId::Controls)).collect();
+    if order.is_empty() { vec![PanelId::Music] } else { order }
+}
+
+/// Whether the tray icon shows: the setting, or the dock is off. With the
+/// dock off there is no other menu, so the icon is the way to Settings,
+/// Pause, Restart and Quit. A preview dock counts as on: its menu is there.
+/// Without it, a right-click on the island (or the dock) has its menu.
+fn tray_visible(cfg: &Config) -> bool {
+    cfg.general.show_tray_icon
+}
+
+/// Builds panels in config order, reusing existing ones (they keep their
+/// state and background services).
+fn arrange_panels(ids: &[PanelId], mut old: Vec<Box<dyn Panel>>, tx: &EventSender) -> Vec<Box<dyn Panel>> {
+    ids.iter()
+        .map(|id| match old.iter().position(|p| p.id() == *id) {
+            Some(i) => old.swap_remove(i),
+            None => make_panel(*id, tx),
+        })
+        .collect()
+}
+
+fn read_config_text() -> String {
+    std::fs::read_to_string(config::config_path()).unwrap_or_default()
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, core: CoreRef) -> Self {
-        icons::install_fonts(&cc.egui_ctx);
-        cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
-        let rx = events::init(cc.egui_ctx.clone());
-        let s = core.settings();
-        let os = OsState::read();
-        let pal = theme::build(&s, &os);
-        let mut clocks = crate::clock::Clocks::new();
-        clocks.update(&s.zone_a, &s.zone_b);
-        let auto = s.auto_check_updates;
-        let app = Self {
-            core,
+    pub fn new(cfg: Config, tx: EventSender, rx: Receiver<AppEvent>, mutex: HANDLE) -> Result<Self> {
+        let hwnd = tx.hwnd();
+        let dev = RenderDevice::new()?;
+        let mut visual = IslandVisual::new(&dev, hwnd)?;
+        visual.content_from_island();
+        visual.set_theme(cfg.active_theme())?;
+        let monitor = choose_monitor(&cfg).unwrap_or(MonitorInfo {
+            id: String::new(),
+            rect: RectI { left: 0, top: 0, right: 1920, bottom: 1080 },
+            scale: 1.0,
+            primary: true,
+        });
+        let tray = Tray::add(hwnd, tray_visible(&cfg));
+        let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
+        crate::calendar::feeds::set_notes(cfg.calendar.notes);
+        crate::music::session::set_player(&cfg.music.player);
+        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        config::watch::spawn(config::data_dir(), tx.clone());
+        let mut app = App {
+            cfg: ConfigHolder { current: cfg },
+            config_text: read_config_text(),
+            tx,
             rx,
-            s: s.clone(),
-            saved: s,
-            os,
-            pal,
-            hwnd: Hwnd(0),
-            shelf_px: IRect::default(),
-            shelf_visible: true,
-            fs_hidden: false,
-            first_load: true,
-            cards: vec![],
-            dims: HashMap::new(),
-            thumbs: HashMap::new(),
-            favicons: HashMap::new(),
-            scroll: 0.0,
-            scroll_anim: None,
-            max_scroll: 0.0,
-            menu: None,
+            dev,
+            visual,
+            tinted: None,
+            solid_now: false,
+            text: TextCache::default(),
+            monitor,
+            monitor_count: monitors::enumerate().len(),
+            size: SizeClass::Collapsed,
+            presence: Presence::Normal,
+            dwell: HoverDwell::default(),
+            window_rect: RectI::default(),
+            target_rect: RectI::default(),
+            area: RectI::default(),
+            reserved: None,
+            paused: false,
+            polling: false,
+            tracking_leave: false,
+            collapse_pending: false,
+            panels,
+            active: 0,
+            hits: Vec::new(),
+            dragging: None,
+            recheck_looks: 0,
+            tab_drag: None,
+            press: None,
+            tab_wheel: TabWheel::default(),
+            touch: None,
+            pressed_in: false,
+            half_char: None,
+            popups: PopupQueue::default(),
+            waiting: Vec::new(),
+            audio: None,
+            bluetooth: None,
+            volume_keys: None,
+            held_until: None,
+            brightness: None,
+            brightness_primed: false,
+            caps_registered: false,
+            hotkeys: Hotkeys::default(),
+            refused: Refused::default(),
             preview: None,
-            hover_card: None,
-            toast: None,
-            search_open: false,
-            search_text: String::new(),
-            search_focus_req: false,
-            sys: Default::default(),
-            clocks,
-            last_clock: 0.0,
-            last_os_poll: 0.0,
-            settings_win: None,
-            upd: Upd { state: UpdState::Idle, version: String::new(), note: String::new(), notes_full: String::new(), details_open: false, info: None, uptodate_at: 0.0, auto, pct: 0.0, exit_at: None },
-            app_tex: None,
-            pending_reload: true,
-            painted_once: false,
-            glass_key: String::new(),
-            tray_click_at: None,
-            title_w: HashMap::new(),
-            meter_drag: None,
-            group_rects: HashMap::new(),
-            drag_out: None,
-            ignore_drops_until: 0.0,
-            panel: None,
-            panel_closed_at: -1.0,
-            panel_btn_px: IRect::default(),
-            last_frame: 0.0,
+            picker: None,
+            shot_whole: false,
+            daily_from: None,
+            stood_in: false,
+            tray,
+            taskbar_created,
+            mutex,
+            shelf: Default::default(),
         };
-        app.apply_monitor_flags();
-        // `Totthodhara.exe --settings` opens Settings on start (Qt parity;
-        // also used for screen-free verification).
-        let mut app = app;
-        if std::env::args().any(|a| a == "--settings") {
-            app.settings_win = Some(crate::settings_ui::SettingsWin::new(0, &app.clocks));
+        app.resize_content()?;
+        overlay::set_click_through(hwnd, true);
+        taskbar::sync(&app.cfg.current, &app.dev, &app.tx);
+        app.update_foreground_watch();
+        app.presence = app.compute_presence();
+        app.place(app.rest_size(), false)?;
+        app.redraw();
+        app.apply_visibility();
+        app.update_sources();
+        popup::osd::watch();
+        app.tell_tabs();
+        crate::shelf::drop::accept(hwnd, app.tx.clone());
+        if let Err(e) = crate::clipboard::watch::listen(hwnd) {
+            log::debug(&format!("clipboard listener failed: {e}"));
         }
-        if auto {
-            crate::update::check_async(false);
+        app.import_v2_settings();
+        app.sync_shelf_bar();
+        app.apply_autostart();
+        app.look_at_wallpaper(false);
+        match update::finish() {
+            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is Totthodhara {}", &[&env!("CARGO_PKG_VERSION")])),
+            Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
+            None => {}
         }
-        app
+        Ok(app)
     }
 
-    fn apply_monitor_flags(&self) {
-        crate::sysmon::CPU_ENABLED.store(self.s.show_cpu_ram_monitor, SeqCst);
-        crate::sysmon::NET_ENABLED.store(self.s.show_network_monitor, SeqCst);
-    }
-
-    pub fn bar(&self) -> f32 {
-        bar_h(&self.s.bar_size)
-    }
-    /// Content scale: everything on the shelf (fonts, icons, gaps, widths)
-    /// follows the bar height so Small/Medium/Large stay proportional.
-    pub fn k(&self) -> f32 {
-        self.bar() / 28.0
-    }
-    pub fn card_h(&self) -> f32 {
-        self.bar() - 5.0
-    }
-    fn bar_radius(&self) -> f32 {
-        if self.s.rounded_corners { (self.bar() / 2.0).round() } else { 0.0 }
-    }
-
-    pub fn toast(&mut self, text: &str, now: f64) {
-        self.toast = Some(Toast { text: text.into(), until: now + 1.4, win: PopupWin::new("toast", now, false) });
-    }
-
-    // ───────── data ─────────
-
-    fn reload(&mut self, now: f64) {
-        let lim = self.s.display_limit();
-        let mut items = self.core.db.lock().unwrap().items(lim.max(500));
-        items.sort_by(|a, b| b.is_snippet.cmp(&a.is_snippet).then(b.is_pinned.cmp(&a.is_pinned)).then(b.date_added.cmp(&a.date_added)));
-        items.truncate(lim);
-        let mut old: HashMap<i64, Card> = self.cards.drain(..).filter(|c| c.removing.is_none()).map(|c| (c.it.id, c)).collect();
-        let mut out = Vec::with_capacity(items.len());
-        for (i, it) in items.into_iter().enumerate() {
-            let id = it.id;
-            if it.is_image() && !self.dims.contains_key(&id) {
-                if let Ok(d) = image::image_dimensions(&it.file_path) {
-                    self.dims.insert(id, d);
-                }
-            }
-            let mut c = Card::new(it, i + 1, self.dims.get(&id).copied());
-            if let Some(o) = old.remove(&id) {
-                c.selected = o.selected;
-                c.flash = o.flash;
-                c.locked_w = o.locked_w;
-                c.pulse = o.pulse;
-                c.appear = o.appear;
-            } else if !self.first_load {
-                c.appear = Some(now);
-            }
-            if c.kind == Kind::Image && !self.thumbs.contains_key(&id) {
-                worker::load_image_thumb(id, c.it.file_path.clone());
-            }
-            if c.kind == Kind::Url && !self.favicons.contains_key(&c.host) {
-                self.favicons.insert(c.host.clone(), None);
-                worker::load_favicon(c.host.clone());
-            }
-            out.push(c);
-        }
-        self.first_load = false;
-        let live: std::collections::HashSet<i64> = out.iter().map(|c| c.it.id).collect();
-        self.thumbs.retain(|k, _| live.contains(k));
-        self.cards = out;
-    }
-
-    fn renumber(&mut self) {
-        let mut n = 0;
-        for c in &mut self.cards {
-            if c.removing.is_none() {
-                n += 1;
-                c.pos = n;
-            }
-        }
-    }
-
-    fn set_flash(&mut self, id: i64, text: &str, now: f64) {
-        let w = self.cards.iter().find(|c| c.it.id == id).map(|c| c.locked_w.unwrap_or(0.0));
-        let cur_w = self.cards.iter().position(|c| c.it.id == id).map(|i| self.card_w_raw(i));
-        if let Some(c) = self.cards.iter_mut().find(|c| c.it.id == id) {
-            // Width locks while flashing so neighbors never move.
-            if w.unwrap_or(0.0) <= 0.0 {
-                c.locked_w = cur_w;
-            }
-            c.flash = Some((text.into(), now + 1.2));
-            c.pulse = Some(now);
-        }
-    }
-
-    fn card(&self, id: i64) -> Option<&Card> {
-        self.cards.iter().find(|c| c.it.id == id)
-    }
-
-    fn delete_card(&mut self, id: i64, now: f64) {
-        if let Some(c) = self.cards.iter_mut().find(|c| c.it.id == id) {
-            if c.removing.is_none() {
-                c.removing = Some(now);
-                c.selected = false;
-                worker::delete_item(&self.core, c.it.clone());
-            }
-        }
-    }
-
-    // ───────── window ─────────
-
-    fn ensure_hwnd(&mut self, ctx: &egui::Context) {
-        if !self.hwnd.is_null() {
-            return;
-        }
-        let h = winsys::find_own_window("Totthodhara");
-        if h.is_null() {
-            return;
-        }
-        self.hwnd = h;
-        events::SHELF_HWND.store(h.0, SeqCst);
-        winsys::subclass_root(h);
-        winsys::make_noactivate_tool(h);
-        winsys::set_border_none(h);
-        if let Some((kind, _)) = showcase() {
-            // README showcase: render off-screen, never reserve screen space.
-            let dpi = winsys::dpi_of_window(h);
-            let (w, hh) = if kind == "bar" { (1366.0, self.bar()) } else { (720.0, 560.0) };
-            winsys::move_window(h, -6000, 0, (w * dpi) as i32, (hh * dpi + 0.5) as i32, false);
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(w, hh)));
-            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(-6000.0, 0.0)));
-            ctx.request_repaint();
-            return;
-        }
-        winsys::appbar_register(h);
-        self.place_shelf();
-        ctx.request_repaint();
-    }
-
-    pub fn place_shelf(&mut self) {
-        if self.hwnd.is_null() {
-            return;
-        }
-        let dpi = winsys::dpi_of_window(self.hwnd);
-        let px = (self.bar() * dpi + 0.5) as i32;
-        let vis = self.shelf_visible && !self.fs_hidden;
-        self.shelf_px = winsys::appbar_set_pos(self.hwnd, self.s.shelf_position == "Top", px, vis);
-        self.glass_key.clear();
-        self.apply_glass();
-    }
-
-    fn apply_glass(&mut self) {
-        if self.hwnd.is_null() {
-            return;
-        }
-        let dpi = winsys::dpi_of_window(self.hwnd);
-        let (w, h) = (self.shelf_px.r - self.shelf_px.l, self.shelf_px.b - self.shelf_px.t);
-        let r = (self.bar_radius() * dpi + 0.5) as i32;
-        let key = format!("{}|{w}|{h}|{r}", self.pal.glass);
-        if key != self.glass_key {
-            self.glass_key = key;
-            winsys::set_blur_region(self.hwnd, w, h, r, self.pal.glass);
-            winsys::set_border_none(self.hwnd);
-        }
-    }
-
-    fn set_shelf_visible(&mut self, v: bool) {
-        self.shelf_visible = v;
-        if self.hwnd.is_null() {
-            return;
-        }
-        if v {
-            if !self.fs_hidden {
-                winsys::appbar_register(self.hwnd);
-                self.place_shelf();
-                winsys::show_window(self.hwnd, true);
+    /// Starts/stops popup sources to match `popups.*` flags.
+    fn update_sources(&mut self) {
+        let p = self.cfg.current.popups.clone();
+        let hwnd = self.hwnd();
+        let t = &self.cfg.current.taskbar;
+        if p.volume || p.mic || (t.enabled && t.mic) {
+            if self.audio.is_none() {
+                self.audio = AudioWatch::new(self.tx.clone())
+                    .inspect_err(|e| log::debug(&format!("audio watch failed: {e}")))
+                    .ok();
             }
         } else {
-            self.fs_hidden = false;
-            winsys::appbar_unregister(self.hwnd);
-            winsys::show_window(self.hwnd, false);
-            self.menu = None;
+            self.audio = None;
+        }
+        if p.caps_lock != self.caps_registered {
+            if p.caps_lock {
+                self.caps_registered = sources::register_caps_lock(hwnd).is_ok();
+            } else {
+                sources::unregister_caps_lock();
+                self.caps_registered = false;
+            }
+        }
+        if p.brightness && self.brightness.is_none() {
+            self.brightness_primed = false;
+            self.brightness = sources::register_brightness(hwnd);
+        } else if !p.brightness {
+            if let Some(h) = self.brightness.take() {
+                sources::unregister_brightness(h);
+            }
+        }
+        if p.bluetooth {
+            if self.bluetooth.is_none() {
+                self.bluetooth = BluetoothWatch::new(self.tx.clone())
+                    .inspect_err(|e| log::debug(&format!("bluetooth watch failed: {e}")))
+                    .ok();
+            }
+        } else {
+            self.bluetooth = None;
+        }
+        if p.volume {
+            if self.volume_keys.is_none() {
+                self.volume_keys = VolumeKeys::start().inspect_err(|e| log::debug(e)).ok();
+            }
+        } else {
+            self.volume_keys = None;
+        }
+        self.update_volume_keys();
+        self.update_daily();
+        update::sync(self.cfg.current.general.updates, &self.tx);
+        self.update_hotkeys();
+        if !self.cfg.current.preview.enabled {
             self.preview = None;
-            self.close_panel(false);
-        }
-        events::FS_CHECK.store(v, SeqCst);
-    }
-
-    pub fn open_settings(&mut self, section: usize) {
-        match &mut self.settings_win {
-            Some(w) => {
-                w.section = section;
-                winsys::force_foreground(w.hwnd());
-            }
-            None => self.settings_win = Some(crate::settings_ui::SettingsWin::new(section, &self.clocks)),
-        }
-        // About always has an answer: silent cache-backed check while empty.
-        if self.upd.note.is_empty() && self.upd.state == UpdState::Idle {
-            self.upd.state = UpdState::Checking;
-            crate::update::check_async(false);
+        } else if self.preview.is_none() {
+            self.preview = Some(Preview::start(self.tx.clone(), TIMER_PREVIEW));
         }
     }
 
-    pub fn check_updates(&mut self) {
-        self.upd.state = UpdState::Checking;
-        crate::update::check_async(true);
-    }
-
-    pub fn exit(&mut self) {
-        if !self.hwnd.is_null() {
-            winsys::appbar_unregister(self.hwnd);
-        }
-        crate::msgwin::remove_tray();
-        self.s.save();
-        std::process::exit(0);
-    }
-
-    fn popup_y(&self, h: i32) -> i32 {
-        let gap = (8.0 * winsys::dpi_of_window(self.hwnd)) as i32;
-        if self.s.shelf_position == "Top" { self.shelf_px.b + gap } else { self.shelf_px.t - h - gap }
-    }
-
-    fn screen_x(&self, x: f32) -> i32 {
-        self.shelf_px.l + (x * winsys::dpi_of_window(self.hwnd)).round() as i32
-    }
-
-    // ───────── events ─────────
-
-    fn handle_events(&mut self, ctx: &egui::Context) {
-        let now = ctx.input(|i| i.time);
-        while let Ok(e) = self.rx.try_recv() {
-            match e {
-                Event::ClipboardChanged => worker::on_clipboard_changed(&self.core),
-                Event::ItemsChanged => self.pending_reload = true,
-                Event::Hotkey => {
-                    let v = !self.shelf_visible;
-                    self.set_shelf_visible(v);
-                }
-                Event::PanelHotkey => self.toggle_panel(now),
-                Event::TrayClick => self.tray_click_at = Some(now),
-                Event::TrayDoubleClick => {
-                    self.tray_click_at = None;
-                    let v = !self.shelf_visible;
-                    self.set_shelf_visible(v);
-                }
-                Event::TrayMenu(x, _) => {
-                    let label = if self.shelf_visible { "Hide Shelf" } else { "Show Shelf" };
-                    let mut rows = vec![row(MenuId::ToggleShelf, icons::SHOW, label)];
-                    if !self.s.hide_clipboard {
-                        rows.push(row(MenuId::OpenPanel, icons::PANEL, "Open panel"));
-                    }
-                    rows.extend([row(MenuId::Settings, icons::SETTINGS, "Settings"), row(MenuId::Exit, icons::CLOSE, "Exit")]);
-                    self.open_menu(MenuKind::Tray, rows, 170.0, x, now);
-                }
-                Event::GlobalMouseDown(x, y) => {
-                    if let Some(m) = &self.menu {
-                        let in_menu = m.win.rect().map(|r| r.contains(x, y)).unwrap_or(false);
-                        if !in_menu && !self.shelf_px.contains(x, y) {
-                            self.menu = None;
-                        }
-                    }
-                    if self.search_open && !self.shelf_px.contains(x, y) && self.search_text.is_empty() {
-                        self.close_search();
-                    }
-                    if self.panel_open() {
-                        let in_panel = self.panel_rect().map(|r| r.contains(x, y)).unwrap_or(false);
-                        let in_menu = self.menu.as_ref().and_then(|m| m.win.rect()).map(|r| r.contains(x, y)).unwrap_or(false);
-                        if !in_panel && !in_menu && !self.panel_btn_px.contains(x, y) {
-                            // A click on a shelf card pastes: focus must be back first.
-                            self.close_panel(self.shelf_px.contains(x, y));
-                        }
-                    }
-                }
-                Event::Fullscreen(hide) => {
-                    self.fs_hidden = hide;
-                    if self.shelf_visible && !self.hwnd.is_null() {
-                        if hide {
-                            winsys::show_window(self.hwnd, false);
-                            winsys::appbar_unregister(self.hwnd);
-                        } else {
-                            winsys::appbar_register(self.hwnd);
-                            self.place_shelf();
-                            winsys::show_window(self.hwnd, true);
-                        }
-                    }
-                }
-                Event::ThemeMaybeChanged => self.refresh_os(),
-                Event::SysMon(s) => self.sys = s,
-                Event::Thumb(id, img, _) => {
-                    let tex = ctx.load_texture(format!("thumb{id}"), img, egui::TextureOptions::LINEAR);
-                    self.thumbs.insert(id, tex);
-                }
-                Event::Favicon(host, img) => {
-                    let tex = ctx.load_texture(format!("fav{host}"), img, egui::TextureOptions::LINEAR);
-                    self.favicons.insert(host, Some(tex));
-                }
-                Event::Status(t) => self.toast(&t, now),
-                Event::Title(id, t) => match t {
-                    Some(t) => {
-                        worker::paste_text(t);
-                        self.set_flash(id, "Title copied!", now);
-                    }
-                    None => self.set_flash(id, "No title", now),
-                },
-                Event::Update(m) => self.on_update(m, now),
-                Event::Quit => self.exit(),
+    /// Asks Windows for the keys in the settings.
+    fn update_hotkeys(&mut self) {
+        let hwnd = self.hwnd();
+        let mut refused = Vec::new();
+        for job in JOBS {
+            let has = |id| self.panels.iter().any(|p| p.id() == id);
+            let key = match job {
+                Job::Search if has(PanelId::Search) => self.cfg.current.search.key,
+                Job::Screenshot if has(PanelId::Tools) => self.cfg.current.screenshots.key,
+                _ => Default::default(),
+            };
+            if !self.hotkeys.set(hwnd, job, key) {
+                refused.push(key);
             }
         }
-        if winsys::APPBAR_POS_CHANGED.swap(false, SeqCst) {
-            self.place_shelf();
+        for key in self.refused.note(&refused) {
+            self.push_popup(PopupKind::Error(trf("{} is taken by another app. Pick other keys in Settings, Tabs.", &[&key])));
         }
-        if let Some(t) = self.tray_click_at {
-            if now - t > 0.26 {
-                self.tray_click_at = None;
-                let v = !self.shelf_visible;
-                self.set_shelf_visible(v);
-            }
-        }
-        if self.pending_reload {
-            self.pending_reload = false;
-            self.reload(now);
-        }
-        let before = self.cards.len();
-        self.cards.retain(|c| c.removing.map(|t| now - t < 0.16).unwrap_or(true));
-        if self.cards.len() != before {
-            self.renumber();
-        }
-        for c in &mut self.cards {
-            if c.flash.as_ref().map(|f| now > f.1).unwrap_or(false) {
-                c.flash = None;
-                c.locked_w = None;
-            }
-        }
-        if now - self.last_clock >= 1.0 {
-            self.last_clock = now;
-            self.clocks.update(&self.s.zone_a, &self.s.zone_b);
-        }
-        // ThemeService backs the window messages with a 1.5s poll.
-        if now - self.last_os_poll >= 1.5 {
-            self.last_os_poll = now;
-            self.refresh_os();
-        }
-        if self.upd.exit_at.map(|t| now >= t).unwrap_or(false) {
-            self.exit();
-        }
-        if self.upd.state == UpdState::UpToDate && now - self.upd.uptodate_at > 2.5 {
-            self.upd.state = UpdState::Idle;
-        }
-        if self.toast.as_ref().map(|t| now > t.until).unwrap_or(false) {
-            self.toast = None;
-        }
-    }
-
-    fn refresh_os(&mut self) {
-        let os = OsState::read();
-        if os != self.os {
-            self.os = os;
-            self.pal = theme::build(&self.s, &self.os);
-            self.apply_glass();
-        }
-    }
-
-    pub fn start_install(&mut self) {
-        if let Some(info) = self.upd.info.clone() {
-            self.upd.state = UpdState::Downloading;
-            self.upd.pct = 0.0;
-            self.upd.note = "Downloading…".into();
-            crate::update::download_and_install(info);
-        }
-    }
-
-    fn on_update(&mut self, m: crate::update::UpdateMsg, now: f64) {
-        use crate::update::UpdateMsg;
-        match m {
-            UpdateMsg::Checked { info, manual } => {
-                let auto = self.upd.auto && !manual;
-                self.upd.auto = false;
-                if matches!(self.upd.state, UpdState::Downloading | UpdState::Installing) {
-                    return;
+        unsafe {
+            match self.refused.wait() {
+                Some(ms) => {
+                    SetTimer(Some(hwnd), TIMER_KEYS, ms, None);
                 }
-                if !info.error_message.is_empty() {
-                    self.upd.state = UpdState::Idle;
-                    if manual {
-                        self.upd.note = format!("Could not check for updates: {}", info.error_message);
-                    }
-                } else if info.is_update_available {
-                    self.upd.state = UpdState::Available;
-                    self.upd.version = info.latest_version.clone();
-                    let head = info.release_notes.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").trim_start_matches('#').trim().to_string();
-                    let mut cut = head;
-                    if cut.chars().count() > 140 {
-                        cut = cut.chars().take(140).collect();
-                        if let Some(sp) = cut.rfind(' ').filter(|&sp| sp > 60) {
-                            cut.truncate(sp);
-                        }
-                        cut.push('…');
-                    }
-                    self.upd.note = format!("New in {}{}", info.latest_version, if cut.is_empty() { String::new() } else { format!(": {cut}") });
-                    self.upd.notes_full = info.release_notes.trim().to_string();
-                    self.upd.details_open = false;
-                    self.upd.info = Some(info);
-                    if auto {
-                        self.open_settings(4);
-                    }
-                } else {
-                    self.upd.state = if manual { UpdState::UpToDate } else { UpdState::Idle };
-                    self.upd.uptodate_at = now;
-                    self.upd.note.clear();
+                None => {
+                    let _ = KillTimer(Some(hwnd), TIMER_KEYS);
                 }
-            }
-            UpdateMsg::Progress { got, total } => {
-                self.upd.state = UpdState::Downloading;
-                let mb = |b: u64| b as f64 / 1_048_576.0;
-                self.upd.pct = if total > 0 { (got as f32 / total as f32 * 100.0).min(100.0) } else { 0.0 };
-                self.upd.note = if total > 0 {
-                    format!("Downloading… {:.0}%  ({:.1} MB / {:.1} MB)", self.upd.pct, mb(got), mb(total))
-                } else {
-                    format!("Downloading… {:.1} MB", mb(got))
-                };
-            }
-            UpdateMsg::Installing => {
-                self.upd.state = UpdState::Installing;
-                self.upd.pct = 100.0;
-                self.upd.note = "Verified — installing, the app will restart…".into();
-                self.upd.exit_at = Some(now + 1.2);
-            }
-            UpdateMsg::Failed(e) => {
-                self.upd.state = UpdState::Idle;
-                self.upd.note = e;
             }
         }
     }
 
-    fn settings_changed(&mut self, ctx: &egui::Context) {
-        if self.s == self.saved {
+    /// The search key: opens the Search tab ready to type, or closes it.
+    fn toggle_search(&mut self) {
+        let Some(idx) = self.panels.iter().position(|p| p.id() == PanelId::Search) else { return };
+        if self.size == SizeClass::Expanded && self.active == idx && self.panels[idx].holds_open() {
+            self.collapse();
             return;
         }
-        let old = self.saved.clone();
-        let s = self.s.clone();
-        *self.core.settings.write().unwrap() = s.clone();
-        s.save();
-        self.pal = theme::build(&self.s, &self.os);
-        if old.bar_size != s.bar_size || old.shelf_position != s.shelf_position || old.rounded_corners != s.rounded_corners {
-            self.place_shelf();
+        if self.show_tab(PanelId::Search) {
+            self.panel_action(&Action::Search(SearchAction::Focus));
         }
-        self.apply_glass();
-        if old.start_with_windows != s.start_with_windows {
-            winsys::set_startup(s.start_with_windows);
-        }
-        if old.max_history_items != s.max_history_items {
-            let c = self.core.clone();
-            std::thread::spawn(move || {
-                worker::trim_history(&c);
-                events::send(Event::ItemsChanged);
-            });
-        }
-        if old.auto_clean_hours != s.auto_clean_hours {
-            worker::startup_cleanup(&self.core);
-        }
-        if old.zone_a != s.zone_a || old.zone_b != s.zone_b {
-            self.clocks.update(&s.zone_a, &s.zone_b);
-        }
-        self.apply_monitor_flags();
-        self.saved = self.s.clone();
-        ctx.request_repaint();
     }
 
-    fn close_search(&mut self) {
-        self.search_open = false;
-        self.search_text.clear();
-        events::ALLOW_ACTIVATE.store(false, SeqCst);
-        winsys::set_noactivate(self.hwnd, true);
-    }
-
-    fn open_search(&mut self) {
-        if self.s.hide_clipboard {
+    /// The screenshot key, or the Tools tab once the island has closed.
+    fn take_shot(&mut self, whole: bool) {
+        // Pressed again: never mind.
+        if self.picker.take().is_some() {
             return;
         }
-        self.search_open = true;
-        self.search_focus_req = true;
-        events::ALLOW_ACTIVATE.store(true, SeqCst);
-        winsys::set_noactivate(self.hwnd, false);
-        winsys::force_foreground(self.hwnd);
+        let at = if whole { self.monitor.rect } else { capture::whole() };
+        let grabbed = capture::grab(at).and_then(|shot| {
+            if whole {
+                capture::save(shot, self.tx.clone());
+            } else {
+                self.picker = Some(Picker::open(shot, self.hwnd(), &self.dev, &self.text, self.cfg.current.active_theme())?);
+            }
+            Ok(())
+        });
+        if let Err(e) = grabbed {
+            log::debug(&format!("screenshot failed: {e}"));
+            self.note(tools::panel::GLYPH_TROUBLE, tr("No screenshot"), tr("Windows didn't allow it just now"));
+        }
     }
 
-    // ───────── menus ─────────
-
-    fn open_menu(&mut self, kind: MenuKind, rows: Vec<MenuRow>, width: f32, anchor_x: i32, now: f64) {
-        self.preview = None;
-        self.hover_card = None;
-        self.menu = Some(Menu { kind, rows, sub: None, win: PopupWin::new("menu", now, true), width, anchor_x, was_focused: false });
+    fn on_picker(&mut self, s: picker::Signal, lparam: LPARAM) {
+        let Some(p) = &mut self.picker else { return };
+        let Some(end) = p.on_signal(s, lparam, &self.dev, &self.text, self.cfg.current.active_theme()) else { return };
+        self.picker = None;
+        if let Picked::Part(shot) = end {
+            capture::save(shot, self.tx.clone());
+        }
     }
 
-    fn clip_menu_rows(&self, c: &Card) -> Vec<MenuRow> {
-        let mut r = vec![
-            row(MenuId::Pin, icons::PIN, if c.it.is_pinned { "Unpin" } else { "Pin" }),
-            row(MenuId::Snippet, icons::STAR_OUTLINE, if c.it.is_snippet { "Remove snippet" } else { "Save as snippet" }),
-        ];
-        if c.kind == Kind::Text {
-            let g = icons::EDIT;
-            let t = [("t-upper", "UPPERCASE"), ("t-lower", "lowercase"), ("t-title", "Title Case"), ("t-trim", "Trim lines"), ("t-sort", "Sort lines A–Z"), ("t-unique", "Unique lines"), ("t-join", "Join lines")];
-            r.push(MenuRow { id: MenuId::Sub, glyph: g, label: "Transform…".into(), sub: Some(t.iter().map(|(id, l)| row(MenuId::Tool(id), g, l)).collect()) });
-            if self.s.show_dev_tools {
-                let g = icons::CODE;
-                let t = [("c-json", "Format JSON"), ("c-b64enc", "Base64 encode"), ("c-b64dec", "Base64 decode"), ("c-urlenc", "URL encode"), ("c-urldec", "URL decode")];
-                r.push(MenuRow { id: MenuId::Sub, glyph: g, label: "Code tools…".into(), sub: Some(t.iter().map(|(id, l)| row(MenuId::Tool(id), g, l)).collect()) });
-            }
-        }
-        if c.kind == Kind::Color {
-            r.push(row(MenuId::ColorHex, icons::PALETTE, "Copy as HEX"));
-            r.push(row(MenuId::ColorRgb, icons::PALETTE, "Copy as RGB"));
-            r.push(row(MenuId::ColorHsl, icons::PALETTE, "Copy as HSL"));
-        }
-        if c.kind == Kind::Url {
-            r.push(row(MenuId::CopyTitle, icons::LINK, "Copy page title"));
-        }
-        if matches!(c.kind, Kind::Text | Kind::Url) {
-            if crate::tools::find_mail(&c.it.text_content).is_some() {
-                r.push(row(MenuId::CopyMail, icons::MAIL, "Copy email"));
-                r.push(row(MenuId::ComposeMail, icons::MAIL, "Compose email"));
-            }
-            if crate::tools::find_phone(&c.it.text_content).is_some() {
-                r.push(row(MenuId::CopyPhone, icons::PHONE, "Copy number"));
-            }
-        }
-        r.push(row(MenuId::Delete, icons::DELETE, "Delete"));
-        r
+    fn note(&mut self, glyph: char, title: &str, detail: &str) {
+        self.push_popup(PopupKind::Note { glyph, title: title.into(), detail: detail.into() });
     }
 
-    fn run_menu(&mut self, kind: MenuKind, id: MenuId, now: f64) {
-        match (kind, id) {
-            (_, MenuId::Search) => self.open_search(),
-            (_, MenuId::ClearHistory) => {
-                for c in &mut self.cards {
-                    if !c.it.is_pinned && !c.it.is_snippet && c.removing.is_none() {
-                        c.removing = Some(now);
-                    }
+    /// News for the Tools tab: what the island itself does about it.
+    fn on_tool(&mut self, n: &News) {
+        match n {
+            News::DragIn => {
+                self.select_tab(PanelId::Tools);
+            }
+            News::Files(_) => {
+                if self.show_tab(PanelId::Tools) {
+                    self.held_until = Some(Self::now_ms() + DOCK_HOLD_MS);
                 }
-                worker::clear_all(&self.core);
-                self.search_text.clear();
             }
-            (_, MenuId::Settings) => self.open_settings(0),
-            (_, MenuId::Exit) => self.exit(),
-            (_, MenuId::OpenPanel) => self.open_panel(now),
-            (_, MenuId::ToggleShelf) => {
-                let v = !self.shelf_visible;
-                self.set_shelf_visible(v);
+            News::Shot(Ok(s)) => {
+                use crate::clipboard::watch::{Payload, write};
+                let copied = self.cfg.current.screenshots.copy
+                    && write(self.hwnd(), Payload::Image { png: &s.png, dib: &s.dib }).inspect_err(|e| log::debug(&format!("screenshot copy failed: {e}"))).is_ok();
+                let detail = if copied { tr("Copied, and kept in the Tools tab") } else { tr("Kept in the Tools tab") };
+                self.note(tools::panel::GLYPH_SHOT, tr("Screenshot taken"), detail);
             }
-            (_, MenuId::Move(g)) => match g {
-                Group::Clock => self.s.clock_on_left = !self.s.clock_on_left,
-                Group::Hw => self.s.hardware_on_left = !self.s.hardware_on_left,
-                Group::Net => self.s.monitors_on_left = !self.s.monitors_on_left,
-            },
-            (_, MenuId::ChangeTime) => self.open_settings(2),
-            (MenuKind::Clip(cid), id) => self.run_clip_action(cid, id, now),
-            _ => {}
+            News::Shot(Err(e)) => {
+                log::debug(&format!("screenshot not kept: {e}"));
+                self.note(tools::panel::GLYPH_TROUBLE, tr("No screenshot"), tr("It couldn't be saved"));
+            }
+            News::Shots(_) | News::Progress { .. } | News::Converted { .. } => {}
         }
     }
 
-    fn run_clip_action(&mut self, cid: i64, id: MenuId, now: f64) {
-        let Some(c) = self.card(cid) else {
-            self.toast("Item is gone", now);
+    /// Files dragged over the island: the shelf shows where to drop them.
+    fn on_shelf(&mut self, n: &crate::shelf::News) {
+        use crate::shelf::News;
+        let (News::Over { x, y, .. } | News::Dropped { x, y, .. }) = n else { return };
+        if !self.show_tab(PanelId::Shelf) {
+            return;
+        }
+        if matches!(n, News::Dropped { .. }) {
+            self.held_until = Some(Self::now_ms() + DOCK_HOLD_MS);
+        }
+        let s = self.monitor.scale;
+        let (x, y) = ((x - self.target_rect.left) as f32 / s, (y - self.target_rect.top) as f32 / s);
+        self.with_active(|p, _| p.on_hover(x, y));
+    }
+
+    /// Opens the island on a tab; false when it can't open now.
+    fn show_tab(&mut self, id: PanelId) -> bool {
+        if self.size == SizeClass::Expanded {
+            self.select_tab(id);
+        } else if let Some(idx) = self.panels.iter().position(|p| p.id() == id) {
+            // Straight onto the tab (expanding opens it).
+            self.active = idx;
+            self.stood_in = false;
+            self.expand();
+        }
+        self.size == SizeClass::Expanded && self.panels[self.active].id() == id
+    }
+
+    /// Looks for the picture of the day now and then while that is on.
+    fn update_daily(&mut self) {
+        let from = self.cfg.current.wallpapers.section();
+        if from == self.daily_from {
+            return;
+        }
+        self.daily_from = from;
+        unsafe {
+            if from.is_some() {
+                SetTimer(Some(self.hwnd()), TIMER_DAILY, DAILY_MS, None);
+                self.tx.send(AppEvent::DailyWallpaper);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_DAILY);
+            }
+        }
+    }
+
+    /// The volume keys are ours exactly while the notch would show their
+    /// popup; otherwise Windows handles them and shows its own.
+    fn update_volume_keys(&self) {
+        let shows = self.cfg.current.popups.volume
+            && !self.paused
+            && self.presence != Presence::Hidden
+            && self.size != SizeClass::Expanded;
+        volume_keys::set_taking(shows && self.volume_keys.is_some());
+    }
+
+    fn now_ms() -> u64 {
+        unsafe { GetTickCount64() }
+    }
+
+    /// Queues a popup and shows it unless the island is open, hidden or paused.
+    fn push_popup(&mut self, k: PopupKind) {
+        if self.paused || self.presence == Presence::Hidden || self.size == SizeClass::Expanded {
+            if k.can_wait() {
+                self.waiting.push(k);
+            }
+            return;
+        }
+        let dur = self.cfg.current.popups.duration_ms as u64;
+        if k.doubles_windows() {
+            popup::osd::keep_away(dur.max(OSD_AWAY_MS));
+        }
+        self.popups.push(k, Self::now_ms(), dur);
+        self.show_current_popup();
+    }
+
+    /// The island can be seen again, closed: what has waited for that.
+    fn show_waiting(&mut self) {
+        for k in std::mem::take(&mut self.waiting) {
+            self.push_popup(k);
+        }
+    }
+
+    /// Shows the current popup (growing into popup size if needed) or, when
+    /// none is left, returns to the closed island (or opens it if hovered).
+    fn show_current_popup(&mut self) {
+        let now = Self::now_ms();
+        let current = self.popups.current(now);
+        // A notification can be clicked to open its app; the rest let
+        // clicks through to what is under them.
+        let clickable = app_of_popup(current).is_some();
+        let showing = current.map(PopupKind::size);
+        if self.size != SizeClass::Expanded {
+            overlay::set_click_through(self.hwnd(), !clickable);
+        }
+        let Some(size) = showing else {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
+            }
+            if self.size.is_popup() {
+                if self.cursor_inside() {
+                    self.expand();
+                } else {
+                    self.close_popup();
+                }
+            }
             return;
         };
-        let text = c.it.text_content.clone();
-        match id {
-            MenuId::Pin | MenuId::Snippet => {
-                let (mut p, mut s) = (c.it.is_pinned, c.it.is_snippet);
-                let msg = if id == MenuId::Pin {
-                    p = !p;
-                    if p { "Pinned" } else { "Unpinned" }
-                } else {
-                    s = !s;
-                    if s { "Saved as snippet" } else { "Snippet removed" }
-                };
-                self.core.db.lock().unwrap().set_flags(cid, p, s);
-                if let Some(c) = self.cards.iter_mut().find(|c| c.it.id == cid) {
-                    c.it.is_pinned = p;
-                    c.it.is_snippet = s;
-                }
-                self.pending_reload = true;
-                self.set_flash(cid, msg, now);
-            }
-            MenuId::Tool(tool) => match crate::tools::apply(tool, &text) {
-                Err(e) => self.set_flash(cid, &e, now),
-                Ok(out) if out == text => self.set_flash(cid, "No change", now),
-                Ok(out) => {
-                    self.core.db.lock().unwrap().update_text(cid, &out);
-                    if let Some(c) = self.cards.iter_mut().find(|c| c.it.id == cid) {
-                        c.it.text_content = out.clone();
-                        c.title = short_title(&out);
-                    }
-                    worker::paste_text(out);
-                    self.set_flash(cid, &crate::tools::flash_name(tool), now);
-                }
-            },
-            MenuId::ColorHex | MenuId::ColorRgb | MenuId::ColorHsl => match theme::hex_color(&text) {
-                None => self.set_flash(cid, "Not a color", now),
-                Some(col) => {
-                    let (name, out) = crate::tools::color_format(&id, col);
-                    worker::paste_text(out);
-                    self.set_flash(cid, &format!("{name} copied!"), now);
-                }
-            },
-            MenuId::CopyTitle => {
-                self.set_flash(cid, "Fetching title…", now);
-                worker::fetch_title(cid, text.trim().to_string());
-            }
-            MenuId::CopyMail => match crate::tools::find_mail(&text) {
-                Some(m) => {
-                    worker::paste_text(m);
-                    self.set_flash(cid, "Email copied!", now);
-                }
-                None => self.set_flash(cid, "No email", now),
-            },
-            MenuId::ComposeMail => match crate::tools::find_mail(&text) {
-                Some(m) => {
-                    winsys::shell_open(&format!("mailto:{m}"));
-                    self.set_flash(cid, "Composing…", now);
-                }
-                None => self.set_flash(cid, "No email", now),
-            },
-            MenuId::CopyPhone => match crate::tools::find_phone(&text) {
-                Some(p) => {
-                    worker::paste_text(p);
-                    self.set_flash(cid, "Number copied!", now);
-                }
-                None => self.set_flash(cid, "No number", now),
-            },
-            MenuId::Delete => self.delete_card(cid, now),
-            _ => {}
-        }
-    }
-
-    /// Blocking OLE drag of a card; mirrors it to the clipboard first so a
-    /// target that only pastes still works (Qt behavior, no auto-paste).
-    fn run_drag_out(&mut self, ctx: &egui::Context, id: i64) {
-        let Some(c) = self.card(id) else { return };
-        let it = c.it.clone();
-        let kind = c.kind;
-        // The OLE loop blocks repainting, so hide the preview window natively
-        // NOW — otherwise it would stay frozen on screen for the whole drag.
-        if let Some(p) = self.preview.take() {
-            winsys::show_window(p.win.hwnd(), false);
-        }
-        self.hover_card = None;
-        // The OLE loop blocks this frame; egui's frame clock still reads the
-        // time the drag STARTED, so time the status from when it ENDED.
-        let t0 = std::time::Instant::now();
-        let res = if it.is_file {
-            if !std::path::Path::new(&it.file_path).exists() {
-                let now = ctx.input(|i| i.time);
-                self.set_flash(id, "Not a file", now);
+        if self.size != size {
+            let _ = self.visual.set_content_opacity(0.0);
+            let _ = self.visual.set_bars(None);
+            if let Err(e) = self.place(size, true) {
+                log::debug(&format!("popup place failed: {e}"));
                 return;
             }
-            let dib = if kind == Kind::Image { image::open(&it.file_path).ok().map(|i| crate::clipboard::dib_bytes(&i.to_rgba8())) } else { None };
-            // Drag a copy carrying the ORIGINAL file name (storage names are
-            // GUIDs — an upload would otherwise show "05876e08-….pdf").
-            let path = crate::storage::temp_copy(&it.file_path, &it.file_name).unwrap_or_else(|| it.file_path.clone());
-            crate::clipboard::set_files(&[path.clone()]);
-            crate::dragdrop::drag_file(self.hwnd, &path, dib)
+            self.redraw();
+            let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
         } else {
-            crate::clipboard::set_text(&it.text_content);
-            crate::dragdrop::drag_text(self.hwnd, &it.text_content)
-        };
-        crate::dragdrop::release_mouse(self.hwnd);
-        let now = ctx.input(|i| i.time) + t0.elapsed().as_secs_f64();
-        self.ignore_drops_until = now + 1.5;
-        match res {
-            Some(true) => self.set_flash(id, "Dropped!", now),
-            Some(false) => self.set_flash(id, "Drag cancelled", now),
-            None => self.set_flash(id, "Can't drag", now),
+            self.redraw();
         }
-        ctx.request_repaint();
-    }
-
-    fn click_card(&mut self, cid: i64, shift: bool, ctrl: bool, now: f64) {
-        if ctrl {
-            self.delete_card(cid, now);
-            return;
-        }
-        let Some(c) = self.cards.iter_mut().find(|c| c.it.id == cid) else { return };
-        if shift {
-            c.selected = !c.selected;
-            let msg = if c.selected { "Selected" } else { "Deselected" };
-            self.set_flash(cid, msg, now);
-            return;
-        }
-        if c.it.is_file && !std::path::Path::new(&c.it.file_path).exists() {
-            self.set_flash(cid, "Not a file", now);
-            return;
-        }
-        worker::paste_item(c.it.clone());
-        self.set_flash(cid, "Pasted!", now);
-    }
-
-    fn animating(&self, now: f64) -> bool {
-        self.scroll_anim.is_some()
-            || self.cards.iter().any(|c| c.appear.map(|t| now - t < 0.2).unwrap_or(false) || c.removing.is_some() || c.pulse.map(|t| now - t < 0.48).unwrap_or(false))
-            || self.menu.as_ref().map(|m| now - m.win.opened_at < 0.15).unwrap_or(false)
-            || self.panel.as_ref().map(|p| now - p.win.opened_at < 0.16).unwrap_or(false)
-    }
-}
-
-// ───────────────────────── eframe::App ─────────────────────────
-
-/// `TOTTHODHARA_SHOWCASE=bar|settings0..4:<out.png>` renders one frame for the README.
-fn showcase() -> Option<(String, String)> {
-    let v = std::env::var("TOTTHODHARA_SHOWCASE").ok()?;
-    let (k, o) = v.split_once(':')?;
-    Some((k.to_string(), o.to_string()))
-}
-
-impl App {
-    fn run_showcase(&mut self, ui: &mut Ui, now: f64, kind: &str, out: String) {
-        static FRAMES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-        if kind == "bar" {
-            self.draw_bar(ui, now);
-        } else {
-            let sec = kind.trim_start_matches("settings").parse().unwrap_or(0);
-            let mut w = self.settings_win.take().unwrap_or_else(|| crate::settings_ui::SettingsWin::new(sec, &self.clocks));
-            w.section = sec;
-            crate::settings_ui::style(ui, &self.pal);
-            w.body(ui, self, now);
-            self.settings_win = Some(w);
-        }
-        let ctx = ui.ctx().clone();
-        ctx.request_repaint();
-        let n = FRAMES.load(SeqCst);
-        if std::env::var("TOTTHODHARA_TEST_MENU").is_ok() {
-            // Verification: open the tray menu (no clicks) and keep it up.
-            if n == 5 {
-                let (mon, _) = winsys::monitor_of_point(0, 0);
-                let rows = vec![row(MenuId::ToggleShelf, icons::SHOW, "Hide Shelf"), row(MenuId::Settings, icons::SETTINGS, "Settings"), row(MenuId::Exit, icons::CLOSE, "Exit")];
-                self.open_menu(MenuKind::Tray, rows, 170.0, mon.r - 140, now);
+        if let Some(deadline) = self.popups.deadline() {
+            let wait = deadline.saturating_sub(now).max(1) as u32;
+            unsafe {
+                SetTimer(Some(self.hwnd()), TIMER_POPUP, wait, None);
             }
-            self.show_menu(&ctx, now);
-            if n > 400 {
-                std::process::exit(0);
-            }
-            FRAMES.fetch_add(1, SeqCst);
+        }
+    }
+
+    /// Back to the closed island from a popup.
+    fn close_popup(&mut self) {
+        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        if let Err(e) = self.place(self.rest_size(), true) {
+            log::debug(&format!("popup close failed: {e}"));
+        }
+    }
+
+    fn hwnd(&self) -> HWND {
+        self.tx.hwnd()
+    }
+
+    /// The size the island takes while closed.
+    fn rest_size(&self) -> SizeClass {
+        let live = self.panels.iter().any(|p| p.live().is_some());
+        let island = &self.cfg.current.island;
+        rest_size(self.presence, live, island.idle, island.music_line, island.music_title)
+    }
+
+    /// Whether music started or ended while closed, for another size.
+    fn rest_changed(&self) -> bool {
+        let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
+        closed && !self.paused && self.presence != Presence::Hidden && self.size != self.rest_size()
+    }
+
+    /// The closed island takes its new size.
+    fn refresh_rest(&mut self) {
+        if !self.rest_changed() {
             return;
         }
-        if FRAMES.fetch_add(1, SeqCst) == 90 {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::ScreenshotCallback::new(move |img| {
-                let [w, h] = img.size;
-                let raw: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
-                if let Some(buf) = image::RgbaImage::from_raw(w as u32, h as u32, raw) {
-                    let _ = buf.save(&out);
+        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        let _ = self.visual.set_bars(None);
+        if let Err(e) = self.place(self.rest_size(), true) {
+            log::debug(&format!("rest size failed: {e}"));
+        }
+    }
+
+    /// The content surface is always expanded-size; the island clip reveals part of it.
+    fn resize_content(&mut self) -> Result<()> {
+        let (w, h) = island_size_dip(&self.cfg.current.island, SizeClass::Expanded);
+        let s = self.monitor.scale;
+        self.visual.resize_content(&self.dev, (w * s).ceil(), (h * s).ceil())
+    }
+
+    /// Moves/resizes the island to `size` on the current monitor.
+    ///
+    /// The window stays where it is (`frame_rect`, room for every size) and
+    /// the island springs to its new size and place inside it. The window
+    /// moves only for another monitor or island settings.
+    pub fn place(&mut self, size: SizeClass, animate: bool) -> Result<()> {
+        let island = &self.cfg.current.island;
+        let scale = self.monitor.scale;
+        let area = self.island_area();
+        let target = island_rect(area, scale, island, size);
+        let (radius, hang, shoulder) = shape_of(island, size, scale);
+        let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
+        let frame = frame_rect(area, scale, island);
+        let moved = self.window_rect != frame;
+        if moved {
+            self.move_window(frame)?;
+        }
+        let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
+        self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
+        self.size = size;
+        self.target_rect = target;
+        self.area = area;
+        self.keep_room();
+        self.update_volume_keys();
+        Ok(())
+    }
+
+    /// The screen less any bar along its top (#18).
+    fn island_area(&self) -> RectI {
+        let screen = self.monitor.rect;
+        let clear = (BAR_CLEAR_DIP * self.monitor.scale).round() as i32;
+        crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.cfg.current.island.reserve)
+    }
+
+    /// Has Windows keep the strip above the closed island free, or stop (#28).
+    fn keep_room(&mut self) {
+        let island = &self.cfg.current.island;
+        let want = island.reserve.then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
+        self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
+        if want.is_some() && self.reserved.is_none() {
+            log::debug("island: Windows wouldn't keep room for it");
+        }
+    }
+
+    /// A bar came, went or moved: the island goes below it, or back up.
+    fn follow_work_area(&mut self) {
+        let frame = frame_rect(self.island_area(), self.monitor.scale, &self.cfg.current.island);
+        if frame != self.window_rect
+            && let Err(e) = self.place(self.size, false)
+        {
+            log::debug(&format!("place after work area change failed: {e}"));
+        }
+    }
+
+    fn move_window(&mut self, r: RectI) -> Result<()> {
+        unsafe {
+            SetWindowPos(self.hwnd(), Some(HWND_TOPMOST), r.left, r.top, r.width(), r.height(), SWP_NOACTIVATE)?;
+        }
+        self.window_rect = r;
+        Ok(())
+    }
+
+    /// A shape animation finished: fade the closed island's content back in.
+    fn finish_shrink(&mut self) {
+        if let Err(e) = self.visual.settle_content() {
+            log::debug(&format!("content settle failed: {e}"));
+        }
+        if self.size != SizeClass::Expanded {
+            self.redraw();
+            let _ = self.visual.fade_content(1.0, FADE_IN_MS, 0);
+        }
+        self.update_bars();
+    }
+
+    /// Where the island's top-left is in the window (pixels): the window has
+    /// room for every size.
+    fn island_origin(&self) -> (i32, i32) {
+        (self.target_rect.left - self.window_rect.left, self.target_rect.top - self.window_rect.top)
+    }
+
+    /// Redraws the content surface for the current state.
+    fn redraw(&mut self) {
+        let theme = self.cfg.current.active_theme().clone();
+        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        // Draw inside the body: a hanging notch's shoulders take the outer columns.
+        let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
+        let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
+        let size = self.size;
+        let active = self.active;
+        let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
+        let popup_kind = self.popups.current(Self::now_ms()).cloned();
+        let live = self.panels.iter().find_map(|p| p.live());
+        let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
+        // Without a picture there is no colour of its own to take.
+        self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
+        let panels = &mut self.panels;
+        let mut hits = Vec::new();
+        let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
+            match size {
+                SizeClass::Expanded => {
+                    let area = draw_tabs(p, full, &order, order[active], &mut hits);
+                    if matches!(update::status(), Status::Ready(_)) {
+                        draw_update(p, full, order.len(), &mut hits);
+                    }
+                    panels[active].draw(p, area, &mut hits);
                 }
-                std::process::exit(0);
-            })));
-        }
-    }
-}
-
-impl eframe::App for App {
-    fn clear_color(&self, _v: &egui::Visuals) -> [f32; 4] {
-        [0.0, 0.0, 0.0, 0.0]
-    }
-
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if self.painted_once {
-            self.ensure_hwnd(ctx);
-        }
-        self.handle_events(ctx);
-    }
-
-    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-        let ctx = ui.ctx().clone();
-        let now = ctx.input(|i| i.time);
-        if self.app_tex.is_none() {
-            let img = icons::app_icon_rgba();
-            let ci = egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw());
-            self.app_tex = Some(ctx.load_texture("appicon", ci, egui::TextureOptions::LINEAR));
-        }
-        let dropped: Vec<String> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_string_lossy().into_owned()).filter(|p| !p.is_empty()).collect());
-        // A card dropped back onto the shelf must not duplicate itself.
-        if !dropped.is_empty() && now > self.ignore_drops_until {
-            worker::handle_dropped_files(&self.core, dropped);
-        }
-        if ctx.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::F)) {
-            self.open_search();
-        }
-
-        if let Some((kind, out)) = showcase() {
-            self.run_showcase(ui, now, &kind, out);
-            self.painted_once = true;
-            return;
-        }
-        self.last_frame = now;
-        self.draw_bar(ui, now);
-        self.show_panel(&ctx, now);
-        if let Some(id) = self.drag_out.take() {
-            self.run_drag_out(&ctx, id);
-        }
-        self.show_menu(&ctx, now);
-        self.show_preview(&ctx);
-        self.show_toast(&ctx);
-
-        if let Some(mut w) = self.settings_win.take() {
-            if w.show(&ctx, self, now) {
-                self.settings_win = Some(w);
-            }
-        }
-        self.settings_changed(&ctx);
-        if !self.painted_once {
-            self.painted_once = true;
-            ctx.request_repaint();
-        }
-        events::POPUP_OPEN.store(self.menu.is_some() || self.search_open || self.panel.is_some(), SeqCst);
-
-        if self.animating(now) {
-            ctx.request_repaint();
-        } else {
-            let mut next: f64 = 1.0 - (now - self.last_clock).min(1.0);
-            for c in &self.cards {
-                if let Some((_, t)) = &c.flash {
-                    next = next.min(t - now);
-                }
-            }
-            if let Some((_, t, _)) = self.hover_card {
-                if self.preview.is_none() {
-                    next = next.min(t + 0.35 - now);
-                }
-            }
-            if let Some(t) = &self.toast {
-                next = next.min(t.until - now);
-            }
-            if let Some(t) = self.tray_click_at {
-                next = next.min(t + 0.27 - now);
-            }
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64(next.max(0.01)));
-        }
-    }
-}
-
-// ───────────────────────── the bar ─────────────────────────
-
-enum Slot {
-    Spacer,
-    Meters(Vec<Group>),
-    ChevL,
-    Strip,
-    ChevR,
-    Search,
-    PasteAll,
-    Unselect,
-    Panel,
-    Gear,
-}
-
-impl App {
-    fn groups(&self, left: bool) -> Vec<Group> {
-        self.s
-            .order_keys
-            .split(',')
-            .filter_map(|k| match k.trim() {
-                "clock" if self.s.show_world_clock && (self.s.show_clock1 || self.s.show_clock2) && self.s.clock_on_left == left => Some(Group::Clock),
-                "hw" if self.s.show_cpu_ram_monitor && self.s.hardware_on_left == left => Some(Group::Hw),
-                "net" if self.s.show_network_monitor && self.s.monitors_on_left == left => Some(Group::Net),
-                _ => None,
-            })
-            .collect()
-    }
-
-    fn group_w(&self, g: Group) -> f32 {
-        let k = self.k();
-        let inner = k * match g {
-            Group::Hw => 18.0 + 4.0 + 32.0 + 4.0 + 24.0 + 4.0 + 28.0,
-            Group::Net => 18.0 + 4.0 + 62.0 + 4.0 + 18.0 + 4.0 + 62.0,
-            Group::Clock => {
-                let one = 18.0 + 4.0 + 30.0 + 4.0 + 58.0;
-                match (self.s.show_clock1, self.s.show_clock2) {
-                    (true, true) => one * 2.0 + 4.0,
-                    (false, false) => 0.0,
-                    _ => one,
-                }
-            }
-        };
-        inner + if self.s.pill_meters { 20.0 * k } else { 0.0 }
-    }
-
-    fn selected_count(&self) -> usize {
-        self.cards.iter().filter(|c| c.selected && c.removing.is_none()).count()
-    }
-
-    fn slot_w(&self, ctx: &egui::Context, s: &Slot) -> Option<f32> {
-        let k = self.k();
-        Some(match s {
-            Slot::Spacer | Slot::Strip => return None,
-            Slot::Meters(gs) => gs.iter().map(|g| self.group_w(*g)).sum::<f32>() + 6.0 * k * (gs.len().saturating_sub(1)) as f32,
-            Slot::ChevL | Slot::ChevR => 30.0 * k,
-            Slot::Search => 130.0 * k,
-            Slot::PasteAll => text_w(ctx, "Paste All", fid(12.0 * k, "bold")) + 24.0 * k,
-            Slot::Unselect => text_w(ctx, "Unselect all", fid(12.0 * k, "bold")) + 24.0 * k,
-            Slot::Panel | Slot::Gear => 32.0 * k,
-        })
-    }
-
-    fn draw_bar(&mut self, ui: &mut Ui, now: f64) {
-        let ctx = ui.ctx().clone();
-        let full = ui.max_rect();
-        let pal = self.pal.clone();
-        // The bar: pill capsule, no border, no shadow.
-        ui.painter().rect_filled(full, self.bar_radius() as u8, pal.bar_fill);
-
-        let hide = self.s.hide_clipboard;
-        let left = self.groups(true);
-        let right = self.groups(false);
-        let mut slots: Vec<Slot> = Vec::new();
-        if hide && self.s.alignment != "Left" {
-            slots.push(Slot::Spacer);
-        }
-        if !left.is_empty() {
-            slots.push(Slot::Meters(left));
-        }
-        if !hide {
-            slots.push(Slot::ChevL);
-            slots.push(Slot::Strip);
-            slots.push(Slot::ChevR);
-            if self.search_open || !self.search_text.is_empty() {
-                slots.push(Slot::Search);
-            }
-            let sel = self.selected_count();
-            if sel > 1 {
-                slots.push(Slot::PasteAll);
-            }
-            if sel > 0 {
-                slots.push(Slot::Unselect);
-            }
-        }
-        if !right.is_empty() {
-            slots.push(Slot::Meters(right));
-        }
-        if hide && self.s.alignment != "Right" {
-            slots.push(Slot::Spacer);
-        }
-        if !hide {
-            slots.push(Slot::Panel);
-        }
-        slots.push(Slot::Gear);
-
-        let inner_w = full.width() - 14.0;
-        let fixed: f32 = slots.iter().filter_map(|s| self.slot_w(&ctx, s)).sum();
-        let fills = slots.iter().filter(|s| self.slot_w(&ctx, s).is_none()).count().max(1) as f32;
-        let kk = self.k();
-        let gaps = 8.0 * kk * (slots.len().saturating_sub(1)) as f32;
-        let fill_w = ((inner_w - fixed - gaps) / fills).max(0.0);
-        let cy = full.center().y;
-        let ch = self.card_h();
-        let mut x = full.left() + 7.0;
-        let mut strip_rect = Rect::NOTHING;
-        let mut chev: Vec<(bool, Rect)> = vec![];
-        for s in &slots {
-            let w = self.slot_w(&ctx, s).unwrap_or(fill_w);
-            let r = Rect::from_min_size(pos2(x, cy - ch / 2.0), vec2(w, ch));
-            match s {
-                Slot::Meters(gs) => {
-                    let mut gx = r.left();
-                    for g in gs {
-                        let gw = self.group_w(*g);
-                        self.draw_group(ui, *g, Rect::from_min_size(pos2(gx, r.top()), vec2(gw, ch)), now);
-                        gx += gw + 6.0 * kk;
+                SizeClass::Slim => {
+                    // No room for art here: the line may glow in the music's colour.
+                    if let Some(c) = glow {
+                        p.round_rect(full, full.h / 2.0, c);
                     }
                 }
-                Slot::ChevL => chev.push((true, r)),
-                Slot::ChevR => chev.push((false, r)),
-                Slot::Strip => strip_rect = r,
-                Slot::Search => self.draw_search(ui, r),
-                Slot::PasteAll => {
-                    let resp = ui.interact(r, Id::new("pasteall"), Sense::click());
-                    let col = if resp.hovered() { theme::lighter(pal.accent, 1.1) } else { pal.accent };
-                    ui.painter().rect_filled(r, 8, col);
-                    let g = ui.painter().layout_no_wrap("Paste All".into(), fid(12.0 * kk, "bold"), Color32::WHITE);
-                    ui.painter().galley(caps_center(&g, r.center(), 12.0 * kk), g, Color32::WHITE);
-                    if resp.clicked() {
-                        let sel: Vec<Item> = self.cards.iter().filter(|c| c.selected).map(|c| c.it.clone()).collect();
-                        for c in &mut self.cards {
-                            c.selected = false;
+                SizeClass::Idle => {
+                    let dot = panels.iter().find_map(|p| p.strip_indicator());
+                    draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()));
+                }
+                SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
+                    if let Some(k) = &popup_kind {
+                        popup::draw(p, full, k);
+                    }
+                }
+                SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
+                    if let Some(l) = &live {
+                        let r = RectF { x: full.x + LIVE_PAD, y: (full.h - LIVE_ART) / 2.0, w: LIVE_ART, h: LIVE_ART };
+                        match &l.art {
+                            Some(bmp) => p.image(bmp, r, 7.0),
+                            None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
-                        worker::paste_all(sel);
-                    }
-                }
-                Slot::Unselect => {
-                    let resp = ui.interact(r, Id::new("unselect"), Sense::click());
-                    ui.painter().rect(r, 8, pal.card_bg, Stroke::new(1.0, pal.card_border), StrokeKind::Inside);
-                    let g = ui.painter().layout_no_wrap("Unselect all".into(), fid(12.0 * kk, "bold"), pal.text);
-                    ui.painter().galley(caps_center(&g, r.center(), 12.0 * kk), g, pal.text);
-                    if resp.clicked() {
-                        for c in &mut self.cards {
-                            c.selected = false;
-                        }
-                        self.toast("Selection cleared", now);
-                    }
-                }
-                Slot::Panel => {
-                    let br = Rect::from_center_size(pos2(r.center().x, cy), vec2(32.0, 24.0) * kk);
-                    let resp = ui.interact(br, Id::new("panel-btn"), Sense::click());
-                    let open = self.panel_open();
-                    let k = ctx.animate_bool_with_time(Id::new("panel-h"), resp.hovered() || open, 0.12);
-                    ui.painter().rect_filled(Rect::from_center_size(br.center(), vec2(30.0, 24.0) * kk), (8.0 * kk) as u8, theme::alpha(if open { pal.accent } else { pal.text }, 0.12 * k + if open { 0.08 } else { 0.0 }));
-                    ui.painter().text(br.center(), Align2::CENTER_CENTER, icons::PANEL.to_string(), fid(15.0 * kk, "icons"), if open { pal.accent } else { pal.text });
-                    let dpi = winsys::dpi_of_window(self.hwnd);
-                    let (l, t) = (self.shelf_px.l + (br.left() * dpi) as i32, self.shelf_px.t + (br.top() * dpi) as i32);
-                    self.panel_btn_px = IRect { l, t, r: l + (br.width() * dpi) as i32, b: t + (br.height() * dpi) as i32 };
-                    if resp.clicked() {
-                        self.toggle_panel(now);
-                    }
-                }
-                Slot::Gear => {
-                    let br = Rect::from_center_size(pos2(r.center().x, cy), vec2(32.0, 24.0) * kk);
-                    let resp = ui.interact(br, Id::new("gear"), Sense::click());
-                    let k = ctx.animate_bool_with_time(Id::new("gear-h"), resp.hovered(), 0.12);
-                    ui.painter().rect_filled(Rect::from_center_size(br.center(), vec2(30.0, 24.0) * kk), (8.0 * kk) as u8, theme::alpha(pal.text, 0.12 * k));
-                    ui.painter().text(br.center(), Align2::CENTER_CENTER, icons::SETTINGS.to_string(), fid(16.0 * kk, "icons"), pal.text);
-                    if resp.clicked() {
-                        if matches!(self.menu.as_ref().map(|m| m.kind), Some(MenuKind::Gear)) {
-                            self.menu = None;
-                        } else {
-                            let rows = vec![
-                                row(MenuId::OpenPanel, icons::PANEL, "Open panel  (Ctrl+Shift+`)"),
-                                row(MenuId::Search, icons::SEARCH, "Search  (Ctrl+F)"),
-                                row(MenuId::ClearHistory, icons::DELETE, "Clear history"),
-                                row(MenuId::Settings, icons::SETTINGS, "Settings"),
-                                row(MenuId::Exit, icons::CLOSE, "Exit"),
-                            ];
-                            let ax = self.shelf_px.r;
-                            self.open_menu(MenuKind::Gear, rows, 170.0, ax, now);
+                        if size == SizeClass::Music {
+                            draw_live_title(p, live_title_area(full), l, &theme);
                         }
                     }
                 }
-                Slot::Spacer => {}
-            }
-            x += w + 8.0 * kk;
-        }
-        self.update_meter_drag(ui, full);
-        if !hide {
-            self.draw_strip(ui, strip_rect, now);
-            for (is_left, r) in chev {
-                self.draw_chevron(ui, r, is_left, strip_rect.width(), now);
-            }
-        }
-        // A press on the shelf (outside the gear) closes an open menu.
-        if ctx.input(|i| i.pointer.any_pressed()) && self.menu.is_some() && ui.rect_contains_pointer(full) {
-            let gear_hit = ctx.input(|i| i.pointer.interact_pos()).map(|p| p.x > full.right() - 50.0).unwrap_or(false);
-            if !gear_hit {
-                self.menu = None;
-            }
-        }
-    }
-
-    fn draw_chevron(&mut self, ui: &mut Ui, r: Rect, left: bool, strip_w: f32, now: f64) {
-        let ctx = ui.ctx().clone();
-        let pal = self.pal.clone();
-        let can = if left { self.scroll > 4.0 } else { self.scroll < self.max_scroll - 4.0 };
-        let c = r.center();
-        let kk = self.k();
-        let hit = Rect::from_center_size(c, vec2(22.0, 22.0) * kk);
-        let resp = ui.interact(hit, Id::new(("chev", left)), Sense::click());
-        let hov = ctx.animate_bool_with_time(Id::new(("chev-h", left)), resp.hovered(), 0.15);
-        let sc = 1.0 + 0.08 * ease_out(ctx.animate_bool_with_time(Id::new(("chev-s", left)), resp.hovered(), 0.13));
-        let op = 0.35 + 0.65 * ctx.animate_bool_with_time(Id::new(("chev-o", left)), can, 0.15);
-        let rad = 11.0 * kk * sc;
-        let style = self.s.pill_style.as_str();
-        let fill = match style {
-            "tint" | "borderless" => theme::alpha(pal.accent, 0.08),
-            "contrast" => pal.card_bg,
-            _ => Color32::TRANSPARENT,
-        };
-        let border = if style == "border" { pal.accent } else { pal.card_border };
-        let p = ui.painter();
-        // Glow beneath, fill, wash (all fade with the dim opacity).
-        p.circle_filled(c, rad, theme::fade(theme::alpha(pal.accent, 0.15 * hov), op));
-        p.circle_filled(c, rad, theme::fade(fill, op));
-        p.circle_filled(c, rad, theme::fade(theme::alpha(pal.accent, 0.12 * hov), op));
-        if style != "borderless" {
-            p.circle_stroke(c, rad - 0.5, Stroke::new(1.0, theme::fade(border, op)));
-        }
-        p.text(c, Align2::CENTER_CENTER, if left { icons::CHEVRON_LEFT } else { icons::CHEVRON_RIGHT }.to_string(), fid(12.0 * kk * sc, "icons"), theme::fade(pal.text, op));
-        if resp.clicked() && can {
-            let step = (strip_w * 0.6).max(120.0);
-            let to = if left { (self.scroll - step).max(0.0) } else { (self.scroll + step).min(self.max_scroll) };
-            self.scroll_anim = Some((self.scroll, to, now));
-        }
-    }
-
-    fn draw_search(&mut self, ui: &mut Ui, r: Rect) {
-        let pal = self.pal.clone();
-        let fk = self.k();
-        let id = Id::new("search-box");
-        let focused = ui.ctx().memory(|m| m.has_focus(id));
-        ui.painter().rect(r, 8, pal.card_bg, Stroke::new(1.0, if focused { pal.accent } else { pal.card_border }), StrokeKind::Inside);
-        let resp = ui.put(
-            r.shrink2(vec2(8.0, 2.0)),
-            egui::TextEdit::singleline(&mut self.search_text)
-                .id(id)
-                .frame(egui::Frame::NONE)
-                .font(fid(12.0 * fk, ""))
-                .text_color(pal.text)
-                .hint_text(egui::RichText::new("Search…").color(pal.muted))
-                .vertical_align(egui::Align::Center),
-        );
-        if self.search_focus_req {
-            resp.request_focus();
-            self.search_focus_req = false;
-        }
-        if resp.changed() {
-            self.scroll = 0.0;
-        }
-        if ui.input(|i| i.key_pressed(egui::Key::Escape)) || (resp.lost_focus() && self.search_text.is_empty()) {
-            self.close_search();
-        }
-    }
-
-    /// Paint one meter group's content (+ optional pill shell) into `r`.
-    fn paint_group(&self, p: &egui::Painter, g: Group, r: Rect, pill: bool) {
-        let pal = &self.pal;
-        let cy = r.center().y;
-        if pill {
-            let rad = (self.card_h() / 2.0).round() as u8;
-            let (fill, border, bw) = self.pill_paint(false);
-            if self.s.pill_style == "shadow" {
-                p.rect_filled(r, rad, theme::alpha(Color32::BLACK, 0.3));
-            }
-            p.rect(r, rad, fill, Stroke::new(bw, border), StrokeKind::Inside);
-        }
-        let k = self.k();
-        let mut x = r.left() + if pill { 10.0 * k } else { 0.0 };
-        let icon = |x: &mut f32, m: Meter| {
-            let sz = m.size() * k;
-            icons::draw_meter(p, pos2(*x, cy - sz.y / 2.0), m, pal.text, k);
-            *x += sz.x + 4.0 * k;
-        };
-        let text = |x: &mut f32, t: &str, size: f32, w: f32| {
-            text_vc(p, *x, cy, t, size * k, "", pal.text);
-            *x += (w + 4.0) * k;
-        };
-        match g {
-            Group::Hw => {
-                icon(&mut x, Meter::Cpu);
-                text(&mut x, &format!("{}%", self.sys.cpu), 13.0, 32.0);
-                icon(&mut x, Meter::Ram);
-                text(&mut x, &format!("{}%", self.sys.mem), 13.0, 28.0);
-            }
-            Group::Net => {
-                let (up, down) = crate::sysmon::format_pair(self.sys.up_kbs, self.sys.down_kbs);
-                icon(&mut x, Meter::Up);
-                text(&mut x, &up, 14.0, 62.0);
-                icon(&mut x, Meter::Down);
-                text(&mut x, &down, 14.0, 62.0);
-            }
-            Group::Clock => {
-                // Tag (12px) sits on the SAME baseline as its time (13px):
-                // centering each size separately rounds them 1px apart.
-                let clock = |x: &mut f32, tag: &str, time: &str| {
-                    icon(x, Meter::Clock);
-                    let tg = p.layout_no_wrap(time.to_string(), fid(13.0 * k, ""), pal.text);
-                    let ty = caps_center(&tg, pos2(0.0, cy), 13.0 * k).y;
-                    let tb = ty + baseline(&tg);
-                    let gg = p.layout_no_wrap(tag.to_string(), fid(12.0 * k, ""), pal.text);
-                    let gy = (tb - baseline(&gg)).round();
-                    p.galley(pos2(*x, gy), gg, pal.text);
-                    *x += (30.0 + 4.0) * k;
-                    p.galley(pos2(*x, ty), tg, pal.text);
-                    *x += (58.0 + 4.0) * k;
-                };
-                if self.s.show_clock1 {
-                    clock(&mut x, &self.clocks.a_tag, &self.clocks.a_text);
-                }
-                if self.s.show_clock2 {
-                    clock(&mut x, &self.clocks.b_tag, &self.clocks.b_text);
-                }
-            }
-        }
-    }
-
-    fn draw_group(&mut self, ui: &mut Ui, g: Group, r: Rect, now: f64) {
-        self.group_rects.insert(g as u8, r);
-        let dragged = self.meter_drag.as_ref().map(|d| d.group == g).unwrap_or(false);
-        // Dimmed in place while dragged: the floating ghost carries the drag.
-        let k = ui.ctx().animate_bool_with_time(Id::new(("meter-dim", g as u8)), dragged, 0.12);
-        let mut p = ui.painter().clone();
-        p.multiply_opacity(1.0 - 0.55 * k);
-        self.paint_group(&p, g, r, self.s.pill_meters);
-        let resp = ui.interact(r, Id::new(("meter", g as u8)), Sense::click_and_drag());
-        if resp.drag_started_by(egui::PointerButton::Primary) {
-            let px = resp.interact_pointer_pos().map(|p| p.x).unwrap_or(r.left());
-            self.meter_drag = Some(MeterDrag { group: g, grab: px - r.left(), w: r.width(), y: r.top() });
-            self.menu = None;
-        }
-        // Right-click: move menu (clock also offers "Change time").
-        if resp.secondary_clicked() {
-            let left = self.group_left(g);
-            let mut rows = vec![row(MenuId::Move(g), '⇄', if left { "Move to right" } else { "Move to left" })];
-            if g == Group::Clock {
-                rows.push(row(MenuId::ChangeTime, '⇄', "Change time"));
-            }
-            let ax = winsys::cursor_pos().0;
-            self.open_menu(MenuKind::Meter, rows, 170.0, ax, now);
-        }
-    }
-
-    fn group_left(&self, g: Group) -> bool {
-        match g {
-            Group::Clock => self.s.clock_on_left,
-            Group::Hw => self.s.hardware_on_left,
-            Group::Net => self.s.monitors_on_left,
-        }
-    }
-
-    fn set_group_left(&mut self, g: Group, left: bool) {
-        match g {
-            Group::Clock => self.s.clock_on_left = left,
-            Group::Hw => self.s.hardware_on_left = left,
-            Group::Net => self.s.monitors_on_left = left,
-        }
-    }
-
-    /// Bar-level meter drag: live side flip at the shelf midpoint, splice into
-    /// rank among same-side siblings (+-10px hysteresis), ghost under cursor.
-    fn update_meter_drag(&mut self, ui: &mut Ui, full: Rect) {
-        let Some((g, grab, gw, gy)) = self.meter_drag.as_ref().map(|d| (d.group, d.grab, d.w, d.y)) else { return };
-        let ctx = ui.ctx().clone();
-        if !ctx.input(|i| i.pointer.primary_down()) {
-            self.meter_drag = None;
-            return;
-        }
-        let Some(p) = ctx.input(|i| i.pointer.latest_pos()) else { return };
-        let left = p.x < full.center().x;
-        if left != self.group_left(g) {
-            self.set_group_left(g, left);
-        }
-        fn key(g: Group) -> &'static str {
-            match g {
-                Group::Clock => "clock",
-                Group::Hw => "hw",
-                Group::Net => "net",
-            }
-        }
-        let mut order: Vec<String> = self.s.order_keys.split(',').map(|k| k.trim().to_string()).filter(|k| !k.is_empty()).collect();
-        for k in ["clock", "hw", "net"] {
-            if !order.iter().any(|o| o == k) {
-                order.push(k.to_string());
-            }
-        }
-        let me = key(g);
-        let my_idx = order.iter().position(|o| o == me).unwrap_or(0);
-        // Siblings on this side, in display order, with last-frame centers.
-        let sibs: Vec<(usize, f32)> = self
-            .groups(left)
-            .into_iter()
-            .filter(|s| *s != g)
-            .filter_map(|s| {
-                let i = order.iter().position(|o| o == key(s))?;
-                let c = self.group_rects.get(&(s as u8))?.center().x;
-                Some((i, c))
-            })
-            .collect();
-        let mut target: Option<usize> = None;
-        for (i, c) in &sibs {
-            let cross = if my_idx < *i { c + 10.0 } else { c - 10.0 };
-            if p.x < cross {
-                target = Some(*i);
-                break;
-            }
-        }
-        let mut new_order = order.clone();
-        new_order.remove(my_idx);
-        let ins = match target {
-            Some(i) => new_order.iter().position(|o| *o == order[i]).unwrap_or(new_order.len()),
-            None => match sibs.last() {
-                Some((i, _)) => new_order.iter().position(|o| *o == order[*i]).map(|x| x + 1).unwrap_or(new_order.len()),
-                None => new_order.len(),
-            },
-        };
-        new_order.insert(ins.min(new_order.len()), me.to_string());
-        let joined = new_order.join(",");
-        if joined != self.s.order_keys {
-            self.s.order_keys = joined;
-        }
-        // Ghost: card pill under the cursor carrying the group.
-        let pill = self.s.pill_meters;
-        let w = if pill { gw } else { gw + 20.0 };
-        let gx = (p.x - grab - if pill { 0.0 } else { 10.0 }).clamp(full.left(), (full.right() - w).max(full.left()));
-        let gr = Rect::from_min_size(pos2(gx, gy), vec2(w, self.card_h()));
-        let rad = (self.card_h() / 2.0).round() as u8;
-        let painter = ui.painter().clone().with_layer_id(egui::LayerId::new(egui::Order::Foreground, Id::new("meter-ghost")));
-        painter.rect_filled(gr.translate(vec2(0.0, 1.0)), rad, theme::alpha(Color32::BLACK, 0.3));
-        painter.rect(gr, rad, theme::over(self.pal.bar_bg, self.pal.card_bg), Stroke::new(1.0, self.pal.card_border), StrokeKind::Inside);
-        self.paint_group(&painter, g, Rect::from_min_size(pos2(gx + 10.0, gy), vec2(w - 20.0, self.card_h())), false);
-        ctx.request_repaint();
-    }
-
-    /// (fill, border, border width) for the active pill style.
-    fn pill_paint(&self, selected: bool) -> (Color32, Color32, f32) {
-        let pal = &self.pal;
-        match self.s.pill_style.as_str() {
-            "tint" => (theme::alpha(pal.accent, 0.08), if selected { pal.accent } else { pal.card_border }, 1.0),
-            "borderless" => (theme::alpha(pal.accent, if selected { 0.16 } else { 0.08 }), Color32::TRANSPARENT, 0.0),
-            "contrast" => (pal.card_bg, if selected { pal.accent } else { pal.card_border }, 1.0),
-            "border" => (Color32::TRANSPARENT, pal.accent, 1.0),
-            _ => (Color32::TRANSPARENT, if selected { pal.accent } else { pal.card_border }, 1.0),
-        }
-    }
-
-    /// Card title / index size (13px at Medium, scaled with the bar).
-    fn title_size(&self) -> f32 {
-        (13.0 * self.k()).round()
-    }
-
-    /// Natural card width: contentRow (index 14 | kind 28 | title ≤130 | link 16, spacing 4) + 23.
-    fn card_w_raw(&self, i: usize) -> f32 {
-        let c = &self.cards[i];
-        let k = self.k();
-        let key = (c.title.clone(), (self.title_size() * 10.0) as u32);
-        let tw = self.title_w.get(&key).copied().unwrap_or(c.title.chars().count() as f32 * 6.5 * k);
-        let mut parts = vec![14.0 * k];
-        if c.kind != Kind::Text {
-            parts.push(28.0 * k);
-        }
-        parts.push(tw.min(130.0 * k));
-        if c.kind == Kind::Url {
-            parts.push(16.0 * k);
-        }
-        let row: f32 = parts.iter().sum::<f32>() + 4.0 * k * (parts.len() - 1) as f32;
-        (row + 23.0 * k).clamp(52.0 * k, 200.0 * k)
-    }
-
-    fn card_w(&mut self, ctx: &egui::Context, i: usize) -> f32 {
-        if let Some(w) = self.cards[i].locked_w {
-            return w;
-        }
-        let ts = self.title_size();
-        let key = (self.cards[i].title.clone(), (ts * 10.0) as u32);
-        if !self.title_w.contains_key(&key) {
-            let w = text_w(ctx, &key.0, fid(ts, ""));
-            self.title_w.insert(key, w);
-        }
-        self.card_w_raw(i)
-    }
-
-    fn draw_strip(&mut self, ui: &mut Ui, area: Rect, now: f64) {
-        let ctx = ui.ctx().clone();
-        let ppp = ctx.pixels_per_point();
-        let q = self.search_text.clone();
-        let vis: Vec<usize> = (0..self.cards.len()).filter(|&i| self.cards[i].matches(&q) || self.cards[i].removing.is_some()).collect();
-        let widths: Vec<f32> = vis.iter().map(|&i| self.card_w(&ctx, i)).collect();
-        let kk = self.k();
-        let gap = 6.0 * kk;
-        let items_w: f32 = widths.iter().sum::<f32>() + gap * (widths.len().saturating_sub(1)) as f32;
-        let w = area.width();
-        let (pad_min, foot) = (12.0 * kk, 20.0 * kk);
-        let pad = match self.s.alignment.as_str() {
-            "Left" => pad_min,
-            "Right" => (w - items_w - foot).max(pad_min),
-            _ => ((w - items_w - foot) / 2.0).max(pad_min),
-        };
-        let content = pad + items_w + foot;
-        self.max_scroll = (content - w).max(0.0);
-
-        // Wheel / touchpad scrolls the shelf sideways.
-        if ui.rect_contains_pointer(area) {
-            let d = ctx.input(|i| {
-                i.raw
-                    .events
-                    .iter()
-                    .map(|e| match e {
-                        egui::Event::MouseWheel { unit, delta, modifiers, .. } if modifiers.is_none() => {
-                            let v = if delta.y != 0.0 { delta.y } else { delta.x };
-                            match unit {
-                                egui::MouseWheelUnit::Line => v * 40.0,
-                                egui::MouseWheelUnit::Page => v * w,
-                                egui::MouseWheelUnit::Point => v,
-                            }
-                        }
-                        _ => 0.0,
-                    })
-                    .sum::<f32>()
-            });
-            if d != 0.0 {
-                self.scroll_anim = None;
-                self.scroll = (self.scroll - d).clamp(0.0, self.max_scroll);
-            }
-        }
-        if let Some((from, to, t0)) = self.scroll_anim {
-            let t = ((now - t0) / 0.22) as f32;
-            self.scroll = from + (to - from) * ease_out(t);
-            if t >= 1.0 {
-                self.scroll_anim = None;
-            }
-        }
-        self.scroll = self.scroll.clamp(0.0, self.max_scroll);
-
-        let cy = area.center().y;
-        let ch = self.card_h();
-        let mut shapes: Vec<Shape> = Vec::new();
-        let mut actions: Vec<(i64, &'static str, Rect)> = vec![];
-        let mut hovered: Option<(i64, Rect)> = None;
-        let mut cx = pad;
-        for (vi, &i) in vis.iter().enumerate() {
-            let cw = widths[vi];
-            let id = self.cards[i].it.id;
-            // Displaced neighbors glide (200ms); arrivals slide in from −32.
-            let ax = ctx.animate_value_with_time(Id::new(("cx", id)), cx, 0.2);
-            let mut x = area.left() + ax - self.scroll;
-            let c = &self.cards[i];
-            let mut opacity = 1.0;
-            if let Some(t) = c.appear {
-                let k = ((now - t) / 0.2) as f32;
-                x -= 32.0 * (1.0 - ease_out(k));
-                opacity *= k.clamp(0.0, 1.0);
-            }
-            if let Some(t) = c.removing {
-                opacity *= 1.0 - ((now - t) / 0.16).clamp(0.0, 1.0) as f32;
-            }
-            cx += cw + gap;
-            let rect = Rect::from_min_size(pos2(x, cy - ch / 2.0), vec2(cw, ch));
-            if rect.right() < area.left() - 40.0 || rect.left() > area.right() + 40.0 {
-                continue;
-            }
-            let hit = rect.intersect(area);
-            let resp = ui.interact(hit, Id::new(("card", id)), Sense::click_and_drag());
-            // Drag OUT to another app: 16px threshold, never with Ctrl/Shift
-            // (those are delete/select clicks).
-            if resp.dragged_by(egui::PointerButton::Primary) && c.removing.is_none() && self.drag_out.is_none() {
-                let far = ctx.input(|i| i.pointer.press_origin().zip(i.pointer.latest_pos()).map(|(a, b)| a.distance(b) > 16.0).unwrap_or(false));
-                // Only the card the press actually started on may drag.
-                let on_me = ctx.input(|i| i.pointer.press_origin()).map(|o| hit.contains(o)).unwrap_or(false);
-                // The OLE loop eats the mouse-up, so egui can still think the
-                // button is held afterwards — check the physical button or every
-                // frame would start (and instantly cancel) a new drag.
-                let held = winsys::key_down(0x01); // VK_LBUTTON
-                if far && on_me && held && !winsys::shift_down() && !winsys::ctrl_down() {
-                    self.drag_out = Some(id);
-                }
-            }
-            let removing = c.removing.is_some();
-            let mut open_hover = false;
-            if c.kind == Kind::Url && c.flash.is_none() {
-                let gr = Rect::from_center_size(pos2(rect.right() - 18.0 * kk, cy), vec2(24.0, 22.0) * kk);
-                open_hover = ui.rect_contains_pointer(gr.intersect(area));
-                if open_hover {
-                    ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-                    if resp.clicked() {
-                        actions.push((id, "open", rect));
+                // A popup on its way out has nothing left to show.
+                SizeClass::Level | SizeClass::Popup => {}
+                SizeClass::Collapsed | SizeClass::Music => {
+                    let indicators: Vec<_> = panels.iter().filter_map(|p| p.strip_indicator()).collect();
+                    let mut x = full.x + full.w - 14.0 - 16.0 * indicators.len() as f32;
+                    for ind in indicators {
+                        p.icon(ind.glyph, RectF { x, y: 0.0, w: 16.0, h: full.h }, 11.0, ind.color);
+                        x += 16.0;
                     }
-                }
-            }
-            if resp.hovered() && !removing {
-                hovered = Some((id, rect));
-            }
-            if resp.clicked() && !open_hover && !removing {
-                actions.push((id, "click", rect));
-            }
-            if resp.secondary_clicked() && !removing {
-                actions.push((id, "menu", rect));
-            }
-            let hover = resp.hovered() && !removing;
-            let pressed = resp.is_pointer_button_down_on() && !removing;
-            self.paint_card(&ctx, &mut shapes, rect, i, hover, pressed, open_hover, opacity, now);
-        }
-        // Conditional edge fades (40px, 150ms crossfade).
-        let kl = ctx.animate_bool_with_time(Id::new("fade-l"), self.scroll > 4.0, 0.15);
-        let kr = ctx.animate_bool_with_time(Id::new("fade-r"), self.scroll < self.max_scroll - 4.0, 0.15);
-        // Clip only horizontally: hover lift (1.04) must never be cut by the card row.
-        let clip = Rect::from_x_y_ranges(area.x_range(), ui.max_rect().y_range());
-        ui.painter().with_clip_rect(clip).add(crate::fade::faded(&ctx, shapes, area, ppp, 40.0, kl, kr));
-
-        // Hover preview after 350ms (not for color swatches). Never while a
-        // button is held (pressing / dragging a card) or a drag is starting.
-        let pressing = ctx.input(|i| i.pointer.any_down()) || self.drag_out.is_some();
-        match hovered {
-            Some((id, rect)) if self.menu.is_none() && !pressing => {
-                let ax = self.screen_x(rect.center().x);
-                if self.hover_card.map(|h| h.0 != id).unwrap_or(true) {
-                    self.hover_card = Some((id, now, ax));
-                    self.preview = None;
-                }
-            }
-            _ => {
-                self.hover_card = None;
-                self.preview = None;
-            }
-        }
-        if let Some((id, t, ax)) = self.hover_card {
-            if now - t >= 0.35 && self.preview.is_none() {
-                self.open_preview(id, ax, now);
-            }
-        }
-
-        let shift = winsys::shift_down();
-        let ctrl = winsys::ctrl_down();
-        for (id, a, rect) in actions {
-            match a {
-                "click" => self.click_card(id, shift, ctrl, now),
-                "open" => {
-                    if let Some(c) = self.card(id) {
-                        winsys::shell_open(c.it.text_content.trim());
-                    }
-                }
-                "menu" => {
-                    if let Some(c) = self.card(id) {
-                        let rows = self.clip_menu_rows(c);
-                        let ax = self.screen_x(rect.center().x);
-                        self.open_menu(MenuKind::Clip(id), rows, 230.0, ax, now);
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn paint_card(&self, ctx: &egui::Context, out: &mut Vec<Shape>, rect: Rect, i: usize, hover: bool, pressed: bool, open_hover: bool, opacity: f32, now: f64) {
-        let c = &self.cards[i];
-        let pal = &self.pal;
-        let id = c.it.id;
-        let style = self.s.pill_style.as_str();
-        let lift = matches!(style, "hover" | "tint");
-        let rad = (self.card_h() / 2.0).round() as u8;
-        let hov_k = ctx.animate_bool_with_time(Id::new(("ch", id)), hover && lift, 0.15);
-        let press_k = ease_out(ctx.animate_bool_with_time(Id::new(("cp", id)), pressed, 0.13));
-        let lift_k = ease_out(ctx.animate_bool_with_time(Id::new(("cl", id)), hover && lift && !pressed, 0.13));
-        let sel_k = ctx.animate_bool_with_time(Id::new(("cs", id)), c.selected, 0.15);
-        // Press shrinks to 0.93, hover lift grows to 1.04.
-        let scale = 1.0 - 0.07 * press_k + 0.04 * lift_k;
-        let mut shapes: Vec<Shape> = Vec::new();
-        let (fill, border, bw) = self.pill_paint(c.selected);
-        if style == "shadow" {
-            shapes.push(Shape::rect_filled(rect, rad, theme::alpha(Color32::BLACK, 0.3)));
-        }
-        if hov_k > 0.0 {
-            shapes.push(Shape::rect_filled(rect, rad, theme::alpha(pal.accent, 0.15 * hov_k)));
-        }
-        shapes.push(Shape::rect_filled(rect, rad, fill));
-        let wash = (0.28 * sel_k).max(0.12 * hov_k);
-        if wash > 0.0 {
-            shapes.push(Shape::rect_filled(rect, rad, theme::alpha(pal.accent, wash)));
-        }
-        if let Some(t) = c.pulse {
-            let f = 1.0 - ease_out(((now - t) / 0.48) as f32);
-            if f > 0.0 {
-                shapes.push(Shape::rect_filled(rect, rad, theme::alpha(pal.accent, 0.65 * f)));
-            }
-        }
-        if bw > 0.0 {
-            shapes.push(Shape::rect_stroke(rect, rad, Stroke::new(bw, border), StrokeKind::Inside));
-        }
-
-        // Content row: margins L9 / R10, spacing 4, one shared centerline.
-        let cy = rect.center().y;
-        let k = self.k();
-        let isz = self.title_size();
-        let mut x = rect.left() + 9.0 * k;
-        let flashing = c.flash.as_ref().map(|f| f.0.clone());
-        // While a status shows ("Dropped!", "Pasted!"…) it owns the whole card:
-        // number and icon step aside so the message sits dead-center.
-        if flashing.is_none() {
-            let ig = ctx.fonts_mut(|f| f.layout_no_wrap(c.pos.to_string(), fid(isz, "bold"), pal.text));
-            shapes.push(Shape::galley(pos2(x, caps_center(&ig, pos2(0.0, cy), isz).y), ig, pal.text));
-        }
-        x += (14.0 + 4.0) * k;
-        if c.kind != Kind::Text {
-            if flashing.is_none() {
-                self.paint_kind(ctx, &mut shapes, c, Rect::from_min_size(pos2(x, rect.top()), vec2(28.0 * k, rect.height())));
-            }
-            x += (28.0 + 4.0) * k;
-        }
-        let right = rect.right() - 10.0 * k - if c.kind == Kind::Url && flashing.is_none() { 20.0 * k } else { 0.0 };
-        let tsize = isz;
-        match &flashing {
-            Some(t) => {
-                // Status: bold, centered on the whole card (both axes).
-                let g = elide(ctx, t, fid(tsize, "bold"), pal.text, rect.width() - 16.0 * k);
-                let at = caps_center(&g, rect.center(), tsize);
-                shapes.push(Shape::galley(pos2(at.x.round(), at.y), g, pal.text));
-            }
-            None => {
-                let g = elide(ctx, &c.title, fid(tsize, ""), pal.text, (right - x).min(130.0 * k));
-                shapes.push(Shape::galley(pos2(x, caps_center(&g, pos2(0.0, cy), tsize).y), g, pal.text));
-            }
-        }
-        if c.kind == Kind::Url && flashing.is_none() {
-            let gc = pos2(rect.right() - 18.0 * k, cy);
-            if open_hover {
-                shapes.push(Shape::circle_filled(gc, 11.0 * k, theme::alpha(pal.accent, 0.34)));
-            }
-            let col = if open_hover { theme::lighter(pal.accent, 1.45) } else { pal.accent };
-            let g = ctx.fonts_mut(|f| f.layout_no_wrap(icons::OPEN_LINK.to_string(), fid(15.0 * k, "icons"), col));
-            let gp = gc - g.size() / 2.0;
-            shapes.push(Shape::galley(gp, g, col));
-        }
-        // Badges: snippet star (left of pin when both), pin top-right.
-        if c.it.is_snippet {
-            let gold = theme::rgb(0xff, 0xd6, 0x59);
-            let g = ctx.fonts_mut(|f| f.layout_no_wrap(icons::STAR.to_string(), fid(9.0 * k, "icons"), gold));
-            let rx = rect.right() - if c.it.is_pinned { 14.0 * k } else { 2.0 * k };
-            shapes.push(Shape::galley(pos2(rx - g.size().x, rect.top() + 2.0 * k), g, gold));
-        }
-        if c.it.is_pinned {
-            let g = ctx.fonts_mut(|f| f.layout_no_wrap(icons::PIN.to_string(), fid(9.0 * k, "icons"), pal.accent));
-            shapes.push(Shape::galley(pos2(rect.right() - 2.0 * k - g.size().x, rect.top() + 2.0 * k), g, pal.accent));
-        }
-
-        if scale != 1.0 || opacity < 1.0 {
-            let ctr = rect.center().to_vec2();
-            let tr = egui::emath::TSTransform::new(ctr - ctr * scale, scale);
-            for s in &mut shapes {
-                if scale != 1.0 {
-                    s.transform(tr);
-                }
-                if opacity < 1.0 {
-                    fade_shape(s, opacity);
-                }
-            }
-        }
-        out.extend(shapes);
-    }
-
-    /// The 28px kind slot: thumb / swatch / favicon / badge / glyph.
-    fn paint_kind(&self, ctx: &egui::Context, out: &mut Vec<Shape>, c: &Card, slot: Rect) {
-        let pal = &self.pal;
-        let ctr = slot.center();
-        let k = self.k();
-        let glyph = |out: &mut Vec<Shape>, ch: char, size: f32, col: Color32| {
-            let g = ctx.fonts_mut(|f| f.layout_no_wrap(ch.to_string(), fid(size * k, "icons"), col));
-            out.push(Shape::galley(ctr - g.size() / 2.0, g, col));
-        };
-        let badge = |out: &mut Vec<Shape>, text: &str| {
-            let r = Rect::from_center_size(ctr, vec2(26.0, 16.0) * k);
-            out.push(Shape::rect_stroke(r, (4.0 * k) as u8, Stroke::new(1.0, pal.text), StrokeKind::Inside));
-            let g = elide(ctx, text, fid(8.0 * k, "bold"), pal.text, 24.0 * k);
-            out.push(Shape::galley(caps_center(&g, ctr, 8.0 * k), g, pal.text));
-        };
-        match c.kind {
-            Kind::Image => {
-                let tile = Rect::from_center_size(ctr, vec2(26.0 * k, (self.card_h() - 6.0 * k).max(16.0)));
-                match self.thumbs.get(&c.it.id) {
-                    Some(tex) => {
-                        match self.s.thumb_style.as_str() {
-                            "glow" => out.push(Shape::rect_filled(tile.expand(1.0), 7, theme::alpha(pal.accent, 0.35))),
-                            "shadow" => out.push(Shape::rect_filled(tile.translate(vec2(1.0, 1.0)), 6, theme::alpha(Color32::BLACK, 0.45))),
-                            _ => {}
-                        }
-                        out.push(Shape::rect_filled(tile, 6, pal.bar_bg));
-                        let inner = tile.shrink(2.0);
-                        let ts = tex.size_vec2();
-                        let k = (inner.width() / ts.x).min(inner.height() / ts.y);
-                        let ir = Rect::from_center_size(inner.center(), ts * k);
-                        out.push(Shape::image(tex.id(), ir, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE));
-                        let (bw, bc) = match self.s.thumb_style.as_str() {
-                            "glow" => (2.0, pal.accent),
-                            "accent" => (1.0, pal.accent),
-                            "line" => (1.0, pal.card_border),
-                            _ => (0.0, Color32::TRANSPARENT),
-                        };
-                        if bw > 0.0 {
-                            out.push(Shape::rect_stroke(tile, 6, Stroke::new(bw, bc), StrokeKind::Inside));
-                        }
-                    }
-                    None if !std::path::Path::new(&c.it.file_path).exists() => badge(out, "IMG"),
-                    None => out.push(Shape::rect_filled(tile, 6, pal.bar_bg)),
-                }
-            }
-            Kind::Color => {
-                let col = theme::hex_color(&c.it.text_content).unwrap_or(Color32::GRAY);
-                out.push(Shape::circle_filled(ctr, 8.0 * k, col));
-                out.push(Shape::circle_stroke(ctr, 8.0 * k - 0.5, Stroke::new(1.0, pal.card_border)));
-            }
-            Kind::Url => match self.favicons.get(&c.host).and_then(|f| f.as_ref()) {
-                Some(tex) => out.push(Shape::image(tex.id(), Rect::from_center_size(ctr, vec2(16.0, 16.0) * k), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE)),
-                None => glyph(out, icons::GLOBE, 16.0, pal.accent),
-            },
-            Kind::File => {
-                if c.is_video() {
-                    glyph(out, icons::VIDEO, 16.0, pal.text)
-                } else if c.is_audio() {
-                    glyph(out, icons::AUDIO, 16.0, pal.text)
-                } else if c.is_code() {
-                    out.extend(icons::meter_shapes(ctr - Meter::Code.size() * k / 2.0, Meter::Code, pal.text, k));
-                } else {
-                    badge(out, &c.ext)
-                }
-            }
-            Kind::Text => {}
-        }
-    }
-
-    // ───────── popups ─────────
-
-    fn show_menu(&mut self, ctx: &egui::Context, now: f64) {
-        let Some(mut m) = self.menu.take() else { return };
-        let rows: Vec<MenuRow> = m.sub.clone().unwrap_or_else(|| m.rows.clone());
-        let n = rows.len() + usize::from(m.sub.is_some());
-        let dpi = winsys::dpi_of_window(self.hwnd);
-        let (w, h) = (m.width, 14.0 + n as f32 * 40.0);
-        let (wp, hp) = ((w * dpi).round() as i32, (h * dpi).round() as i32);
-        let (mon, work) = winsys::monitor_of_point(m.anchor_x, self.shelf_px.t);
-        let m8 = (8.0 * dpi) as i32;
-        let x = match m.kind {
-            MenuKind::Gear => self.shelf_px.r - wp - m8,
-            MenuKind::Meter => m.anchor_x - (40.0 * dpi) as i32,
-            _ => m.anchor_x - wp / 2,
-        }
-        .clamp(mon.l + m8, (mon.r - wp - m8).max(mon.l));
-        let y = if m.kind == MenuKind::Tray {
-            // Sit above the shelf, never under it (the work area may not
-            // include the shelf's reserved band yet).
-            let shelf_up = self.shelf_visible && !self.fs_hidden && !self.hwnd.is_null() && self.s.shelf_position != "Top";
-            let bottom = if shelf_up { work.b.min(self.shelf_px.t) } else { work.b };
-            (bottom - hp - m8).max(mon.t + m8)
-        } else {
-            self.popup_y(hp)
-        };
-        let rect = IRect { l: x, t: y, r: x + wp, b: y + hp };
-        let pal = self.pal.clone();
-        let in_sub = m.sub.is_some();
-        let mut picked: Option<MenuRow> = None;
-        let mut back = false;
-        let opened = m.win.opened_at;
-        m.win.show(ctx, rect, dpi, true, |ui| {
-            let t = ((now - opened) / 0.12).clamp(0.0, 1.0) as f32;
-            ui.set_opacity(t);
-            let full = ui.max_rect();
-            ui.painter().rect(full, 10, pal.menu_bg, Stroke::new(1.0, pal.card_border), StrokeKind::Inside);
-            let mut y = full.top() + 8.0;
-            let mut item = |ui: &mut Ui, glyph: char, label: &str, key: usize| -> bool {
-                let r = Rect::from_min_size(pos2(full.left() + 8.0, y), vec2(full.width() - 16.0, 38.0));
-                let resp = ui.interact(r, Id::new(("mi", key, opened.to_bits())), Sense::click());
-                let k = ui.ctx().animate_bool_with_time(Id::new(("mih", key, opened.to_bits())), resp.hovered(), 0.1);
-                ui.painter().rect_filled(r, 8, theme::alpha(pal.accent, 0.12 * k));
-                let g = ui.painter().layout_no_wrap(glyph.to_string(), fid(14.0, "icons"), pal.text);
-                ui.painter().galley(pos2(r.left() + 12.0, r.center().y - g.size().y / 2.0), g.clone(), pal.text);
-                ui.painter().text(pos2(r.left() + 12.0 + g.size().x + 12.0, r.center().y), Align2::LEFT_CENTER, label, fid(13.0, ""), pal.text);
-                y += 40.0;
-                resp.clicked()
-            };
-            if in_sub && item(ui, '‹', "Back", 999) {
-                back = true;
-            }
-            for (k, r) in rows.iter().enumerate() {
-                if item(ui, r.glyph, &r.label, k) {
-                    picked = Some(r.clone());
                 }
             }
         });
-        let focused = ctx.input_for(m.win.id, |i| i.focused);
-        let esc = ctx.input_for(m.win.id, |i| i.key_pressed(egui::Key::Escape));
-        if focused {
-            m.was_focused = true;
+        if let Err(e) = res {
+            log::debug(&format!("redraw failed: {e}"));
         }
-        let lost = m.was_focused && !focused;
-        let kind = m.kind;
-        if back {
-            m.sub = None;
-            self.menu = Some(m);
-        } else if let Some(r) = picked {
-            if let Some(sub) = r.sub {
-                m.sub = Some(sub);
-                self.menu = Some(m);
+        self.hits = hits;
+        self.update_tick();
+    }
+
+    /// Runs the redraw timer only while the open panel needs it, at its rate.
+    fn update_tick(&self) {
+        let want = if self.size == SizeClass::Expanded { self.panels[self.active].tick_ms() } else { None };
+        unsafe {
+            if let Some(ms) = want {
+                SetTimer(Some(self.hwnd()), TIMER_TICK, ms, None);
             } else {
-                self.run_menu(kind, r.id, now);
+                let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
             }
-        } else if !esc && !lost {
-            self.menu = Some(m);
+            if self.size == SizeClass::Idle {
+                let counting = self.panels.iter().any(|p| p.countdown().is_some());
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
+            }
         }
     }
 
-    fn open_preview(&mut self, id: i64, anchor_x: i32, now: f64) {
-        let Some(c) = self.card(id) else { return };
-        let kind = match c.kind {
-            Kind::Color => return,
-            Kind::Image => PreviewKind::Image(id),
-            Kind::File => {
-                let name = std::path::Path::new(&c.it.file_path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                let (glyph, label) = if c.is_video() {
-                    (icons::VIDEO, "Video file".to_string())
-                } else if c.is_audio() {
-                    (icons::AUDIO, "Audio file".to_string())
-                } else if c.ext == "PDF" {
-                    (icons::FILE, "PDF document".to_string())
-                } else {
-                    (icons::FILE, format!("{} file", c.ext))
-                };
-                PreviewKind::File { glyph, title: c.title.clone(), sub: format!("{name}  •  {label}") }
+    /// Equaliser bars on the closed pill while something plays.
+    fn update_bars(&mut self) {
+        let live = self.panels.iter().find_map(|p| p.live());
+        let show = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && !self.paused && self.presence != Presence::Hidden;
+        let place = match (show, live) {
+            (true, Some(l)) => {
+                let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
+                let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
+                let s = self.monitor.scale;
+                Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (h - LIVE_BARS_H) / 2.0 * s, LIVE_BARS_H * s, s, l.color))
             }
-            _ => PreviewKind::Text(c.it.text_content.replace('\0', "")),
+            _ => None,
         };
-        self.preview = Some(Preview { card: id, kind, anchor_x, win: PopupWin::new("preview", now, false) });
+        if let Err(e) = self.visual.set_bars(place) {
+            log::debug(&format!("bars failed: {e}"));
+        }
     }
 
-    fn show_preview(&mut self, ctx: &egui::Context) {
-        let Some(mut p) = self.preview.take() else { return };
-        let dpi = winsys::dpi_of_window(self.hwnd);
-        let bg = theme::rgb(0x14, 0x14, 0x14);
-        let bd = theme::rgb(0x3d, 0x3d, 0x3d);
-        let fg = theme::rgb(0xec, 0xec, 0xec);
-        let accent = self.pal.accent;
-        let (w, h, galley) = match &p.kind {
-            PreviewKind::Image(id) => {
-                let Some(tex) = self.thumbs.get(id) else {
-                    self.preview = Some(p);
-                    return;
-                };
-                let dims = self.dims.get(id).map(|d| vec2(d.0 as f32, d.1 as f32)).unwrap_or(tex.size_vec2());
-                let aspect = dims.x / dims.y.max(1.0);
-                let (mut w, mut h) = (420.0, 420.0 / aspect);
-                if h > 420.0 {
-                    h = 420.0;
-                    w = 420.0 * aspect;
-                }
-                (w.max(80.0), h.max(80.0), None)
+    /// Gives an event to every panel; redraws if any of them changed.
+    fn route_to_panels(&mut self, e: &AppEvent) {
+        let hwnd = self.tx.hwnd();
+        let before = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        let mut changed = false;
+        for p in self.panels.iter_mut() {
+            let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+            changed |= p.on_event(e, &mut ctx);
+        }
+        let after = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        // About to change size: drawn again once it has.
+        if !self.rest_changed() {
+            if needs_redraw(self.size, changed, before, after) {
+                self.redraw();
             }
-            PreviewKind::Text(t) => {
-                let shown: String = t.lines().take(30).collect::<Vec<_>>().join("\n");
-                let nat = shown.lines().map(|l| text_w(ctx, l, fid(13.0, ""))).fold(0.0, f32::max);
-                let w = (nat + 24.0).clamp(120.0, 480.0);
-                let mut job = egui::text::LayoutJob::single_section(shown, egui::TextFormat::simple(fid(13.0, ""), fg));
-                job.wrap = egui::text::TextWrapping { max_width: w - 24.0, max_rows: 30, break_anywhere: true, overflow_character: Some('…') };
-                let g = ctx.fonts_mut(|f| f.layout_job(job));
-                let h = (g.size().y + 24.0).clamp(44.0, 420.0);
-                (w, h, Some(g))
-            }
-            PreviewKind::File { title, sub, .. } => {
-                let tw = text_w(ctx, title, fid(13.0, "bold"));
-                let sw = text_w(ctx, sub, fid(12.0, ""));
-                let w = (tw.max(sw) + 36.0).clamp(200.0, 420.0);
-                let tl = (tw / (w - 24.0)).ceil().max(1.0);
-                let sl = (sw / (w - 24.0)).ceil().max(1.0);
-                (w, 30.0 + 8.0 + tl * 18.0 + sl * 16.0 + 24.0, None)
-            }
-        };
-        let (wp, hp) = ((w * dpi).round() as i32, (h * dpi).round() as i32);
-        let (mon, _) = winsys::monitor_of_point(p.anchor_x, self.shelf_px.t);
-        let m8 = (8.0 * dpi) as i32;
-        let x = (p.anchor_x - wp / 2).clamp(mon.l + m8, (mon.r - wp - m8).max(mon.l));
-        let y = self.popup_y(hp);
-        let thumb = if let PreviewKind::Image(id) = &p.kind { self.thumbs.get(id).cloned() } else { None };
-        let kind = &p.kind;
-        p.win.show(ctx, IRect { l: x, t: y, r: x + wp, b: y + hp }, dpi, true, |ui| {
-            let full = ui.max_rect();
-            ui.painter().rect(full, 10, bg, Stroke::new(1.0, bd), StrokeKind::Inside);
-            match kind {
-                PreviewKind::Image(_) => {
-                    if let Some(tex) = &thumb {
-                        let inner = full.shrink(6.0);
-                        let ts = tex.size_vec2();
-                        let k = (inner.width() / ts.x).min(inner.height() / ts.y);
-                        ui.painter().image(tex.id(), Rect::from_center_size(inner.center(), ts * k), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-                    }
-                }
-                PreviewKind::Text(_) => {
-                    if let Some(g) = &galley {
-                        ui.painter().galley(full.min + vec2(12.0, 12.0), g.clone(), fg);
-                    }
-                }
-                PreviewKind::File { glyph, title, sub } => {
-                    let wrap = full.width() - 24.0;
-                    let gg = ui.painter().layout_no_wrap(glyph.to_string(), fid(30.0, "icons"), accent);
-                    let tg = ui.painter().layout(title.clone(), fid(13.0, "bold"), fg, wrap);
-                    let sg = ui.painter().layout(sub.clone(), fid(12.0, ""), theme::rgb(0xa0, 0xa0, 0xa0), wrap);
-                    let total = gg.size().y + 4.0 + tg.size().y + 4.0 + sg.size().y;
-                    let mut y = full.center().y - total / 2.0;
-                    ui.painter().galley(pos2(full.center().x - gg.size().x / 2.0, y), gg.clone(), accent);
-                    y += gg.size().y + 4.0;
-                    ui.painter().galley(pos2(full.center().x - tg.size().x / 2.0, y), tg.clone(), fg);
-                    y += tg.size().y + 4.0;
-                    ui.painter().galley(pos2(full.center().x - sg.size().x / 2.0, y), sg, fg);
-                }
-            }
-        });
-        self.preview = Some(p);
+            self.update_bars();
+        }
+        self.refresh_rest();
+        let popups: Vec<PopupKind> = self.panels.iter_mut().flat_map(|p| p.take_popups()).collect();
+        for k in popups {
+            self.push_popup(k);
+        }
     }
 
-    fn show_toast(&mut self, ctx: &egui::Context) {
-        let Some(mut t) = self.toast.take() else { return };
-        let dpi = winsys::dpi_of_window(self.hwnd);
-        let w = (text_w(ctx, &t.text, fid(12.0, "")) + 24.0).min(480.0);
-        let (wp, hp) = ((w * dpi).round() as i32, (28.0 * dpi).round() as i32);
-        let x = (self.shelf_px.l + self.shelf_px.r) / 2 - wp / 2;
-        let y = self.popup_y(hp);
-        let pal = self.pal.clone();
-        let text = t.text.clone();
-        t.win.show(ctx, IRect { l: x, t: y, r: x + wp, b: y + hp }, dpi, true, |ui| {
-            let full = ui.max_rect();
-            ui.painter().rect(full, 14, theme::over(pal.bar_bg, pal.card_bg), Stroke::new(1.0, pal.accent), StrokeKind::Inside);
-            let g = elide(ui.ctx(), &text, fid(12.0, ""), pal.text, full.width() - 24.0);
-            ui.painter().galley(full.center() - g.size() / 2.0, g, pal.text);
+    fn expand(&mut self) {
+        if self.paused || self.presence == Presence::Hidden || self.size == SizeClass::Expanded {
+            return;
+        }
+        // Reminders behind the one showing come once it is closed again.
+        self.waiting.extend(self.popups.clear());
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
+        }
+        overlay::set_click_through(self.hwnd(), false);
+        let _ = self.visual.set_content_opacity(0.0);
+        let _ = self.visual.set_bars(None);
+        if let Err(e) = self.place(SizeClass::Expanded, true) {
+            log::debug(&format!("expand failed: {e}"));
+            return;
+        }
+        self.with_active(|p, ctx| p.on_open(ctx));
+        self.redraw();
+        self.look_at_wallpaper(false);
+        let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
+    }
+
+    fn collapse(&mut self) {
+        self.collapse_pending = false;
+        self.held_until = None;
+        if self.size != SizeClass::Expanded {
+            return;
+        }
+        overlay::set_click_through(self.hwnd(), true);
+        self.dwell.block_until_leave();
+        self.end_tab_drag();
+        self.dragging = None;
+        self.press = None;
+        self.pressed_in = false;
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
+        }
+        let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        self.with_active(|p, ctx| p.on_close(ctx));
+        if let Err(e) = self.place(self.rest_size(), true) {
+            log::debug(&format!("collapse failed: {e}"));
+        }
+    }
+
+    /// Runs `f` on the active panel with a context.
+    fn with_active<R>(&mut self, f: impl FnOnce(&mut dyn Panel, &mut Ctx) -> R) -> R {
+        let hwnd = self.tx.hwnd();
+        let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+        f(self.panels[self.active].as_mut(), &mut ctx)
+    }
+
+    /// The dock's battery was clicked: the notch's Quick Controls, or
+    /// Windows' own quick settings when the notch can't show them.
+    fn open_controls(&mut self) {
+        let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
+        let can = tab.is_some() && !self.paused && self.presence != Presence::Hidden;
+        let open = self.size == SizeClass::Expanded;
+        match (controls_action(can), tab) {
+            // A second click closes it, like Windows' own quick settings.
+            (ControlsAction::Notch, Some(idx)) if open && self.active == idx => self.collapse(),
+            (ControlsAction::Notch, Some(_)) if open => self.select_tab(PanelId::Controls),
+            (ControlsAction::Notch, Some(idx)) => {
+                // Collapsed: open straight onto the tab (expand opens it).
+                self.active = idx;
+                self.expand();
+                if self.size == SizeClass::Expanded {
+                    self.held_until = Some(unsafe { GetTickCount64() } + DOCK_HOLD_MS);
+                }
+            }
+            _ => crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]),
+        }
+    }
+
+    /// Opened by the pointer: the calendar instead of an empty Music tab.
+    fn pick_first_tab(&mut self) {
+        let at = |id| self.panels.iter().position(|p| p.id() == id);
+        let playing = self.panels.iter().any(|p| p.live().is_some());
+        (self.active, self.stood_in) = first_tab(self.active, at(PanelId::Music), at(PanelId::Calendar), playing, self.stood_in);
+    }
+
+    /// Wheel steps towards the next tab (`delta` > 0) or the one before.
+    fn turn_tabs(&mut self, delta: i32) {
+        let step = self.tab_wheel.turn(delta);
+        let to = step_tab(self.active, self.panels.len(), step);
+        if to != self.active {
+            self.select_tab(self.panels[to].id());
+        }
+    }
+
+    fn select_tab(&mut self, id: PanelId) {
+        self.stood_in = false;
+        let Some(idx) = self.panels.iter().position(|p| p.id() == id) else { return };
+        if idx == self.active {
+            return;
+        }
+        self.with_active(|p, ctx| p.on_close(ctx));
+        self.active = idx;
+        self.with_active(|p, ctx| p.on_open(ctx));
+        self.redraw();
+    }
+
+    /// Moves the pressed tab to the place under the pointer.
+    fn drag_tab(&mut self, x: f32) {
+        let Some((id, start, moved)) = self.tab_drag else { return };
+        // A shaky click is still a click.
+        if !moved && (x - start).abs() < 6.0 {
+            return;
+        }
+        self.tab_drag = Some((id, start, true));
+        // The dragged tab is the open one, so the island comes back to it.
+        if !moved {
+            self.select_tab(id);
+        }
+        let under = self.hits.iter().find_map(|h| match h.action {
+            Action::SelectTab(t) if x >= h.rect.x && x < h.rect.x + h.rect.w => Some(t),
+            _ => None,
         });
-        self.toast = Some(t);
+        let at = |t| self.panels.iter().position(|p| p.id() == t);
+        let (Some(from), Some(to)) = (at(id), under.and_then(at)) else { return };
+        if from == to {
+            return;
+        }
+        let active = self.panels[self.active].id();
+        let panel = self.panels.remove(from);
+        self.panels.insert(to, panel);
+        self.active = self.panels.iter().position(|p| p.id() == active).unwrap_or(0);
+        self.redraw();
+    }
+
+    /// Lets go of a tab and saves the new order; whether it had been dragged.
+    fn end_tab_drag(&mut self) -> bool {
+        let Some((_, _, moved)) = self.tab_drag.take() else { return false };
+        if moved {
+            let shown: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
+            let list = crate::panels::reordered(&self.cfg.current.panels, &shown);
+            let toml = crate::settings::edit::toml_array(&list);
+            let version = config::PANELS_VERSION.to_string();
+            match crate::settings::edit::save_keys("", &[("panels", &toml), ("panels_version", &version)]) {
+                Ok(_) => {
+                    self.cfg.current.panels = list;
+                    crate::settings::window::reread();
+                }
+                Err(e) => log::debug(&e),
+            }
+        }
+        moved
+    }
+
+    /// A mouse message's point, from the island's top-left (pixels).
+    fn island_px(&self, lparam: LPARAM) -> (i32, i32) {
+        let (ox, oy) = self.island_origin();
+        ((lparam.0 & 0xFFFF) as i16 as i32 - ox, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32 - oy)
+    }
+
+    fn dip_from_lparam(&self, lparam: LPARAM) -> (f32, f32) {
+        let (x, y) = self.island_px(lparam);
+        (x as f32 / self.monitor.scale, y as f32 / self.monitor.scale)
+    }
+
+    fn drag_to(&mut self, x: f32, done: bool) {
+        let Some((r, base)) = &self.dragging else { return };
+        let f = ((x - r.x) / r.w).clamp(0.0, 1.0);
+        let a = drag_action(base, f, done);
+        self.panel_action(&a);
+    }
+
+    fn panel_action(&mut self, a: &Action) {
+        if self.with_active(|p, ctx| p.on_action(a, ctx)) {
+            self.redraw();
+        }
+    }
+
+    fn on_click(&mut self, x_px: i32, y_px: i32) {
+        let s = self.monitor.scale;
+        let Some(hit) = hit_test(&self.hits, x_px as f32 / s, y_px as f32 / s).cloned() else { return };
+        let redraw = match &hit.action {
+            Action::SelectTab(id) => {
+                self.select_tab(*id);
+                // Clicked to search: type at once.
+                *id == PanelId::Search && self.with_active(|p, ctx| p.on_action(&Action::Search(SearchAction::Focus), ctx))
+            }
+            Action::Update => {
+                self.install_update();
+                false
+            }
+            #[allow(unreachable_patterns)]
+            a => self.with_active(|p, ctx| p.on_action(a, ctx)),
+        };
+        if redraw {
+            self.redraw();
+        }
+    }
+
+    pub fn on_event(&mut self, e: AppEvent) {
+        taskbar::on_event(&e);
+        // The Quick Controls tab shows these too.
+        if matches!(e, AppEvent::Volume { .. } | AppEvent::MicMuted(_) | AppEvent::Brightness(_)) {
+            self.route_to_panels(&e);
+        }
+        match e {
+            AppEvent::ConfigChanged => self.reload_config(),
+            AppEvent::Meters(m) => self.on_meters(m),
+            AppEvent::WorkArea => {
+                self.place_shelf_bar();
+                self.follow_work_area();
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_AREA, AREA_AGAIN_MS, None);
+                }
+            }
+            AppEvent::Run(cmd) => self.run_tray(cmd),
+            AppEvent::OpenControls => self.open_controls(),
+            AppEvent::CloseIsland => self.collapse(),
+            AppEvent::Tool(n) => {
+                self.on_tool(&n);
+                self.route_to_panels(&AppEvent::Tool(n));
+            }
+            AppEvent::Shelf(n) => {
+                self.on_shelf(&n);
+                self.route_to_panels(&AppEvent::Shelf(n));
+            }
+            AppEvent::Screenshot { whole } => {
+                self.collapse();
+                self.shot_whole = whole;
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_SHOT, SHOT_WAIT_MS, None);
+                }
+            }
+            AppEvent::Preview(n) => {
+                if let Some(p) = &mut self.preview {
+                    p.on_news(n, &self.dev, self.cfg.current.active_theme());
+                }
+            }
+            AppEvent::WallpaperColours => self.on_wallpaper_colours(),
+            AppEvent::AppIcon { aumid, size, pixels } => {
+                crate::ui::app_icons::add(&self.dev, aumid, size, &pixels);
+                self.redraw();
+            }
+            AppEvent::Update(s) => self.on_update(s),
+            AppEvent::Identity(ref how) => {
+                self.on_identity(how);
+                self.route_to_panels(&e);
+            }
+            AppEvent::ShowRequested => self.set_paused(false),
+            AppEvent::ConfigError(e) => {
+                log::debug(&format!("config.toml: {e}"));
+                self.push_popup(PopupKind::Error(e.to_string()));
+            }
+            AppEvent::AudioDeviceChanged => {
+                if let Some(a) = &mut self.audio {
+                    a.rebind();
+                }
+            }
+            AppEvent::Volume { level, muted } if self.cfg.current.popups.volume => {
+                self.push_popup(PopupKind::Volume { level, muted });
+            }
+            AppEvent::MicMuted(m) if self.cfg.current.popups.mic => self.push_popup(PopupKind::Mic(m)),
+            AppEvent::CapsLock(on) if self.cfg.current.popups.caps_lock => self.push_popup(PopupKind::Caps(on)),
+            AppEvent::Brightness(b) if self.cfg.current.popups.brightness => {
+                self.push_popup(PopupKind::Brightness(b));
+            }
+            AppEvent::BluetoothConnected { name, battery } if self.cfg.current.popups.bluetooth => {
+                self.push_popup(PopupKind::Bluetooth { name, battery });
+            }
+            AppEvent::Media(_)
+            | AppEvent::Lyrics { .. }
+            | AppEvent::Weather { .. }
+            | AppEvent::TimerEnded(_)
+            | AppEvent::ReminderDue
+            | AppEvent::CalendarsChanged
+            | AppEvent::EventSoon { .. }
+            | AppEvent::Wallpaper(_)
+            | AppEvent::DailyWallpaper
+            | AppEvent::Search(_)
+            | AppEvent::TaskSample(_)
+            | AppEvent::ClipboardChanged
+            | AppEvent::Notifications(_)
+            | AppEvent::NotificationAccess(_)
+            | AppEvent::Controls(_) => self.route_to_panels(&e),
+            AppEvent::Volume { .. }
+            | AppEvent::MicMuted(_)
+            | AppEvent::CapsLock(_)
+            | AppEvent::Brightness(_)
+            | AppEvent::BluetoothConnected { .. }
+            | AppEvent::TrayChanged => {}
+        }
+    }
+
+    /// Re-reads config.toml; on a parse error the last good config stays.
+    fn reload_config(&mut self) {
+        let text = read_config_text();
+        if text == self.config_text {
+            return;
+        }
+        self.config_text = text;
+        if let Err(e) = self.cfg.reload(&self.config_text) {
+            self.on_event(AppEvent::ConfigError(e));
+            return;
+        }
+        self.apply_config();
+        self.apply_autostart();
+        self.look_at_wallpaper(false);
+    }
+
+    /// The desktop's picture has other colours: the config means them now.
+    fn on_wallpaper_colours(&mut self) {
+        if self.cfg.reload(&self.config_text).is_ok() && self.cfg.current.theme == config::WALLPAPER_THEME {
+            self.apply_config();
+        }
+        crate::settings::window::reread();
+    }
+
+    /// Looks whether the island's colours still are the desktop's.
+    fn look_at_wallpaper(&self, changed: bool) {
+        if self.cfg.current.theme == config::WALLPAPER_THEME {
+            crate::wallpaper::colours::look(changed, self.tx.clone());
+        }
+    }
+
+    fn apply_autostart(&self) {
+        if let Err(e) = crate::autostart::apply(self.cfg.current.general.start_with_windows) {
+            log::debug(&format!("start with windows failed: {e}"));
+        }
+    }
+
+    /// The island's theme, its tint leaning towards the music's colour
+    /// while it plays (with that option on).
+    fn island_theme(&self) -> crate::config::Theme {
+        let theme = self.cfg.current.active_theme().clone();
+        let theme = match self.tinted {
+            Some(c) => crate::config::Theme { tint: crate::render::music_tint(theme.tint, c), ..theme },
+            None => theme,
+        };
+        if self.solid_now { solid_of(theme) } else { theme }
+    }
+
+    fn set_island_theme(&mut self) {
+        if let Err(e) = self.visual.set_theme(&self.island_theme()) {
+            log::debug(&format!("theme failed: {e}"));
+        }
+        self.shelf_theme();
+    }
+
+    /// Tints the island with the playing music's colour, or stops.
+    fn follow_music_colour(&mut self, live: Option<crate::config::Rgba>) {
+        let want = music_colour(live, self.cfg.current.music.tint, self.size);
+        let solid = solid_closed(self.cfg.current.island.solid, self.size);
+        if want != self.tinted || solid != self.solid_now {
+            self.tinted = want;
+            self.solid_now = solid;
+            self.set_island_theme();
+        }
+    }
+
+    fn apply_config(&mut self) {
+        // Settings may have switched it already; the words are drawn again below.
+        if crate::i18n::apply(&self.cfg.current.general.language) {
+            // Changed in the file: an open Settings window follows too.
+            crate::settings::window::reread();
+        }
+        self.set_island_theme();
+        crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
+        crate::music::session::set_player(&self.cfg.current.music.player);
+        self.tray.set_visible(tray_visible(&self.cfg.current));
+        let cfg = &self.cfg.current;
+        taskbar::sync(cfg, &self.dev, &self.tx);
+        self.sync_shelf_bar();
+        let cfg = &self.cfg.current;
+        let new_order = panel_ids(cfg);
+        let old_order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
+        if new_order != old_order {
+            let active_id = old_order.get(self.active).copied();
+            let old = std::mem::take(&mut self.panels);
+            self.panels = arrange_panels(&new_order, old, &self.tx);
+            self.active = active_id.and_then(|id| self.panels.iter().position(|p| p.id() == id)).unwrap_or(0);
+        }
+        self.update_foreground_watch();
+        self.tell_tabs();
+        self.presence = self.compute_presence();
+        if self.size != SizeClass::Expanded {
+            self.size = self.rest_size();
+        }
+        self.refresh_monitor();
+        self.apply_visibility();
+        self.update_sources();
+        self.redraw();
+    }
+
+    fn set_paused(&mut self, paused: bool) {
+        self.paused = paused;
+        taskbar::set_paused(paused);
+        if paused {
+            self.collapse();
+        }
+        self.apply_visibility();
+        self.refresh_rest();
+    }
+
+    /// Shows/hides the window for pause and fullscreen, and runs the poll only
+    /// while the island is visible.
+    fn apply_visibility(&mut self) {
+        let show = !self.paused && self.presence != Presence::Hidden;
+        self.update_volume_keys();
+        let _ = self.visual.set_visible(show);
+        unsafe {
+            let _ = ShowWindow(self.hwnd(), if show { SW_SHOWNOACTIVATE } else { SW_HIDE });
+        }
+        self.set_polling(show);
+        for p in self.panels.iter_mut() {
+            p.on_visibility(show);
+        }
+        self.shelf_fullscreen(self.presence == Presence::Hidden);
+    }
+
+    fn set_polling(&mut self, on: bool) {
+        if on == self.polling {
+            return;
+        }
+        self.polling = on;
+        unsafe {
+            if on {
+                SetTimer(Some(self.hwnd()), TIMER_POLL, POLL_MS, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_POLL);
+            }
+        }
+    }
+
+    fn refresh_monitor(&mut self) {
+        self.monitor_count = monitors::enumerate().len();
+        if let Some(m) = choose_monitor(&self.cfg.current) {
+            self.monitor = m;
+        }
+        if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
+            log::debug(&format!("place failed: {e}"));
+        }
+        self.redraw();
+    }
+
+    /// Dragged files go to the tabs there are.
+    fn tell_tabs(&self) {
+        let has = |id| self.panels.iter().any(|p| p.id() == id);
+        crate::shelf::drop::set_tabs(has(PanelId::Shelf), has(PanelId::Tools));
+    }
+
+    /// Foreground hooks run only when something depends on them.
+    fn update_foreground_watch(&self) {
+        let i = &self.cfg.current.island;
+        if i.hide_in_fullscreen || i.dodge != Dodge::Off || taskbar::enabled() {
+            foreground::start(self.hwnd());
+        } else {
+            foreground::stop();
+        }
+    }
+
+    fn compute_presence(&self) -> Presence {
+        let cfg = &self.cfg.current.island;
+        let screen = self.monitor.rect;
+        let (fullscreen, maximized) = foreground::screen_state(&foreground::app_windows(screen), screen);
+        presence(fullscreen, maximized, cfg)
+    }
+
+    fn on_foreground(&mut self) {
+        let new = self.compute_presence();
+        if new == self.presence {
+            return;
+        }
+        let was_hidden = self.presence == Presence::Hidden;
+        self.presence = new;
+        if new == Presence::Hidden {
+            self.collapse();
+        } else if self.size != SizeClass::Expanded {
+            let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+            // Coming back from hidden: jump, don't animate from a stale shape.
+            if let Err(e) = self.place(self.rest_size(), !was_hidden) {
+                log::debug(&format!("presence place failed: {e}"));
+            }
+            if was_hidden {
+                self.redraw();
+                let _ = self.visual.set_content_opacity(1.0);
+            }
+        }
+        let _ = self.visual.set_bars(None);
+        self.apply_visibility();
+    }
+
+    /// Cursor poll: hover dwell opens the island; follows the cursor across
+    /// monitors while closed; collapses if the cursor left without a leave event.
+    fn on_poll(&mut self) {
+        let mut pt = POINT::default();
+        if unsafe { GetCursorPos(&mut pt) }.is_err() {
+            return;
+        }
+        if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
+            return;
+        }
+        let inside = self.hot_zone().contains(pt.x, pt.y);
+        let now = unsafe { GetTickCount64() };
+        let delay = self.cfg.current.island.hover_delay_ms;
+        if self.size == SizeClass::Expanded {
+            self.dwell.update(inside, now, delay);
+            if inside {
+                self.held_until = None;
+            }
+            if !inside && !self.collapse_pending && !held_open(self.held_until, now) && !self.panels[self.active].holds_open() {
+                self.schedule_collapse();
+            }
+            return;
+        }
+        if self.dwell.update(inside, now, delay) {
+            self.pick_first_tab();
+            let ids: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
+            self.active = tab_on_open(self.popups.current(now), &ids, self.active);
+            self.expand();
+            return;
+        }
+        if !self.waiting.is_empty() {
+            self.show_waiting();
+        }
+        let follow = self.cfg.current.general.follow == FollowMode::Follow;
+        if follow && self.monitor_count > 1 && !inside {
+            if let Some(m) = monitors::cursor_monitor() {
+                if m.id != self.monitor.id {
+                    self.refresh_monitor();
+                    self.on_foreground();
+                }
+            }
+        }
+    }
+
+    fn schedule_collapse(&mut self) {
+        self.collapse_pending = true;
+        let delay = self.cfg.current.island.collapse_delay_ms;
+        unsafe {
+            SetTimer(Some(self.hwnd()), TIMER_COLLAPSE, delay, None);
+        }
+    }
+
+    fn open_settings(&self) {
+        crate::settings::window::open(&self.dev);
+        // For the card of the theme made from it.
+        crate::wallpaper::colours::look(false, self.tx.clone());
+    }
+
+    fn run_tray(&mut self, cmd: TrayCommand) {
+        match cmd {
+            TrayCommand::OpenSettings => self.open_settings(),
+            TrayCommand::TogglePause => self.set_paused(!self.paused),
+            TrayCommand::Restart => unsafe {
+                // Release the single-instance mutex so the new copy can start.
+                let _ = CloseHandle(self.mutex);
+                self.mutex = HANDLE::default();
+                if let Ok(exe) = std::env::current_exe() {
+                    let _ = std::process::Command::new(exe).spawn();
+                }
+                self.quit();
+            },
+            TrayCommand::Quit => self.quit(),
+            TrayCommand::Update => self.install_update(),
+            TrayCommand::ShowWindowsTaskbar => match crate::settings::edit::save_key("taskbar", "enabled", "false") {
+                // Act at once; the config watcher's reload then finds nothing to change.
+                Ok(cfg) => taskbar::sync(&cfg, &self.dev, &self.tx),
+                Err(e) => {
+                    log::debug(&format!("taskbar off failed: {e}"));
+                    self.push_popup(PopupKind::Error(e));
+                }
+            },
+        }
+    }
+
+    /// The setup takes over, and starts the new version.
+    fn install_update(&mut self) {
+        match update::install() {
+            Ok(()) => self.quit(),
+            Err(e) => self.push_popup(PopupKind::Error(e)),
+        }
+    }
+
+    fn on_update(&mut self, s: Status) {
+        let version = match &s {
+            Status::Ready(o) => o.version.clone(),
+            _ => String::new(),
+        };
+        if update::note(s) {
+            self.note(GLYPH_UPDATE, tr("Update ready"), &trf("{}: open the island and click Update", &[&version]));
+        }
+        crate::settings::window::refresh();
+        self.redraw();
+    }
+
+    /// Notifications were set up, or not.
+    fn on_identity(&mut self, how: &Outcome) {
+        match how {
+            // It counts from the next start on.
+            Outcome::Done => self.run_tray(TrayCommand::Restart),
+            Outcome::Declined => self.note(GLYPH_BELL_OFF, tr("Not set up"), tr("Permission wasn't given")),
+            Outcome::Failed(e) => self.push_popup(PopupKind::Error(trf("Notifications couldn't be set up: {}", &[e]))),
+        }
+    }
+
+    /// Not at once: destroying the window frees what is running here.
+    fn quit(&self) {
+        unsafe {
+            let _ = PostMessageW(Some(self.hwnd()), WM_APP_QUIT, WPARAM(0), LPARAM(0));
+        }
+    }
+
+    /// The tray icon's menu, at the cursor.
+    fn show_app_menu(&mut self) {
+        if let Some(cmd) = self.tray.show_menu(self.paused, taskbar::enabled(), matches!(update::status(), Status::Ready(_)), crate::window::tray::wants_dark_menu(self.cfg.current.active_theme())) {
+            self.run_tray(cmd);
+        }
+    }
+
+    fn track_leave(&mut self) {
+        if self.tracking_leave {
+            return;
+        }
+        let mut tme = TRACKMOUSEEVENT {
+            cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
+            dwFlags: TME_LEAVE,
+            hwndTrack: self.hwnd(),
+            dwHoverTime: 0,
+        };
+        self.tracking_leave = unsafe { TrackMouseEvent(&mut tme).is_ok() };
+    }
+
+    /// The area that counts as "on the island" right now.
+    fn hot_zone(&self) -> RectI {
+        if self.size == SizeClass::Expanded {
+            hover_zone(self.target_rect, self.area.top)
+        } else {
+            let px = |d: f32| (d * self.monitor.scale).round() as i32;
+            catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
+        }
+    }
+
+    fn cursor_inside(&self) -> bool {
+        let mut pt = POINT::default();
+        unsafe { GetCursorPos(&mut pt).is_ok() && self.hot_zone().contains(pt.x, pt.y) }
+    }
+
+    /// Returns `Some` when the message was fully handled.
+    pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
+        match msg {
+            WM_APP_EVENT => {
+                while let Ok(e) = self.rx.try_recv() {
+                    self.on_event(e);
+                }
+                Some(LRESULT(0))
+            }
+            WM_SETTINGCHANGE => {
+                // Transparency effects switched on/off: glass or dense tint.
+                self.set_island_theme();
+                if wparam.0 == SPI_SETDESKWALLPAPER.0 as usize {
+                    self.look_at_wallpaper(true);
+                }
+                // A bar along the top came, went or moved: the island goes below it.
+                if wparam.0 == windows::Win32::UI::WindowsAndMessaging::SPI_SETWORKAREA.0 as usize {
+                    self.follow_work_area();
+                }
+                None
+            }
+            WM_APP_SHOW => {
+                self.set_paused(false);
+                if wparam.0 == 1 {
+                    self.open_settings();
+                }
+                Some(LRESULT(0))
+            }
+            WM_APP_ANIM_DONE => {
+                self.finish_shrink();
+                Some(LRESULT(0))
+            }
+            WM_APP_FOREGROUND => {
+                // Once more in a moment: some change after they have said so.
+                self.recheck_looks = RECHECK_LOOKS;
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_SETTLE, SETTLE_MS, None);
+                    SetTimer(Some(self.hwnd()), TIMER_RECHECK, RECHECK_MS, None);
+                }
+                self.on_foreground();
+                taskbar::on_foreground();
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONDOWN => {
+                let (x, y) = self.dip_from_lparam(lparam);
+                // A mouse may drag a tab; a finger swipes between them.
+                if self.size == SizeClass::Expanded && y < TAB_ROW_HEIGHT && !touch::from_finger() {
+                    if let Some(Action::SelectTab(id)) = hit_test(&self.hits, x, y).map(|h| h.action.clone()) {
+                        self.tab_drag = Some((id, x, false));
+                        self.press = None;
+                        self.touch = None;
+                        unsafe {
+                            SetCapture(self.hwnd());
+                        }
+                        return Some(LRESULT(0));
+                    }
+                }
+                if let Some(h) = hit_test(&self.hits, x, y).filter(|h| h.drag).cloned() {
+                    unsafe {
+                        SetCapture(self.hwnd());
+                    }
+                    self.dragging = Some((h.rect, h.action.clone()));
+                    self.drag_to(x, false);
+                }
+                self.press = hit_test(&self.hits, x, y).and_then(|h| drag_out(&h.action)).map(|a| (x, y, a));
+                if self.dragging.is_none() && self.size == SizeClass::Expanded && self.with_active(|p, ctx| p.on_press(x, y, ctx)) {
+                    unsafe {
+                        SetCapture(self.hwnd());
+                    }
+                    self.pressed_in = true;
+                    self.redraw();
+                }
+                self.touch = None;
+                // A finger may swipe or scroll: it doesn't drag items out.
+                if self.size == SizeClass::Expanded && self.dragging.is_none() && !self.pressed_in && touch::from_finger() {
+                    self.press = None;
+                    self.touch = Some(TouchDrag::new(x, y, y < TAB_ROW_HEIGHT));
+                    unsafe {
+                        SetCapture(self.hwnd());
+                    }
+                }
+                Some(LRESULT(0))
+            }
+            WM_CLIPBOARDUPDATE => {
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_CLIP, CLIP_SETTLE_MS, None);
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_AREA => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_AREA);
+                }
+                self.follow_work_area();
+                None
+            }
+            WM_TIMER if wparam.0 == TIMER_IDLE => {
+                // The next minute (redrawing sets the timer again).
+                self.redraw();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_RECHECK => {
+                self.recheck_looks = self.recheck_looks.saturating_sub(1);
+                if self.recheck_looks == 0 {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd()), TIMER_RECHECK);
+                    }
+                }
+                self.on_foreground();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_SETTLE => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_SETTLE);
+                }
+                self.on_foreground();
+                taskbar::on_foreground();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_DAILY => {
+                self.route_to_panels(&AppEvent::DailyWallpaper);
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_CLIP => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_CLIP);
+                }
+                self.route_to_panels(&AppEvent::ClipboardChanged);
+                self.redraw_shelf_bar();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_SHELF => {
+                self.redraw_shelf_bar();
+                Some(LRESULT(0))
+            }
+            crate::events::WM_APP_SHELFBAR => Some(self.on_shelf_message(wparam, lparam)),
+            WM_CHAR if self.size == SizeClass::Expanded => {
+                let c = joined(&mut self.half_char, wparam.0 as u16);
+                if c.is_some_and(|c| self.with_active(|p, ctx| p.on_char(c, ctx))) {
+                    self.redraw();
+                }
+                Some(LRESULT(0))
+            }
+            WM_APP_PREVIEW => {
+                if let (Some(p), Some(s)) = (&mut self.preview, Signal::from_id(wparam.0)) {
+                    p.on_signal(s, lparam, &self.dev, self.cfg.current.active_theme());
+                }
+                Some(LRESULT(0))
+            }
+            WM_APP_PICKER => {
+                if let Some(s) = picker::Signal::from_id(wparam.0) {
+                    self.on_picker(s, lparam);
+                }
+                Some(LRESULT(0))
+            }
+            WM_CLOSE => {
+                // Alt+F4 while typing in the island.
+                self.collapse();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_KEYS => {
+                self.update_hotkeys();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_SHOT => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_SHOT);
+                }
+                self.take_shot(self.shot_whole);
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_PREVIEW => {
+                if let Some(p) = &mut self.preview {
+                    p.on_timer();
+                }
+                Some(LRESULT(0))
+            }
+            WM_HOTKEY => {
+                match Job::from_id(wparam.0) {
+                    Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
+                    Some(Job::Screenshot) => self.take_shot(false),
+                    _ => {}
+                }
+                Some(LRESULT(0))
+            }
+            WM_KEYDOWN if self.size == SizeClass::Expanded => {
+                let key = VIRTUAL_KEY(wparam.0 as u16);
+                if self.with_active(|p, ctx| p.on_key(key, ctx)) {
+                    self.redraw();
+                }
+                Some(LRESULT(0))
+            }
+            // Alt let go after Alt+Space: no menu to go into.
+            WM_SYSKEYUP | WM_SYSCHAR if self.size == SizeClass::Expanded => Some(LRESULT(0)),
+            // Sideways (a tilted wheel, two fingers on a touchpad) goes from tab
+            // to tab anywhere on the island: right is the next one.
+            WM_MOUSEHWHEEL if self.size == SizeClass::Expanded => {
+                self.turn_tabs(((wparam.0 >> 16) & 0xFFFF) as i16 as i32);
+                Some(LRESULT(0))
+            }
+            WM_MOUSEWHEEL if self.size == SizeClass::Expanded => {
+                let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                // The wheel tells where on the screen, everything else where in the window.
+                let (sx, sy) = ((lparam.0 & 0xFFFF) as i16 as i32, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32);
+                let s = self.monitor.scale;
+                let (x, y) = ((sx - self.target_rect.left) as f32 / s, (sy - self.target_rect.top) as f32 / s);
+                // Over the tabs it goes from tab to tab: down is the next one.
+                if y < TAB_ROW_HEIGHT {
+                    self.turn_tabs(-delta);
+                    return Some(LRESULT(0));
+                }
+                self.panels[self.active].on_hover(x, y);
+                if self.panels[self.active].on_wheel(delta) {
+                    self.redraw();
+                }
+                Some(LRESULT(0))
+            }
+            WM_MOUSEMOVE if self.touch.is_some() => {
+                // A finger still down keeps the island open.
+                self.collapse_pending = false;
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
+                }
+                let (x, y) = self.dip_from_lparam(lparam);
+                let notches = self.touch.as_mut().map_or(0, |t| t.move_to(x, y));
+                if notches != 0 && y >= TAB_ROW_HEIGHT {
+                    self.panels[self.active].on_hover(x, y);
+                    if self.panels[self.active].on_wheel(notches) {
+                        self.redraw();
+                    }
+                }
+                Some(LRESULT(0))
+            }
+            WM_MOUSEMOVE if self.press.is_some() => {
+                let (x, y) = self.dip_from_lparam(lparam);
+                if let Some((_, _, a)) = self.press.take_if(|(px, py, _)| (x - *px).hypot(y - *py) >= DRAG_START_DIP) {
+                    self.panel_action(&a);
+                }
+                Some(LRESULT(0))
+            }
+            // Taken away (another window came up): no button-up follows.
+            WM_CAPTURECHANGED => {
+                self.end_tab_drag();
+                self.pressed_in = false;
+                self.dragging = None;
+                self.press = None;
+                // A finger kept the island open; with it gone, close as a
+                // pointer that left would.
+                if self.touch.take().is_some() && !self.cursor_inside() {
+                    self.schedule_collapse();
+                }
+                None
+            }
+            WM_MOUSEMOVE if self.tab_drag.is_some() => {
+                let (x, _) = self.dip_from_lparam(lparam);
+                self.drag_tab(x);
+                Some(LRESULT(0))
+            }
+            WM_MOUSEMOVE if self.pressed_in => {
+                let (x, y) = self.dip_from_lparam(lparam);
+                self.panels[self.active].on_press_move(x, y);
+                self.redraw();
+                Some(LRESULT(0))
+            }
+            WM_MOUSEMOVE if self.dragging.is_some() => {
+                let (x, _) = self.dip_from_lparam(lparam);
+                self.drag_to(x, false);
+                Some(LRESULT(0))
+            }
+            WM_MOUSEMOVE => {
+                self.collapse_pending = false;
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
+                }
+                self.track_leave();
+                Some(LRESULT(0))
+            }
+            WM_MOUSELEAVE => {
+                self.tracking_leave = false;
+                self.schedule_collapse();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_COLLAPSE => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
+                }
+                self.collapse_pending = false;
+                if self.tab_drag.is_none() && !self.cursor_inside() && !self.panels[self.active].holds_open() {
+                    self.collapse();
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_POLL => {
+                self.on_poll();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_POPUP => {
+                self.show_current_popup();
+                Some(LRESULT(0))
+            }
+            WM_INPUT => {
+                if let Some(on) = sources::caps_lock_from_raw_input(lparam) {
+                    self.on_event(AppEvent::CapsLock(on));
+                }
+                // DefWindowProc must still run for WM_INPUT cleanup.
+                None
+            }
+            WM_POWERBROADCAST => {
+                if let Some(b) = sources::brightness_from_broadcast(wparam, lparam) {
+                    if self.brightness_primed {
+                        self.on_event(AppEvent::Brightness(b));
+                    }
+                    self.brightness_primed = true;
+                }
+                Some(LRESULT(1))
+            }
+            WM_LBUTTONUP if self.size.is_popup() => {
+                if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
+                    // Checked and opened as a shell item, never as a command line.
+                    crate::taskbar::pins::launch_app(&id);
+                    self.waiting.extend(self.popups.clear());
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
+                    }
+                    overlay::set_click_through(self.hwnd(), true);
+                    // The app is coming: the island doesn't open under the pointer.
+                    self.dwell.block_until_leave();
+                    self.close_popup();
+                }
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONUP => {
+                if self.tab_drag.is_some() {
+                    // Saved before letting go, as with sliders below.
+                    let moved = self.end_tab_drag();
+                    unsafe {
+                        let _ = ReleaseCapture();
+                    }
+                    if !moved {
+                        let (x, y) = self.island_px(lparam);
+                        self.on_click(x, y);
+                    } else if !self.cursor_inside() {
+                        self.schedule_collapse();
+                    }
+                    return Some(LRESULT(0));
+                }
+                if let Some(t) = self.touch.take() {
+                    unsafe {
+                        let _ = ReleaseCapture();
+                    }
+                    let (x, y) = self.dip_from_lparam(lparam);
+                    let lift = t.lift(x, y);
+                    match lift {
+                        Lift::Tap => {}
+                        Lift::NextTab => self.turn_tabs(WHEEL_NOTCH),
+                        Lift::PreviousTab => self.turn_tabs(-WHEEL_NOTCH),
+                        Lift::Close => self.collapse(),
+                        Lift::Nothing => {}
+                    }
+                    // The finger held the close back; lifted off the island,
+                    // it closes as a pointer that left would.
+                    if !matches!(lift, Lift::Close) && !self.cursor_inside() {
+                        self.schedule_collapse();
+                    }
+                    if t.moved() {
+                        self.press = None;
+                        return Some(LRESULT(0));
+                    }
+                }
+                if self.dragging.is_some() {
+                    // Finished before letting go: that runs WM_CAPTURECHANGED
+                    // at once, which drops the drag.
+                    let (x, _) = self.dip_from_lparam(lparam);
+                    self.drag_to(x, true);
+                    self.dragging = None;
+                    unsafe {
+                        let _ = ReleaseCapture();
+                    }
+                    return Some(LRESULT(0));
+                }
+                self.press = None;
+                if std::mem::take(&mut self.pressed_in) {
+                    unsafe {
+                        let _ = ReleaseCapture();
+                    }
+                    return Some(LRESULT(0));
+                }
+                let (x, y) = self.island_px(lparam);
+                self.on_click(x, y);
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_TICK => {
+                if self.size == SizeClass::Expanded {
+                    self.redraw();
+                }
+                Some(LRESULT(0))
+            }
+            // The tray icon's menu, also when that icon is hidden (#22).
+            WM_RBUTTONUP => {
+                self.show_app_menu();
+                Some(LRESULT(0))
+            }
+            WM_APP_TRAY => {
+                let mouse = (lparam.0 as u32) & 0xFFFF;
+                if mouse == WM_RBUTTONUP || mouse == WM_LBUTTONUP {
+                    self.show_app_menu();
+                }
+                Some(LRESULT(0))
+            }
+            WM_DISPLAYCHANGE | WM_DPICHANGED => {
+                self.picker = None;
+                self.refresh_monitor();
+                self.on_foreground();
+                taskbar::on_displays_changed();
+                self.place_shelf_bar();
+                Some(LRESULT(0))
+            }
+            m if m == self.taskbar_created && m != 0 => {
+                self.tray.readd();
+                popup::osd::watch();
+                Some(LRESULT(0))
+            }
+            _ => None,
+        }
     }
 }
 
-fn fade_shape(s: &mut Shape, a: f32) {
-    match s {
-        Shape::Vec(v) => v.iter_mut().for_each(|s| fade_shape(s, a)),
-        Shape::Rect(r) => {
-            r.fill = r.fill.gamma_multiply(a);
-            r.stroke.color = r.stroke.color.gamma_multiply(a);
+impl Drop for App {
+    fn drop(&mut self) {
+        taskbar::shutdown();
+        tools::convert::end();
+        foreground::stop();
+        popup::osd::stop();
+        if let Some(h) = self.brightness.take() {
+            sources::unregister_brightness(h);
         }
-        Shape::Circle(c) => {
-            c.fill = c.fill.gamma_multiply(a);
-            c.stroke.color = c.stroke.color.gamma_multiply(a);
-        }
-        Shape::LineSegment { stroke, .. } => stroke.color = stroke.color.gamma_multiply(a),
-        Shape::Path(p) => {
-            if let egui::epaint::ColorMode::Solid(c) = &mut p.stroke.color {
-                *c = c.gamma_multiply(a);
+        if !self.mutex.is_invalid() {
+            unsafe {
+                let _ = CloseHandle(self.mutex);
             }
         }
-        Shape::Text(t) => t.opacity_factor *= a,
-        Shape::Mesh(m) => {
-            let m = std::sync::Arc::make_mut(m);
-            for v in &mut m.vertices {
-                v.color = v.color.gamma_multiply(a);
-            }
+    }
+}
+
+/// The character a `WM_CHAR` completes: some (emoji) come as two.
+fn joined(half: &mut Option<u16>, unit: u16) -> Option<char> {
+    let first = half.take();
+    if (0xD800..0xDC00).contains(&unit) {
+        *half = Some(unit);
+        return None;
+    }
+    char::decode_utf16(first.into_iter().chain([unit])).last()?.ok()
+}
+
+fn choose_monitor(cfg: &Config) -> Option<MonitorInfo> {
+    let list = monitors::enumerate();
+    let cursor = monitors::cursor_monitor().map(|m| m.id);
+    monitors::pick_monitor(cfg.general.follow, cfg.general.fixed_monitor.as_deref(), cursor.as_deref(), &list).cloned()
+}
+
+/// Opens config.toml in the default editor, creating an empty one if missing.
+fn open_settings_file() {
+    let path = config::config_path();
+    if !path.exists() {
+        let _ = std::fs::write(&path, "# Totthodhara settings. Empty = all defaults. See README for every option.\n");
+    }
+    unsafe {
+        ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_os_str()), None, None, SW_SHOWNORMAL);
+    }
+}
+
+/// Loads config at startup; on error returns defaults plus the error.
+pub fn load_startup_config() -> (Config, Option<config::ConfigError>) {
+    match config::parse(&read_config_text()) {
+        Ok(c) => (c, None),
+        Err(e) => (Config::default(), Some(e)),
+    }
+}
+
+/// How long the notch, opened from the dock, waits for the pointer.
+const DOCK_HOLD_MS: u64 = 5_000;
+
+/// Whether an island opened from the dock is still waiting for the pointer.
+fn held_open(until: Option<u64>, now: u64) -> bool {
+    until.is_some_and(|t| now < t)
+}
+
+/// The tab to open with `active` last used, and whether the calendar stands
+/// in for Music: it does while nothing plays, until music is back.
+fn first_tab(active: usize, music: Option<usize>, calendar: Option<usize>, playing: bool, stood_in: bool) -> (usize, bool) {
+    match (music, calendar) {
+        (Some(m), Some(c)) if active == m && !playing => (c, true),
+        (Some(m), Some(c)) if active == c && playing && stood_in => (m, false),
+        _ => (active, stood_in),
+    }
+}
+
+/// What a click on the dock's battery opens.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ControlsAction {
+    /// The notch, on its Quick Controls tab.
+    Notch,
+    /// Windows' quick settings (Win+A).
+    WindowsQuickSettings,
+}
+
+/// `notch_can`: the notch has its Quick Controls tab and can open now.
+fn controls_action(notch_can: bool) -> ControlsAction {
+    if notch_can { ControlsAction::Notch } else { ControlsAction::WindowsQuickSettings }
+}
+
+/// The music's colour the island takes (`[music] tint`): closed only, so
+/// the open island's text stays easy to read whatever the colour.
+/// Whether the island is solid: asked for, and closed (open, it stays glass).
+fn solid_closed(on: bool, size: SizeClass) -> bool {
+    on && size != SizeClass::Expanded
+}
+
+/// `theme` with its tint as one solid colour.
+fn solid_of(theme: crate::config::Theme) -> crate::config::Theme {
+    let crate::config::Rgba(r, g, b, _) = theme.tint;
+    crate::config::Theme { backdrop: crate::config::Backdrop::Solid, tint: crate::config::Rgba(r, g, b, 0xFF), ..theme }
+}
+
+/// The thin line's glow: the music's colour, only when the island is asked
+/// to take it (Settings, Music); otherwise it keeps its own colour (#7).
+fn slim_glow(music: Option<crate::config::Rgba>, on: bool) -> Option<crate::config::Rgba> {
+    music.filter(|_| on).map(|c| crate::config::Rgba(c.0, c.1, c.2, 0xCC))
+}
+
+fn music_colour(live: Option<crate::config::Rgba>, on: bool, size: SizeClass) -> Option<crate::config::Rgba> {
+    live.filter(|_| on && size != SizeClass::Expanded)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_song_title_goes_between_the_cover_and_the_bars() {
+        let full = RectF { x: 12.0, y: 0.0, w: 326.0, h: 34.0 };
+        let t = live_title_area(full);
+        assert!(t.x >= full.x + LIVE_PAD + LIVE_ART, "after the cover");
+        assert!(t.x + t.w <= full.x + full.w - LIVE_PAD - LIVE_BARS_W, "before the bars");
+        assert!(t.w > 200.0, "room for a title");
+    }
+
+    #[test]
+    fn a_long_clock_shrinks_to_fit_then_lets_the_day_go() {
+        // Fits: as it is.
+        assert_eq!(idle_fit(150.0, 50.0, 40.0, 14.0), (1.0, true));
+        // A little too long (Spanish "06:43 p. m." and "sab. 12 dic.", #47): smaller.
+        let (k, day) = idle_fit(150.0, 70.0, 62.0, 14.0);
+        assert!(day && k < 1.0 && k >= IDLE_MIN_SCALE);
+        assert!((70.0 + IDLE_GAP + 62.0 + 14.0) * k <= 150.0 - 2.0 * IDLE_PAD + 0.01);
+        // Far too long: the day goes, the time and dot stay whole.
+        assert_eq!(idle_fit(150.0, 70.0, 140.0, 14.0), (1.0, false));
+    }
+    use crate::config::Rgba;
+
+    #[test]
+    fn the_tray_icon_can_be_hidden_with_or_without_the_dock() {
+        let mut cfg = Config::default();
+        cfg.general.show_tray_icon = false;
+        // A right-click on the island has its menu (#22).
+        assert!(!tray_visible(&cfg));
+        cfg.general.show_tray_icon = true;
+        assert!(tray_visible(&cfg));
+    }
+
+    #[test]
+    fn the_thin_line_takes_the_music_colour_only_when_asked() {
+        let song = Rgba(0xE0, 0xE0, 0xE0, 0xFF);
+        assert_eq!(slim_glow(Some(song), true), Some(Rgba(0xE0, 0xE0, 0xE0, 0xCC)));
+        assert_eq!(slim_glow(Some(song), false), None, "off: the line keeps the island's own colour");
+        assert_eq!(slim_glow(None, true), None, "nothing playing");
+    }
+
+    fn notice(aumid: &str) -> PopupKind {
+        PopupKind::Notification { app: "App".into(), title: "Hi".into(), aumid: aumid.into() }
+    }
+
+    #[test]
+    fn a_notification_showing_opens_the_island_on_its_tab() {
+        let ids = [PanelId::Music, PanelId::Notifications];
+        assert_eq!(tab_on_open(Some(&notice("a.b")), &ids, 0), 1);
+        assert_eq!(tab_on_open(Some(&PopupKind::Error("x".into())), &ids, 0), 0, "other popups keep the tab");
+        assert_eq!(tab_on_open(None, &ids, 0), 0);
+        assert_eq!(tab_on_open(Some(&notice("a.b")), &[PanelId::Music], 0), 0, "no tab to show it in");
+    }
+
+    #[test]
+    fn a_click_on_a_notification_opens_the_app_it_came_from() {
+        assert_eq!(app_of_popup(Some(&notice("com.squirrel.Discord.Discord"))), Some("com.squirrel.Discord.Discord"));
+        assert_eq!(app_of_popup(Some(&notice(""))), None, "nothing known to open");
+        assert_eq!(app_of_popup(Some(&PopupKind::Error("x".into()))), None);
+        assert_eq!(app_of_popup(None), None);
+    }
+
+    #[test]
+    fn windows_quick_settings_on_the_battery_takes_the_controls_tab_off_the_island() {
+        use crate::config::BatteryOpens;
+        let mut cfg = Config::default();
+        assert!(panel_ids(&cfg).contains(&PanelId::Controls));
+        cfg.taskbar.battery = BatteryOpens::Windows;
+        // With the dock off, the battery button isn't there: the tab stays.
+        assert!(panel_ids(&cfg).contains(&PanelId::Controls));
+        cfg.taskbar.enabled = true;
+        let ids = panel_ids(&cfg);
+        assert!(!ids.contains(&PanelId::Controls));
+        assert_eq!(ids.len(), panel_ids(&Config::default()).len() - 1);
+    }
+
+    #[test]
+    fn a_solid_closed_island_hides_what_is_behind_but_the_open_one_stays_glass() {
+        use crate::config::{Backdrop, Rgba, Theme};
+        for size in [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed] {
+            assert!(solid_closed(true, size));
+            assert!(!solid_closed(false, size));
         }
-        _ => {}
+        assert!(!solid_closed(true, SizeClass::Expanded));
+        let glass = Theme { tint: Rgba(0x20, 0x30, 0x40, 0x80), ..Theme::default() };
+        let s = solid_of(glass.clone());
+        assert_eq!((s.backdrop, s.tint), (Backdrop::Solid, Rgba(0x20, 0x30, 0x40, 0xFF)));
+        assert_eq!(s.text, glass.text);
+    }
+
+    #[test]
+    fn the_music_colour_is_on_the_closed_island_only() {
+        let c = Some(Rgba(250, 250, 250, 255));
+        for size in [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Level, SizeClass::Popup] {
+            assert_eq!(music_colour(c, true, size), c, "{size:?}");
+        }
+        assert_eq!(music_colour(c, true, SizeClass::Expanded), None, "open, the text must stay easy to read");
+        assert_eq!(music_colour(c, false, SizeClass::Collapsed), None, "not chosen");
+        assert_eq!(music_colour(None, true, SizeClass::Collapsed), None);
+    }
+
+    #[test]
+    fn notch_opened_from_the_dock_waits_for_the_pointer() {
+        assert!(held_open(Some(6_000), 1_000));
+        assert!(!held_open(Some(6_000), 6_000));
+        assert!(!held_open(None, 1_000));
+    }
+
+    #[test]
+    fn the_calendar_stands_in_for_silent_music_only() {
+        let (m, c) = (Some(0), Some(1));
+        assert_eq!(first_tab(0, m, c, false, false), (1, true));
+        assert_eq!(first_tab(1, m, c, true, true), (0, false));
+        // Picked by hand, it stays; other tabs always do.
+        assert_eq!(first_tab(1, m, c, true, false), (1, false));
+        assert_eq!(first_tab(4, m, c, false, false), (4, false));
+        assert_eq!(first_tab(0, m, None, false, false), (0, false));
+    }
+
+    #[test]
+    fn battery_opens_the_notch_tab_or_windows_quick_settings() {
+        assert_eq!(controls_action(true), ControlsAction::Notch);
+        assert_eq!(controls_action(false), ControlsAction::WindowsQuickSettings);
+    }
+
+    #[test]
+    fn characters_that_come_in_two_are_put_together() {
+        let mut half = None;
+        assert_eq!(joined(&mut half, u16::from(b'a')), Some('a'));
+        assert_eq!(joined(&mut half, 0xD83D), None);
+        assert_eq!(joined(&mut half, 0xDC4D), Some('👍'));
+        assert_eq!(joined(&mut half, 0xD83D), None);
+        assert_eq!(joined(&mut half, u16::from(b'b')), Some('b'));
+        assert_eq!(joined(&mut half, 0xDC4D), None);
+    }
+
+    #[test]
+    fn slim_line_redraws_when_the_music_colour_changes() {
+        let (a, b) = (Some(Rgba(1, 2, 3, 255)), Some(Rgba(9, 9, 9, 255)));
+        assert!(needs_redraw(SizeClass::Slim, true, a, b));
+        assert!(needs_redraw(SizeClass::Slim, true, None, a));
+        assert!(!needs_redraw(SizeClass::Slim, true, a, a));
+        assert!(needs_redraw(SizeClass::Collapsed, true, a, a));
+        assert!(!needs_redraw(SizeClass::Expanded, false, a, b));
+    }
+
+    #[test]
+    #[ignore = "a picture for the README"]
+    fn picture_closed() {
+        let theme = crate::config::Theme::default();
+        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, None, None));
     }
 }
