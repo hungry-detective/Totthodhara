@@ -81,8 +81,8 @@ const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
 /// The sidebar's pages: where the first is, how far apart, how tall.
 const NAV_TOP: f32 = 82.0;
-const NAV_STEP: f32 = 40.0;
-const NAV_H: f32 = 36.0;
+const NAV_STEP: f32 = 36.0;
+const NAV_H: f32 = 32.0;
 /// From the window's side to a sidebar line.
 const NAV_X: f32 = 8.0;
 /// A sidebar line's icon, and the accent bar of the chosen one.

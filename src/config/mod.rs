@@ -945,9 +945,9 @@ mod tests {
     }
 
     #[test]
-    fn an_island_dock_gap_defaults_to_8_and_is_clamped() {
+    fn an_island_dock_gap_defaults_to_4_and_is_clamped() {
         let island = TaskbarCfg { shape: BarShape::Island, ..TaskbarCfg::default() };
-        assert_eq!(island.gap_dip(), 8.0);
+        assert_eq!(island.gap_dip(), 4.0);
         assert_eq!(TaskbarCfg { gap: 99.0, ..island }.gap_dip(), 24.0);
     }
 

@@ -46,12 +46,14 @@ const CLASS: PCWSTR = w!("TotthodharaShelfBar");
 /// Gap above and below the bar (none: it sits flush on the taskbar or dock
 /// and windows end right on it), and to the screen's sides (DIP).
 const GAP: f32 = 0.0;
-const SIDE: f32 = 10.0;
+const SIDE: f32 = 0.0;
 const RADIUS: f32 = 14.0;
 /// Room inside the bar's ends, and between its parts (DIP).
 const PAD: f32 = 8.0;
 const SPACE: f32 = 5.0;
-const CARD_W: f32 = 210.0;
+/// A card's narrowest and widest (DIP); in between it fits its words.
+const CARD_MIN: f32 = 72.0;
+const CARD_MAX: f32 = 300.0;
 const CARD_GAP: f32 = 6.0;
 const ARROW_W: f32 = 24.0;
 const BUTTON_W: f32 = 32.0;
@@ -119,7 +121,7 @@ pub struct Parts {
 
 /// Lays the bar out: chips of the given widths at both ends, buttons at the
 /// far right, cards in between (with arrows when `cards` don't all fit).
-pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: usize) -> Parts {
+pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32]) -> Parts {
     let chip_h = h - 2.0 * SPACE;
     let y = SPACE;
     let mut x = PAD;
@@ -138,8 +140,8 @@ pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: usize) -> Par
         rx -= SPACE;
     }
     let (mut from, mut to) = (x + SPACE, rx);
-    let need = cards as f32 * (CARD_W + CARD_GAP) - CARD_GAP;
-    let (prev, next) = if need > to - from && cards > 0 {
+    let need = row_width(cards);
+    let (prev, next) = if need > to - from && !cards.is_empty() {
         let p = RectF { x: from, y, w: ARROW_W, h: chip_h };
         let n = RectF { x: to - ARROW_W, y, w: ARROW_W, h: chip_h };
         from += ARROW_W + 2.0;
@@ -151,14 +153,32 @@ pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: usize) -> Par
     Parts { left: l, right: r, strip: RectF { x: from, y, w: (to - from).max(0.0), h: chip_h }, prev, next, panel, settings }
 }
 
-/// The furthest the cards scroll: the last one ends at the strip's end.
-pub fn max_scroll(cards: usize, view: f32) -> f32 {
-    (cards as f32 * (CARD_W + CARD_GAP) - CARD_GAP - view).max(0.0)
+/// All cards of these widths side by side (DIP).
+fn row_width(cards: &[f32]) -> f32 {
+    (cards.iter().sum::<f32>() + cards.len().saturating_sub(1) as f32 * CARD_GAP).max(0.0)
 }
 
-/// Where card `i` is, scrolled by `scroll`.
-pub fn card_rect(strip: RectF, i: usize, scroll: f32) -> RectF {
-    RectF { x: strip.x + i as f32 * (CARD_W + CARD_GAP) - scroll, w: CARD_W, ..strip }
+/// The furthest the cards scroll: the last one ends at the strip's end.
+pub fn max_scroll(cards: &[f32], view: f32) -> f32 {
+    (row_width(cards) - view).max(0.0)
+}
+
+/// Where card `i` of these widths is, scrolled by `scroll`.
+pub fn card_rect(strip: RectF, cards: &[f32], i: usize, scroll: f32) -> RectF {
+    let before: f32 = cards[..i].iter().sum::<f32>() + i as f32 * CARD_GAP;
+    RectF { x: strip.x + before - scroll, w: cards[i], ..strip }
+}
+
+/// What a card takes before and after its words: the number and the
+/// icon or picture, and a little room at the end (DIP).
+fn card_chrome(c: &Card) -> f32 {
+    let picture = c.kind == ClipKind::Image && c.thumb.is_some();
+    28.0 + if picture { 42.0 } else { 28.0 } + 10.0 + if c.pinned { 16.0 } else { 0.0 }
+}
+
+/// A card just wide enough for its words.
+pub fn card_width(c: &Card, words: f32) -> f32 {
+    (card_chrome(c) + words.ceil()).clamp(CARD_MIN, CARD_MAX)
 }
 
 /// The strip of the screen the bar holds as an app bar, given where Windows
@@ -250,6 +270,8 @@ pub struct ShelfBar {
     scene: Scene,
     hover: Option<Hit>,
     pub tracking: bool,
+    /// Each card's width, as last drawn (DIP).
+    widths: Vec<f32>,
 }
 
 impl ShelfBar {
@@ -301,6 +323,7 @@ impl ShelfBar {
             scene: Scene::default(),
             hover: None,
             tracking: false,
+            widths: Vec::new(),
         };
         bar.visual.set_theme(theme)?;
         unsafe {
@@ -390,39 +413,49 @@ impl ShelfBar {
             self.scene = sc;
         }
         let (w, h) = self.size_dip();
-        let small = TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() };
-        let measure = |s: &str| text_width_guess(s, small.size) + 38.0;
         let sc = &self.scene;
-        let mut left = Vec::new();
-        if sc.show_meters && sc.meters.is_some() {
-            left.push(measure("100%"));
-            left.push(measure("100%"));
-        }
-        for (tag, time) in &sc.clocks {
-            left.push(measure(&format!("{tag} {time}")));
-        }
-        let mut right = Vec::new();
-        if sc.show_net && sc.meters.is_some() {
-            right.push(measure("999.9 KB/s"));
-            right.push(measure("999.9 KB/s"));
-        }
-        self.parts = lay_out(w, h, &left, &right, sc.cards.len());
-        self.scroll = self.scroll.clamp(0.0, max_scroll(sc.cards.len(), self.parts.strip.w));
-        self.hits = self.hits_now();
         let s = self.monitor.scale;
-        let (parts, scroll) = (&self.parts, self.scroll);
-        let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, parts, sc, scroll, theme));
+        let was = self.scroll;
+        let mut laid = None;
+        // Laid out while drawing: the words are measured as they will be drawn.
+        let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| {
+            let small = TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() };
+            let measure = |p: &Painter, s: &str| (p.text_width(s, &small) + 29.0 + 10.0).ceil();
+            let mut left = Vec::new();
+            if sc.show_meters && sc.meters.is_some() {
+                left.push(measure(p, "100%"));
+                left.push(measure(p, "100%"));
+            }
+            for (tag, time) in &sc.clocks {
+                left.push(measure(p, &format!("{tag} {time}")));
+            }
+            let mut right = Vec::new();
+            if sc.show_net && sc.meters.is_some() {
+                right.push(measure(p, "999.9 KB/s"));
+                right.push(measure(p, "999.9 KB/s"));
+            }
+            let label = TextStyle { size: CARD_TEXT, weight: 500, ..TextStyle::default() };
+            let widths: Vec<f32> = sc.cards.iter().map(|c| card_width(c, p.text_width(&c.label, &label))).collect();
+            let parts = lay_out(w, h, &left, &right, &widths);
+            let scroll = was.clamp(0.0, max_scroll(&widths, parts.strip.w));
+            paint(p, &parts, sc, &widths, scroll, theme);
+            laid = Some((parts, widths, scroll));
+        });
         if let Err(e) = res {
             log::debug(&format!("shelf bar draw failed: {e}"));
         }
+        if let Some((parts, widths, scroll)) = laid {
+            (self.parts, self.widths, self.scroll) = (parts, widths, scroll);
+        }
+        self.hits = self.hits_now();
         self.show_hover(self.hover, theme);
     }
 
     fn hits_now(&self) -> Vec<(RectF, Hit)> {
         let mut v = Vec::new();
         let strip = self.parts.strip;
-        for (i, c) in self.scene.cards.iter().enumerate() {
-            let r = card_rect(strip, i, self.scroll);
+        for (i, c) in self.scene.cards.iter().enumerate().take(self.widths.len()) {
+            let r = card_rect(strip, &self.widths, i, self.scroll);
             if r.x + r.w <= strip.x || r.x >= strip.x + strip.w {
                 continue;
             }
@@ -455,12 +488,12 @@ impl ShelfBar {
     }
 
     pub fn scroll_by(&mut self, dip: f32) {
-        self.scroll = (self.scroll + dip).clamp(0.0, max_scroll(self.scene.cards.len(), self.parts.strip.w));
+        self.scroll = (self.scroll + dip).clamp(0.0, max_scroll(&self.widths, self.parts.strip.w));
     }
 
     /// One page of cards along.
     pub fn page(&self) -> f32 {
-        (self.parts.strip.w - CARD_W).max(CARD_W + CARD_GAP)
+        (self.parts.strip.w * 0.8).max(CARD_MIN + CARD_GAP)
     }
 
     /// Glides the highlight to `part` (or fades it).
@@ -502,14 +535,12 @@ impl Drop for ShelfBar {
     }
 }
 
-/// A width good enough to lay chips out before drawing (DIP).
-fn text_width_guess(s: &str, size: f32) -> f32 {
-    s.chars().count() as f32 * size * 0.64
-}
-
 fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
+
+/// A card's words.
+const CARD_TEXT: f32 = 13.0;
 
 /// Text in the chips: one size, so icons, tags and values line up.
 const CHIP_TEXT: f32 = 12.5;
@@ -522,7 +553,7 @@ fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyp
     p.text(words, RectF { x: r.x + 29.0, w: r.w - 33.0, ..r }, &st);
 }
 
-fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, scroll: f32, theme: &Theme) {
+fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, widths: &[f32], scroll: f32, theme: &Theme) {
     let mut left = parts.left.iter();
     if sc.show_meters
         && let Some(m) = sc.meters
@@ -558,8 +589,8 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, scroll: f32, theme: &Theme)
         p.text(crate::i18n::tr("Copy something and it shows up here"), strip, &st);
     }
     p.push_clip(strip);
-    for (i, c) in sc.cards.iter().enumerate() {
-        let r = card_rect(strip, i, scroll);
+    for (i, c) in sc.cards.iter().enumerate().take(widths.len()) {
+        let r = card_rect(strip, widths, i, scroll);
         if r.x + r.w < strip.x || r.x > strip.x + strip.w {
             continue;
         }
@@ -596,7 +627,7 @@ fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
     }
     let after = if c.kind == ClipKind::Image && c.thumb.is_some() { 42.0 } else { 28.0 };
     let pin_w = if c.pinned { 16.0 } else { 0.0 };
-    let st = TextStyle { size: 13.0, weight: 500, color: theme.text, ..TextStyle::default() };
+    let st = TextStyle { size: CARD_TEXT, weight: 500, color: theme.text, ..TextStyle::default() };
     p.text(&c.label, RectF { x: icon.x + after, w: r.x + r.w - icon.x - after - 8.0 - pin_w, ..r }, &st);
     if c.pinned {
         p.icon(G_PINNED, RectF { x: r.x + r.w - 20.0, w: 16.0, ..r }, 10.0, theme.accent);
@@ -609,7 +640,7 @@ mod tests {
 
     #[test]
     fn chips_go_to_the_ends_and_cards_between() {
-        let p = lay_out(1000.0, 40.0, &[60.0, 60.0], &[90.0], 2);
+        let p = lay_out(1000.0, 40.0, &[60.0, 60.0], &[90.0], &[120.0, 200.0]);
         assert_eq!(p.left[0].x, PAD);
         assert_eq!(p.left[1].x, PAD + 60.0 + SPACE);
         assert!(p.right[0].x + p.right[0].w < p.panel.x);
@@ -620,10 +651,28 @@ mod tests {
 
     #[test]
     fn arrows_come_when_the_cards_do_not_fit() {
-        let p = lay_out(600.0, 40.0, &[], &[], 20);
+        let cards = [150.0; 20];
+        let p = lay_out(600.0, 40.0, &[], &[], &cards);
         assert!(p.prev.is_some() && p.next.is_some());
-        assert!(max_scroll(20, p.strip.w) > 0.0);
-        assert_eq!(max_scroll(1, 600.0), 0.0);
+        assert!(max_scroll(&cards, p.strip.w) > 0.0);
+        assert_eq!(max_scroll(&[150.0], 600.0), 0.0);
+    }
+
+    #[test]
+    fn cards_follow_each_other_at_their_own_widths() {
+        let strip = RectF { x: 10.0, y: 0.0, w: 500.0, h: 30.0 };
+        let w = [80.0, 200.0, 120.0];
+        let r = card_rect(strip, &w, 2, 0.0);
+        assert_eq!((r.x, r.w), (10.0 + 80.0 + 200.0 + 2.0 * CARD_GAP, 120.0));
+        assert_eq!(card_rect(strip, &w, 1, 50.0).x, 10.0 + 80.0 + CARD_GAP - 50.0);
+    }
+
+    #[test]
+    fn a_card_is_as_wide_as_its_words_within_limits() {
+        let c = Card { id: 1, kind: ClipKind::Text, label: "hi".into(), text: None, pinned: false, private: false, thumb: None, image: None, files: Vec::new() };
+        assert_eq!(card_width(&c, 1.0), CARD_MIN);
+        assert_eq!(card_width(&c, 60.0), 28.0 + 28.0 + 10.0 + 60.0);
+        assert_eq!(card_width(&c, 900.0), CARD_MAX);
     }
 
     #[test]
@@ -632,6 +681,6 @@ mod tests {
         let s = strip_above(mon, 1032, 1.0, 40.0);
         assert_eq!((s.top, s.bottom), (1032 - 40, 1032));
         let b = bar_in(s, 1.0);
-        assert_eq!((b.left, b.right, b.top, b.bottom), (10, 1910, 992, 1032));
+        assert_eq!((b.left, b.right, b.top, b.bottom), (0, 1920, 992, 1032));
     }
 }

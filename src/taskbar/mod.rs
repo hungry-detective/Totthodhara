@@ -1503,7 +1503,7 @@ mod tests {
         use crate::config::BarShape;
         let base = TaskbarCfg::default();
         assert!(same_bars(&base, &TaskbarCfg { pinned: Some(vec![]), ..base.clone() }));
-        assert!(!same_bars(&base, &TaskbarCfg { height: 40.0, ..base.clone() }));
+        assert!(!same_bars(&base, &TaskbarCfg { height: 48.0, ..base.clone() }));
         assert!(!same_bars(&base, &TaskbarCfg { shape: BarShape::Island, gap: 0.0, ..base.clone() }));
         // A notch ignores the gap; an island moves with it.
         assert!(same_bars(&base, &TaskbarCfg { gap: 0.0, ..base.clone() }));
