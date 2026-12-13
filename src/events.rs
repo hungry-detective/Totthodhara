@@ -8,6 +8,8 @@ pub enum Event {
     ClipboardChanged,
     ItemsChanged,
     Hotkey,
+    /// Ctrl+Shift+` (the shelf hotkey plus Shift): the clipboard panel.
+    PanelHotkey,
     TrayClick,
     TrayDoubleClick,
     TrayMenu(i32, i32),

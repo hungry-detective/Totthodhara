@@ -16,6 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 const WM_TRAY: u32 = WM_APP + 1;
 const WM_REHOOK: u32 = WM_APP + 2;
 const HOTKEY_ID: i32 = 9000;
+const PANEL_HOTKEY_ID: i32 = 9001;
 const TIMER_FS: usize = 1;
 
 static MSG_HWND: AtomicIsize = AtomicIsize::new(0);
@@ -121,6 +122,11 @@ unsafe fn register_hotkey(h: HWND) {
     if RegisterHotKey(Some(h), HOTKEY_ID, mods, HOTKEY_VK.load(SeqCst)).is_err() {
         crate::paths::log("[Hotkey] RegisterHotKey failed (in use by another app?)");
     }
+    // The same key with Shift opens the clipboard panel.
+    let _ = UnregisterHotKey(Some(h), PANEL_HOTKEY_ID);
+    if mods.0 & MOD_SHIFT.0 == 0 && RegisterHotKey(Some(h), PANEL_HOTKEY_ID, mods | MOD_SHIFT, HOTKEY_VK.load(SeqCst)).is_err() {
+        crate::paths::log("[Hotkey] panel hotkey RegisterHotKey failed (in use by another app?)");
+    }
 }
 
 unsafe extern "system" fn mouse_hook(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -145,6 +151,8 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         WM_HOTKEY => {
             if wp.0 as i32 == HOTKEY_ID {
                 events::send(Event::Hotkey);
+            } else if wp.0 as i32 == PANEL_HOTKEY_ID {
+                events::send(Event::PanelHotkey);
             }
             LRESULT(0)
         }

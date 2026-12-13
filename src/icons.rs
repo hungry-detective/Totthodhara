@@ -30,6 +30,8 @@ pub const CONTACT: char = '\u{E77B}';
 pub const MAXIMIZE: char = '\u{E922}';
 pub const RESTORE: char = '\u{E923}';
 pub const SHOW: char = '\u{E7B3}';
+/// The clipboard panel (a grid of cards).
+pub const PANEL: char = '\u{F0E2}';
 
 pub fn fam(name: &str) -> FontFamily {
     FontFamily::Name(name.into())

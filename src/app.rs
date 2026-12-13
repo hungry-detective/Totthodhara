@@ -13,6 +13,9 @@ use std::collections::HashMap;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::mpsc::Receiver;
 
+#[path = "panel.rs"]
+mod panel;
+
 pub fn fid(size: f32, family: &str) -> FontId {
     match family {
         "" | "regular" => FontId::new(size, FontFamily::Proportional),
@@ -187,6 +190,7 @@ pub enum MenuId {
     Settings,
     Exit,
     ToggleShelf,
+    OpenPanel,
     Move(Group),
     ChangeTime,
     Sub,
@@ -308,6 +312,10 @@ pub struct App {
     group_rects: HashMap<u8, Rect>,
     drag_out: Option<i64>,
     ignore_drops_until: f64,
+    panel: Option<panel::Panel>,
+    panel_closed_at: f64,
+    panel_btn_px: IRect,
+    last_frame: f64,
 }
 
 impl App {
@@ -363,6 +371,10 @@ impl App {
             group_rects: HashMap::new(),
             drag_out: None,
             ignore_drops_until: 0.0,
+            panel: None,
+            panel_closed_at: -1.0,
+            panel_btn_px: IRect::default(),
+            last_frame: 0.0,
         };
         app.apply_monitor_flags();
         // `Totthodhara.exe --settings` opens Settings on start (Qt parity;
@@ -553,6 +565,7 @@ impl App {
             winsys::show_window(self.hwnd, false);
             self.menu = None;
             self.preview = None;
+            self.close_panel(false);
         }
         events::FS_CHECK.store(v, SeqCst);
     }
@@ -607,6 +620,7 @@ impl App {
                     let v = !self.shelf_visible;
                     self.set_shelf_visible(v);
                 }
+                Event::PanelHotkey => self.toggle_panel(now),
                 Event::TrayClick => self.tray_click_at = Some(now),
                 Event::TrayDoubleClick => {
                     self.tray_click_at = None;
@@ -615,7 +629,11 @@ impl App {
                 }
                 Event::TrayMenu(x, _) => {
                     let label = if self.shelf_visible { "Hide Shelf" } else { "Show Shelf" };
-                    let rows = vec![row(MenuId::ToggleShelf, icons::SHOW, label), row(MenuId::Settings, icons::SETTINGS, "Settings"), row(MenuId::Exit, icons::CLOSE, "Exit")];
+                    let mut rows = vec![row(MenuId::ToggleShelf, icons::SHOW, label)];
+                    if !self.s.hide_clipboard {
+                        rows.push(row(MenuId::OpenPanel, icons::PANEL, "Open panel"));
+                    }
+                    rows.extend([row(MenuId::Settings, icons::SETTINGS, "Settings"), row(MenuId::Exit, icons::CLOSE, "Exit")]);
                     self.open_menu(MenuKind::Tray, rows, 170.0, x, now);
                 }
                 Event::GlobalMouseDown(x, y) => {
@@ -627,6 +645,14 @@ impl App {
                     }
                     if self.search_open && !self.shelf_px.contains(x, y) && self.search_text.is_empty() {
                         self.close_search();
+                    }
+                    if self.panel_open() {
+                        let in_panel = self.panel_rect().map(|r| r.contains(x, y)).unwrap_or(false);
+                        let in_menu = self.menu.as_ref().and_then(|m| m.win.rect()).map(|r| r.contains(x, y)).unwrap_or(false);
+                        if !in_panel && !in_menu && !self.panel_btn_px.contains(x, y) {
+                            // A click on a shelf card pastes: focus must be back first.
+                            self.close_panel(self.shelf_px.contains(x, y));
+                        }
                     }
                 }
                 Event::Fullscreen(hide) => {
@@ -899,6 +925,7 @@ impl App {
             }
             (_, MenuId::Settings) => self.open_settings(0),
             (_, MenuId::Exit) => self.exit(),
+            (_, MenuId::OpenPanel) => self.open_panel(now),
             (_, MenuId::ToggleShelf) => {
                 let v = !self.shelf_visible;
                 self.set_shelf_visible(v);
@@ -1055,6 +1082,7 @@ impl App {
         self.scroll_anim.is_some()
             || self.cards.iter().any(|c| c.appear.map(|t| now - t < 0.2).unwrap_or(false) || c.removing.is_some() || c.pulse.map(|t| now - t < 0.48).unwrap_or(false))
             || self.menu.as_ref().map(|m| now - m.win.opened_at < 0.15).unwrap_or(false)
+            || self.panel.as_ref().map(|p| now - p.win.opened_at < 0.16).unwrap_or(false)
     }
 }
 
@@ -1144,7 +1172,9 @@ impl eframe::App for App {
             self.painted_once = true;
             return;
         }
+        self.last_frame = now;
         self.draw_bar(ui, now);
+        self.show_panel(&ctx, now);
         if let Some(id) = self.drag_out.take() {
             self.run_drag_out(&ctx, id);
         }
@@ -1162,7 +1192,7 @@ impl eframe::App for App {
             self.painted_once = true;
             ctx.request_repaint();
         }
-        events::POPUP_OPEN.store(self.menu.is_some() || self.search_open, SeqCst);
+        events::POPUP_OPEN.store(self.menu.is_some() || self.search_open || self.panel.is_some(), SeqCst);
 
         if self.animating(now) {
             ctx.request_repaint();
@@ -1200,6 +1230,7 @@ enum Slot {
     Search,
     PasteAll,
     Unselect,
+    Panel,
     Gear,
 }
 
@@ -1247,7 +1278,7 @@ impl App {
             Slot::Search => 130.0 * k,
             Slot::PasteAll => text_w(ctx, "Paste All", fid(12.0 * k, "bold")) + 24.0 * k,
             Slot::Unselect => text_w(ctx, "Unselect all", fid(12.0 * k, "bold")) + 24.0 * k,
-            Slot::Gear => 32.0 * k,
+            Slot::Panel | Slot::Gear => 32.0 * k,
         })
     }
 
@@ -1288,6 +1319,9 @@ impl App {
         }
         if hide && self.s.alignment != "Right" {
             slots.push(Slot::Spacer);
+        }
+        if !hide {
+            slots.push(Slot::Panel);
         }
         slots.push(Slot::Gear);
 
@@ -1344,6 +1378,20 @@ impl App {
                         self.toast("Selection cleared", now);
                     }
                 }
+                Slot::Panel => {
+                    let br = Rect::from_center_size(pos2(r.center().x, cy), vec2(32.0, 24.0) * kk);
+                    let resp = ui.interact(br, Id::new("panel-btn"), Sense::click());
+                    let open = self.panel_open();
+                    let k = ctx.animate_bool_with_time(Id::new("panel-h"), resp.hovered() || open, 0.12);
+                    ui.painter().rect_filled(Rect::from_center_size(br.center(), vec2(30.0, 24.0) * kk), (8.0 * kk) as u8, theme::alpha(if open { pal.accent } else { pal.text }, 0.12 * k + if open { 0.08 } else { 0.0 }));
+                    ui.painter().text(br.center(), Align2::CENTER_CENTER, icons::PANEL.to_string(), fid(15.0 * kk, "icons"), if open { pal.accent } else { pal.text });
+                    let dpi = winsys::dpi_of_window(self.hwnd);
+                    let (l, t) = (self.shelf_px.l + (br.left() * dpi) as i32, self.shelf_px.t + (br.top() * dpi) as i32);
+                    self.panel_btn_px = IRect { l, t, r: l + (br.width() * dpi) as i32, b: t + (br.height() * dpi) as i32 };
+                    if resp.clicked() {
+                        self.toggle_panel(now);
+                    }
+                }
                 Slot::Gear => {
                     let br = Rect::from_center_size(pos2(r.center().x, cy), vec2(32.0, 24.0) * kk);
                     let resp = ui.interact(br, Id::new("gear"), Sense::click());
@@ -1355,6 +1403,7 @@ impl App {
                             self.menu = None;
                         } else {
                             let rows = vec![
+                                row(MenuId::OpenPanel, icons::PANEL, "Open panel  (Ctrl+Shift+`)"),
                                 row(MenuId::Search, icons::SEARCH, "Search  (Ctrl+F)"),
                                 row(MenuId::ClearHistory, icons::DELETE, "Clear history"),
                                 row(MenuId::Settings, icons::SETTINGS, "Settings"),

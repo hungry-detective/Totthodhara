@@ -31,6 +31,7 @@
 - **Hover previews:** full images, full text and file details.
 - **Right-click a card:** Pin, Save as snippet, Transform (UPPER, lower, Title, trim, sort, unique, join), Copy as HEX/RGB/HSL, Copy page title, Copy email or number, and Delete.
 - **Search:** press <kbd>Ctrl</kbd>+<kbd>F</kbd>.
+- **Clipboard panel:** click the grid button on the shelf or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>`</kbd> for a big panel with All / Text / Links / Images / Files / Pinned tabs, search, and large cards you can pin, delete, drag out or click to paste. <kbd>Enter</kbd> pastes the first card, <kbd>Esc</kbd> closes it.
 - **Meters:** CPU, RAM, real network speed and world clocks. Drag them to rearrange, or right-click to move them to the other side.
 - **Fits around your work:** docks at the bottom or top of the screen without covering windows, and hides automatically while an app is fullscreen.
 
@@ -68,6 +69,10 @@ exe with `TOTTHODHARA_SHOWCASE=bar:<out.png>` (or `settings0`…`settings4`)
 renders one frame off-screen and saves it, without registering the shelf. The
 HTML pages in `docs/source/` lay those frames out and are rendered to PNG with
 headless Edge at 1366 px wide.
+
+## Credits
+
+The clipboard panel's design follows [PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Tech
 
