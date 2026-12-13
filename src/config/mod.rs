@@ -154,6 +154,9 @@ pub struct IslandCfg {
     /// While music plays, the closed island is wider and shows the song's
     /// title and artist between the cover and the bars (#47).
     pub music_title: bool,
+    /// While music plays, the closed island has previous, play/pause and
+    /// next buttons.
+    pub music_buttons: bool,
     /// Windows keeps a strip at the top free for the island, so maximised
     /// and snapped windows stop below it (#28).
     pub reserve: bool,
@@ -180,6 +183,7 @@ impl Default for IslandCfg {
             solid: false,
             music_line: false,
             music_title: false,
+            music_buttons: true,
             reserve: false,
         }
     }
@@ -510,8 +514,8 @@ pub enum StartLogo {
 #[serde(rename_all = "lowercase")]
 pub enum BarSpeed {
     Calm,
-    #[default]
     Normal,
+    #[default]
     Quick,
 }
 
@@ -602,7 +606,7 @@ pub struct TaskbarCfg {
     pub clock: bool,
     /// The mouse wheel over the dock turns the volume.
     pub wheel_volume: bool,
-    /// Dock thickness in DIPs (32..=72): its height, or its width on a side edge.
+    /// Dock thickness in DIPs (24..=72): its height, or its width on a side edge.
     pub height: f32,
     /// Gap between the dock and the screen edge in DIPs (0..=24).
     pub gap: f32,
@@ -632,7 +636,7 @@ impl Default for TaskbarCfg {
             apps: BarApps::All,
             badges: true,
             zoom: true,
-            speed: BarSpeed::Normal,
+            speed: BarSpeed::Quick,
             desktop: false,
             desktop_line: true,
             search: true,
@@ -648,7 +652,7 @@ impl Default for TaskbarCfg {
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,
-            height: 40.0,
+            height: 28.0,
             gap: 4.0,
             icons: 100.0,
             pinned: None,
@@ -670,7 +674,7 @@ impl TaskbarCfg {
     }
 
     pub fn height_dip(&self) -> f32 {
-        self.height.clamp(32.0, 72.0)
+        self.height.clamp(24.0, 72.0)
     }
 
     /// How much larger than usual the app icons are drawn (1..=1.5).
@@ -941,7 +945,7 @@ mod tests {
     fn taskbar_defaults_off_48_all_monitors_not_imported() {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
-        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 40.0, None));
+        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 28.0, None));
     }
 
     #[test]
@@ -1001,7 +1005,7 @@ tint = true
     #[test]
     fn the_docks_speed_and_show_desktop_are_read() {
         let d = TaskbarCfg::default();
-        assert_eq!((d.speed, d.desktop), (BarSpeed::Normal, false));
+        assert_eq!((d.speed, d.desktop), (BarSpeed::Quick, false));
         let c = parse("[taskbar]
 speed = \"calm\"
 desktop = true

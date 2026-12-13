@@ -28,6 +28,11 @@ use crate::ui::hit::Action;
 pub const TIMER_SHELF: usize = 40;
 /// The pointer has rested on a card: its preview shows.
 pub const TIMER_PEEK: usize = 41;
+/// While a preview shows: is the pointer still on its card?
+pub const TIMER_PEEK_WATCH: usize = 42;
+const PEEK_WATCH_MS: u32 = 80;
+/// Pictures decoded for previews, kept for the next look.
+const PEEK_KEEP: usize = 12;
 const SHELF_TICK_MS: u32 = 10_000;
 /// Pointer travel (DIP) with the button down that drags a card out.
 const DRAG_DIP: f32 = 6.0;
@@ -49,6 +54,9 @@ const ID_PIN: usize = 1;
 const ID_DELETE: usize = 2;
 const ID_COPY: usize = 3;
 const ID_TRANSFORM: usize = 100;
+const ID_PANEL: usize = 4;
+const ID_CLEAR: usize = 5;
+const ID_SETTINGS: usize = 6;
 
 #[derive(Default)]
 pub struct ShelfState {
@@ -60,6 +68,8 @@ pub struct ShelfState {
     /// A card pressed: where (screen px) and which; set to `None` once dragged.
     press: Option<(i32, i32, u64)>,
     peek: Option<crate::clipbar::peek::Peek>,
+    /// Decoded preview pictures by card, newest last.
+    peek_pics: Vec<(u64, windows::Win32::Graphics::Direct2D::ID2D1Bitmap1)>,
 }
 
 fn cursor() -> (i32, i32) {
@@ -108,6 +118,7 @@ impl App {
             }
             None => match ShelfBar::new(&self.dev, self.hwnd(), &cfg, &theme) {
                 Ok(b) => {
+                    crate::clipbar::drop::accept(b.hwnd, self.tx.clone());
                     self.shelf.bar = Some(b);
                     unsafe {
                         SetTimer(Some(self.hwnd()), TIMER_SHELF, SHELF_TICK_MS, None);
@@ -176,7 +187,7 @@ impl App {
     }
 
     /// Runs a clipboard action on the clipboard tab, then shows the result.
-    fn clip_action(&mut self, a: ClipAction) {
+    pub(super) fn clip_action(&mut self, a: ClipAction) {
         let hwnd = self.tx.hwnd();
         let action = Action::Clip(a);
         for p in self.panels.iter_mut().filter(|p| p.id() == PanelId::Clipboard) {
@@ -208,9 +219,7 @@ impl App {
             WM_MOUSEMOVE => {
                 let hwnd = self.shelf.bar.as_ref().map(|b| b.hwnd);
                 if let Some(b) = &mut self.shelf.bar {
-                    if !b.tracking
-                        && let Some(h) = hwnd
-                    {
+                    if let Some(h) = hwnd {
                         let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: h, dwHoverTime: 0 };
                         b.tracking = unsafe { TrackMouseEvent(&mut t).is_ok() };
                     }
@@ -279,8 +288,10 @@ impl App {
                 }
             }
             WM_RBUTTONUP => {
-                if let Some(Hit::Card(id)) = hit {
-                    self.card_menu(id);
+                self.hide_shelf_peek();
+                match hit {
+                    Some(Hit::Card(id)) => self.card_menu(id),
+                    _ => self.bar_menu(),
                 }
             }
             WM_MOUSEWHEEL | WM_MOUSEHWHEEL => {
@@ -301,13 +312,45 @@ impl App {
         self.shelf.peek = None;
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK);
+            let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK_WATCH);
         }
+    }
+
+    /// The pointer left the card (Windows doesn't always say so when it
+    /// leaves fast): the preview and the highlight go.
+    pub(super) fn watch_shelf_peek(&mut self) {
+        let (x, y) = cursor();
+        let Some(b) = &mut self.shelf.bar else { return self.hide_shelf_peek() };
+        let on = b.hovered().and_then(|h| b.part_on_screen(h)).is_some_and(|r| x >= r.left && x < r.right && y >= r.top && y < r.bottom);
+        if !on {
+            let theme = self.cfg.current.active_theme().clone();
+            let hit = b.hit(x, y);
+            b.show_hover(hit, &theme);
+            self.hide_shelf_peek();
+        }
+    }
+
+    /// A card's picture for its preview, decoded once.
+    fn peek_picture(&mut self, id: u64, path: &std::path::Path) -> Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1> {
+        if let Some(i) = self.shelf.peek_pics.iter().position(|(k, _)| *k == id) {
+            let hit = self.shelf.peek_pics.remove(i);
+            let b = hit.1.clone();
+            self.shelf.peek_pics.push(hit);
+            return Some(b);
+        }
+        let bytes = std::fs::read(path).ok()?;
+        let b = crate::render::image::decode_art(&self.dev, &bytes, crate::clipbar::peek::PIC_PX).ok()?.bitmap;
+        if self.shelf.peek_pics.len() >= PEEK_KEEP {
+            self.shelf.peek_pics.remove(0);
+        }
+        self.shelf.peek_pics.push((id, b.clone()));
+        Some(b)
     }
 
     /// The pointer rested on a card: a larger picture, the whole text, or
     /// the files' names above it. Private items show nothing.
     pub(super) fn show_shelf_peek(&mut self) {
-        use crate::clipbar::peek::{Look, PIC_PX, Peek, shown_text};
+        use crate::clipbar::peek::{Look, Peek, shown_text};
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK);
         }
@@ -319,30 +362,67 @@ impl App {
             return;
         }
         let look = match card.kind {
-            ClipKind::Image => card
-                .image
-                .as_ref()
-                .and_then(|p| std::fs::read(p).ok())
-                .and_then(|bytes| crate::render::image::decode_art(&self.dev, &bytes, PIC_PX).ok())
-                .map(|a| Look::Picture(a.bitmap, card.label.clone())),
+            ClipKind::Image => card.image.as_ref().and_then(|p| self.peek_picture(card.id, p)).map(|b| Look::Picture(b, card.label.clone())),
             ClipKind::Files => Some(Look::Text(shown_text(&card.files.join("\n")))),
             _ => card.text.as_deref().map(|t| Look::Text(shown_text(t))),
         };
         let Some(look) = look else { return };
         let theme = self.cfg.current.active_theme().clone();
         match Peek::open(&self.dev, &self.text, &theme, &look, anchor, screen, scale) {
-            Ok(p) => self.shelf.peek = Some(p),
+            Ok(p) => {
+                self.shelf.peek = Some(p);
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_PEEK_WATCH, PEEK_WATCH_MS, None);
+                }
+            }
             Err(e) => log::debug(&format!("shelf preview failed: {e}")),
+        }
+    }
+
+    /// Shows a menu built by `fill` at the pointer; the chosen id (0: none).
+    fn shelf_menu(&mut self, fill: impl FnOnce(windows::Win32::UI::WindowsAndMessaging::HMENU)) -> usize {
+        let dark = crate::window::tray::wants_dark_menu(self.cfg.current.active_theme());
+        crate::window::tray::theme_menus(dark);
+        unsafe {
+            let Ok(menu) = CreatePopupMenu() else { return 0 };
+            fill(menu);
+            let (x, y) = cursor();
+            // The menu needs the foreground; the app being typed in gets it back.
+            let before = GetForegroundWindow();
+            let _ = SetForegroundWindow(self.hwnd());
+            let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, None, self.hwnd(), None);
+            let _ = DestroyMenu(menu);
+            if !before.is_invalid() && before != self.hwnd() {
+                let _ = SetForegroundWindow(before);
+            }
+            cmd.0 as usize
+        }
+    }
+
+    /// Right-click on the bar but not a card: the panel, clearing, Settings.
+    fn bar_menu(&mut self) {
+        let chosen = self.shelf_menu(|menu| unsafe {
+            let _ = AppendMenuW(menu, MF_STRING, ID_PANEL, &HSTRING::from(tr("Open clipboard")));
+            let _ = AppendMenuW(menu, MF_STRING, ID_CLEAR, &HSTRING::from(tr("Clear history (keeps pinned)")));
+            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+            let _ = AppendMenuW(menu, MF_STRING, ID_SETTINGS, &HSTRING::from(tr("Settings")));
+        });
+        match chosen {
+            ID_PANEL => {
+                if self.show_tab(PanelId::Clipboard) {
+                    self.held_until = Some(Self::now_ms() + super::DOCK_HOLD_MS);
+                }
+            }
+            ID_CLEAR => self.clip_action(ClipAction::ClearNow),
+            ID_SETTINGS => self.open_settings(),
+            _ => {}
         }
     }
 
     /// Right-click on a card: pin, copy, transform, delete.
     fn card_menu(&mut self, id: u64) {
         let Some(card) = self.shelf.bar.as_ref().and_then(|b| b.card(id)).cloned() else { return };
-        let dark = crate::window::tray::wants_dark_menu(self.cfg.current.active_theme());
-        crate::window::tray::theme_menus(dark);
-        let chosen = unsafe {
-            let Ok(menu) = CreatePopupMenu() else { return };
+        let chosen = self.shelf_menu(|menu| unsafe {
             let _ = AppendMenuW(menu, MF_STRING, ID_PIN, &HSTRING::from(if card.pinned { tr("Unpin") } else { tr("Pin") }));
             let _ = AppendMenuW(menu, MF_STRING, ID_COPY, &HSTRING::from(tr("Copy without pasting")));
             if card.text.is_some()
@@ -355,17 +435,7 @@ impl App {
             }
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
             let _ = AppendMenuW(menu, MF_STRING, ID_DELETE, &HSTRING::from(tr("Delete")));
-            let (x, y) = cursor();
-            // The menu needs the foreground; the app being typed in gets it back.
-            let before = GetForegroundWindow();
-            let _ = SetForegroundWindow(self.hwnd());
-            let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, None, self.hwnd(), None);
-            let _ = DestroyMenu(menu);
-            if !before.is_invalid() && before != self.hwnd() {
-                let _ = SetForegroundWindow(before);
-            }
-            cmd.0 as usize
-        };
+        });
         match chosen {
             ID_PIN => self.clip_action(ClipAction::Pin(id, !card.pinned)),
             ID_DELETE => self.clip_action(ClipAction::Delete(id)),

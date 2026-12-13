@@ -9,6 +9,7 @@
 //! where `App` answers on the one UI thread.
 
 pub mod clocks;
+pub mod drop;
 pub mod import;
 pub mod meters;
 pub mod peek;
@@ -172,7 +173,9 @@ pub fn card_rect(strip: RectF, cards: &[f32], i: usize, scroll: f32) -> RectF {
 /// What a card takes before and after its words: the number and the
 /// icon or picture, and a little room at the end (DIP).
 fn card_chrome(c: &Card) -> f32 {
-    let picture = c.kind == ClipKind::Image && c.thumb.is_some();
+    // By kind, not by whether the thumbnail has loaded yet: the card keeps
+    // its width, and nothing beside it moves.
+    let picture = c.kind == ClipKind::Image && !c.private;
     28.0 + if picture { 42.0 } else { 28.0 } + 10.0 + if c.pinned { 16.0 } else { 0.0 }
 }
 
@@ -530,6 +533,7 @@ impl Drop for ShelfBar {
         unsafe {
             let mut d = appbar_data(self.hwnd, RectI::default());
             SHAppBarMessage(ABM_REMOVE, &mut d);
+            let _ = windows::Win32::System::Ole::RevokeDragDrop(self.hwnd);
             let _ = DestroyWindow(self.hwnd);
         }
     }
@@ -546,9 +550,24 @@ const CARD_TEXT: f32 = 13.0;
 const CHIP_TEXT: f32 = 12.5;
 const CHIP_ICON: f32 = 14.0;
 
+/// A memory stick, plainer than the icon font's: a body with a notch-free
+/// outline and four pins below, centred on (`cx`, `cy`).
+fn ram_icon(p: &mut Painter, cx: f32, cy: f32, c: Rgba) {
+    let body = RectF { x: cx - 7.5, y: cy - 5.0, w: 15.0, h: 7.5 };
+    p.round_rect_stroke(body, 1.5, 1.4, c);
+    for i in 0..4 {
+        let x = body.x + 2.25 + i as f32 * 3.0;
+        p.round_rect(RectF { x, y: body.y + body.h + 1.0, w: 1.5, h: 2.5 }, 0.5, c);
+    }
+}
+
 fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyph_color: Rgba) {
     p.round_rect(r, CHIP_R, faint(theme.text, 0x10));
-    p.icon(glyph, RectF { x: r.x + 7.0, w: 18.0, ..r }, CHIP_ICON, glyph_color);
+    if glyph == G_RAM {
+        ram_icon(p, r.x + 16.0, r.y + r.h / 2.0, glyph_color);
+    } else {
+        p.icon(glyph, RectF { x: r.x + 7.0, w: 18.0, ..r }, CHIP_ICON, glyph_color);
+    }
     let st = TextStyle { size: CHIP_TEXT, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
     p.text(words, RectF { x: r.x + 29.0, w: r.w - 33.0, ..r }, &st);
 }
@@ -597,9 +616,12 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, widths: &[f32], scroll: f32
         draw_card(p, r, i + 1, c, theme);
     }
     p.pop_clip();
+    // The arrows sit on a round button, so they read as something to click.
     for (r, g) in [(parts.prev, G_PREV), (parts.next, G_NEXT)] {
         if let Some(r) = r {
-            p.icon(g, r, 11.0, theme.subtext);
+            let radius = (r.w.min(r.h) / 2.0 - 1.0).max(6.0);
+            p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, radius, faint(theme.text, 0x1C));
+            p.icon(g, r, 11.0, theme.text);
         }
     }
     p.icon(G_PANEL, parts.panel, 16.0, theme.text);
@@ -625,7 +647,7 @@ fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
             p.icon(g, icon, 15.0, theme.accent);
         }
     }
-    let after = if c.kind == ClipKind::Image && c.thumb.is_some() { 42.0 } else { 28.0 };
+    let after = if c.kind == ClipKind::Image && !c.private { 42.0 } else { 28.0 };
     let pin_w = if c.pinned { 16.0 } else { 0.0 };
     let st = TextStyle { size: CARD_TEXT, weight: 500, color: theme.text, ..TextStyle::default() };
     p.text(&c.label, RectF { x: icon.x + after, w: r.x + r.w - icon.x - after - 8.0 - pin_w, ..r }, &st);

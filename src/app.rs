@@ -220,12 +220,28 @@ fn shape_of(island: &crate::config::IslandCfg, size: SizeClass, scale: f32) -> (
     (corner_radius(island, size, scale), edge, crate::layout::shoulder_dip(island, size) * scale)
 }
 
-/// Between the cover and the moving bars: where the song's title goes.
-fn live_title_area(full: RectF) -> RectF {
+/// Between the cover and the moving bars: where the song's title goes,
+/// up to `end` when buttons follow it.
+fn live_title_area(full: RectF, end: Option<f32>) -> RectF {
     const GAP: f32 = 9.0;
     let x = full.x + LIVE_PAD + LIVE_ART + GAP;
-    let end = full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W - GAP;
+    let end = end.unwrap_or(full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W) - GAP;
     RectF { x, w: (end - x).max(0.0), ..full }
+}
+
+/// A closed-island music button (DIP).
+const LIVE_BUTTON: f32 = 24.0;
+
+/// Previous, play/pause and next on the closed island: in the middle of
+/// the room between cover and bars, or just before the bars when the
+/// title takes the middle.
+fn live_buttons(full: RectF, with_title: bool) -> [RectF; 3] {
+    let start = full.x + LIVE_PAD + LIVE_ART + 4.0;
+    let end = full.x + full.w - LIVE_PAD - 4.0 - LIVE_BARS_W - 4.0;
+    let row = 3.0 * LIVE_BUTTON;
+    let x0 = if with_title { end - row } else { start + ((end - start - row) / 2.0).max(0.0) };
+    let y = (full.h - LIVE_BUTTON) / 2.0;
+    [0.0, 1.0, 2.0].map(|i| RectF { x: x0 + i * LIVE_BUTTON, y, w: LIVE_BUTTON, h: LIVE_BUTTON })
 }
 
 /// The song's title over its artist, each cut short with "…".
@@ -872,6 +888,7 @@ impl App {
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
         let live = self.panels.iter().find_map(|p| p.live());
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
+        let buttons = self.cfg.current.island.music_buttons;
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let panels = &mut self.panels;
@@ -907,8 +924,21 @@ impl App {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
+                        let row = buttons.then(|| live_buttons(full, size == SizeClass::Music));
                         if size == SizeClass::Music {
-                            draw_live_title(p, live_title_area(full), l, &theme);
+                            draw_live_title(p, live_title_area(full, row.map(|r| r[0].x)), l, &theme);
+                        }
+                        if let Some(row) = row {
+                            use crate::music::MusicAction;
+                            let play = if l.playing { '\u{E769}' } else { '\u{E768}' };
+                            for (r, g, a, size) in [
+                                (row[0], '\u{E892}', MusicAction::Prev, 11.0),
+                                (row[1], play, MusicAction::PlayPause, 13.0),
+                                (row[2], '\u{E893}', MusicAction::Next, 11.0),
+                            ] {
+                                p.icon(g, r, size, theme.text);
+                                hits.push(HitRegion { rect: r, action: Action::Music(a), drag: false });
+                            }
                         }
                     }
                 }
@@ -1145,6 +1175,17 @@ impl App {
         ((lparam.0 & 0xFFFF) as i16 as i32 - ox, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32 - oy)
     }
 
+    /// Whether the screen point `pt` is on a closed island's music button.
+    fn over_live_button(&self, mut pt: POINT) -> bool {
+        if unsafe { !windows::Win32::Graphics::Gdi::ScreenToClient(self.hwnd(), &mut pt).as_bool() } {
+            return false;
+        }
+        let (ox, oy) = self.island_origin();
+        let s = self.monitor.scale;
+        let (x, y) = ((pt.x - ox) as f32 / s, (pt.y - oy) as f32 / s);
+        hit_test(&self.hits, x, y).is_some_and(|h| matches!(h.action, Action::Music(_)))
+    }
+
     fn dip_from_lparam(&self, lparam: LPARAM) -> (f32, f32) {
         let (x, y) = self.island_px(lparam);
         (x as f32 / self.monitor.scale, y as f32 / self.monitor.scale)
@@ -1176,6 +1217,15 @@ impl App {
                 self.install_update();
                 false
             }
+            // The closed island's music buttons: the music tab answers.
+            Action::Music(_) if self.size != SizeClass::Expanded => {
+                let hwnd = self.tx.hwnd();
+                let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+                match self.panels.iter_mut().find(|p| p.id() == PanelId::Music) {
+                    Some(p) => p.on_action(&hit.action, &mut ctx),
+                    None => false,
+                }
+            }
             #[allow(unreachable_patterns)]
             a => self.with_active(|p, ctx| p.on_action(a, ctx)),
         };
@@ -1193,6 +1243,7 @@ impl App {
         match e {
             AppEvent::ConfigChanged => self.reload_config(),
             AppEvent::Meters(m) => self.on_meters(m),
+            AppEvent::ShelfBarDrop(files, text) => self.clip_action(crate::clipboard::panel::ClipAction::Keep(files, text)),
             AppEvent::WorkArea => {
                 self.place_shelf_bar();
                 self.follow_work_area();
@@ -1486,7 +1537,8 @@ impl App {
         if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
         }
-        let inside = self.hot_zone().contains(pt.x, pt.y);
+        // Over a closed island's music button it stays closed, for the click.
+        let inside = self.hot_zone().contains(pt.x, pt.y) && !(self.size != SizeClass::Expanded && self.over_live_button(pt));
         let now = unsafe { GetTickCount64() };
         let delay = self.cfg.current.island.hover_delay_ms;
         if self.size == SizeClass::Expanded {
@@ -1761,6 +1813,10 @@ impl App {
                 }
                 self.route_to_panels(&AppEvent::ClipboardChanged);
                 self.redraw_shelf_bar();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_PEEK_WATCH => {
+                self.watch_shelf_peek();
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == shelf_host::TIMER_PEEK => {
@@ -2177,7 +2233,7 @@ mod tests {
     #[test]
     fn the_song_title_goes_between_the_cover_and_the_bars() {
         let full = RectF { x: 12.0, y: 0.0, w: 326.0, h: 34.0 };
-        let t = live_title_area(full);
+        let t = live_title_area(full, None);
         assert!(t.x >= full.x + LIVE_PAD + LIVE_ART, "after the cover");
         assert!(t.x + t.w <= full.x + full.w - LIVE_PAD - LIVE_BARS_W, "before the bars");
         assert!(t.w > 200.0, "room for a title");

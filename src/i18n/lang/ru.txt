@@ -73,6 +73,7 @@ City	Город
 Clear	Очистить
 Clear all	Очистить все
 Clear all?	Очистить все?
+Clear history (keeps pinned)	Очистить историю (закреплённое останется)
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
@@ -170,6 +171,7 @@ Fonts	Шрифты
 For the weather in the Widgets tab	Для погоды на вкладке «Виджеты»
 Force end	Завершить принудительно
 Forest	Лес
+Format JSON	Форматировать JSON
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 From the section you switch "Daily" on for in the Wallpapers tab	Из раздела, для которого включено «Ежедневно» на вкладке «Обои»
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	Откройте 
 Open Todoist's integration settings with the button below.	Откройте настройки интеграций Todoist кнопкой ниже.
 Open Totthodhara when you sign in	Открывать Totthodhara при входе в систему
 Open after hovering	Открывать после наведения
+Open clipboard	Открыть буфер обмена
 Open config file	Открыть файл конфигурации
 Open corners	Углы в открытом виде
 Open data folder	Открыть папку данных
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	Один раз включи�
 Type your town to see it here	Введите свой город, чтобы видеть погоду здесь
 Typing	Ввод
 UPPER CASE	ВЕРХНИЙ РЕГИСТР
+URL decode	Декодировать URL
+URL encode	Кодировать URL
 Under the record: the apps' icons, without their names	Под пластинкой: значки приложений, без их названий
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	В разделе «Опубликовать календарь» выберите календарь и «Может просматривать все сведения», затем нажмите «Опубликовать».
 Unknown title	Без названия

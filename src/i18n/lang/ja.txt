@@ -73,6 +73,7 @@ City	都市
 Clear	クリア
 Clear all	すべてクリア
 Clear all?	すべてクリア？
+Clear history (keeps pinned)	履歴を消去 (ピン留めは残す)
 Clear sky	快晴
 Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
@@ -170,6 +171,7 @@ Fonts	フォント
 For the weather in the Widgets tab	ウィジェット タブの天気用
 Force end	強制終了
 Forest	フォレスト
+Format JSON	JSON を整形
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	下のボタン�
 Open Todoist's integration settings with the button below.	下のボタンで Todoist の連携設定を開きます。
 Open Totthodhara when you sign in	サインイン時に Totthodhara を開く
 Open after hovering	ホバーしてから開くまで
+Open clipboard	クリップボードを開く
 Open config file	構成ファイルを開く
 Open corners	開いたときの角
 Open data folder	データ フォルダーを開く
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	設定でカラー フィル�
 Type your town to see it here	市区町村を入力するとここに表示されます
 Typing	入力
 UPPER CASE	大文字
+URL decode	URL デコード
+URL encode	URL エンコード
 Under the record: the apps' icons, without their names	レコードの下：アプリのアイコンだけ、名前なし
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
 Unknown title	不明なタイトル

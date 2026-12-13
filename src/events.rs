@@ -105,6 +105,8 @@ pub enum AppEvent {
     /// For the Tools tab.
     Tool(crate::tools::News),
     Shelf(crate::shelf::News),
+    /// Files or text dropped onto the shelf bar.
+    ShelfBarDrop(Vec<String>, Option<String>),
     /// Take a screenshot once the island is out of the way: of the whole
     /// screen, or of what is picked.
     Screenshot { whole: bool },

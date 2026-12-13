@@ -73,6 +73,7 @@ City	Thành phố
 Clear	Xóa
 Clear all	Xóa tất cả
 Clear all?	Xóa tất cả?
+Clear history (keeps pinned)	Xóa lịch sử (giữ mục đã ghim)
 Clear sky	Trời quang
 Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
@@ -170,6 +171,7 @@ Fonts	Phông chữ
 For the weather in the Widgets tab	Cho thời tiết trong tab Tiện ích
 Force end	Buộc kết thúc
 Forest	Rừng
+Format JSON	Định dạng JSON
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	Mở cài đặt 
 Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
 Open Totthodhara when you sign in	Mở Totthodhara khi bạn đăng nhập
 Open after hovering	Mở sau khi di chuột
+Open clipboard	Mở bảng nhớ tạm
 Open config file	Mở tệp cấu hình
 Open corners	Góc khi mở
 Open data folder	Mở thư mục dữ liệu
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	Hãy bật phím tắt bộ l
 Type your town to see it here	Nhập thị trấn của bạn để xem ở đây
 Typing	Nhập liệu
 UPPER CASE	CHỮ HOA
+URL decode	Giải mã URL
+URL encode	Mã hóa URL
 Under the record: the apps' icons, without their names	Dưới đĩa: biểu tượng của các ứng dụng, không có tên
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Dưới “Xuất bản lịch” (“Publish a calendar”), chọn một lịch và “Có thể xem tất cả chi tiết” (“Can view all details”), rồi nhấn Xuất bản (Publish).
 Unknown title	Không rõ tiêu đề

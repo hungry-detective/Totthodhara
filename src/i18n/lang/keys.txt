@@ -66,6 +66,7 @@ City
 Clear
 Clear all
 Clear all?
+Clear history (keeps pinned)
 Clear sky
 Clear unpinned?
 Clear?
@@ -163,6 +164,7 @@ Fonts
 For the weather in the Widgets tab
 Force end
 Forest
+Format JSON
 Found 1 event in {} ✓
 Found {} events in {} ✓
 From the section you switch "Daily" on for in the Wallpapers tab
@@ -370,6 +372,7 @@ Open Outlook's shared calendar settings with the button below.
 Open Todoist's integration settings with the button below.
 Open Totthodhara when you sign in
 Open after hovering
+Open clipboard
 Open config file
 Open corners
 Open data folder
@@ -589,6 +592,8 @@ Turn on the color filter shortcut in Settings once
 Type your town to see it here
 Typing
 UPPER CASE
+URL decode
+URL encode
 Under the record: the apps' icons, without their names
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
 Unknown title

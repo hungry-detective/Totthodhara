@@ -73,6 +73,7 @@ City	शहर
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
 Clear all?	सभी साफ़ करें?
+Clear history (keeps pinned)	इतिहास साफ़ करें (पिन किए रहेंगे)
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
@@ -170,6 +171,7 @@ Fonts	फ़ॉन्ट
 For the weather in the Widgets tab	विजेट टैब में मौसम के लिए
 Force end	ज़बरदस्ती बंद करें
 Forest	वन
+Format JSON	JSON फ़ॉर्मेट करें
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	नीचे द�
 Open Todoist's integration settings with the button below.	नीचे दिए बटन से Todoist की इंटीग्रेशन सेटिंग्स खोलें।
 Open Totthodhara when you sign in	साइन इन करने पर Totthodhara खोलें
 Open after hovering	होवर करने के बाद खोलें
+Open clipboard	क्लिपबोर्ड खोलें
 Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	सेटिंग्स म�
 Type your town to see it here	यहाँ देखने के लिए अपना शहर लिखें
 Typing	टाइपिंग
 UPPER CASE	बड़े अक्षर (UPPER)
+URL decode	URL डिकोड करें
+URL encode	URL एन्कोड करें
 Under the record: the apps' icons, without their names	रिकॉर्ड के नीचे: ऐप्स के आइकन, उनके नाम के बिना
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Publish a calendar” के नीचे, एक कैलेंडर और “Can view all details” चुनें, फिर Publish दबाएँ।
 Unknown title	अज्ञात शीर्षक

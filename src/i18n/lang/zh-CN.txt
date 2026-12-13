@@ -73,6 +73,7 @@ City	城市
 Clear	清除
 Clear all	全部清除
 Clear all?	全部清除？
+Clear history (keeps pinned)	清除历史记录（保留已固定）
 Clear sky	晴
 Clear unpinned?	清除未固定项？
 Clear?	清除？
@@ -170,6 +171,7 @@ Fonts	字体
 For the weather in the Widgets tab	用于“小组件”标签页中的天气
 Force end	强制结束
 Forest	森林
+Format JSON	格式化 JSON
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 From the section you switch "Daily" on for in the Wallpapers tab	来自你在“壁纸”标签页中开启了“每日”的分类
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	使用下面的�
 Open Todoist's integration settings with the button below.	使用下面的按钮打开 Todoist 的集成设置。
 Open Totthodhara when you sign in	登录时打开 Totthodhara
 Open after hovering	悬停后打开
+Open clipboard	打开剪贴板
 Open config file	打开配置文件
 Open corners	展开时圆角
 Open data folder	打开数据文件夹
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	请先在设置中开启一�
 Type your town to see it here	输入你所在的城镇即可在此显示
 Typing	输入
 UPPER CASE	大写
+URL decode	URL 解码
+URL encode	URL 编码
 Under the record: the apps' icons, without their names	唱片下方：应用的图标，不显示名称
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	在“发布日历”下，选择一个日历和“可以查看所有详细信息”，然后点击“发布”。
 Unknown title	未知标题

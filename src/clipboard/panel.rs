@@ -33,7 +33,9 @@ const CARD_R: f32 = 14.0;
 const FOOT_H: f32 = 26.0;
 const SEARCH_W: f32 = 150.0;
 const THUMB_PX: u32 = 256;
-const MAX_THUMBS: usize = 24;
+/// Enough for every card of the shelf bar (30) and then some: fewer, and
+/// thumbnails would be dropped and loaded again with every redraw.
+const MAX_THUMBS: usize = 40;
 const SAVE_EVERY_MS: u64 = 1000;
 /// How long the bin waits for the confirming second click.
 const CLEAR_CONFIRM_MS: u64 = 3000;
@@ -75,6 +77,10 @@ pub enum ClipAction {
     /// Keep no more copies from the app item `0` came from (#22).
     SkipApp(u64),
     DragStart(u64),
+    /// Files or text dropped onto the shelf bar: kept as a new item.
+    Keep(Vec<String>, Option<String>),
+    /// Clear what isn't pinned, already confirmed (the shelf bar's menu).
+    ClearNow,
 }
 
 /// Short "how long ago" for a card footer.
@@ -552,8 +558,16 @@ impl Panel for ClipPanel {
                 self.dirty = true;
                 self.save(false);
             }
-            ClipAction::ClearUnpinned => {
-                if !clear_confirmed(self.clear_armed, tick_ms()) {
+            ClipAction::Keep(files, text) => {
+                let c = match (files.is_empty(), text) {
+                    (false, _) => Captured::Files(files.clone()),
+                    (true, Some(t)) => Captured::Text(t.clone()),
+                    (true, None) => return false,
+                };
+                self.capture(c, false, None, ctx.dev);
+            }
+            ClipAction::ClearUnpinned | ClipAction::ClearNow => {
+                if *a == ClipAction::ClearUnpinned && !clear_confirmed(self.clear_armed, tick_ms()) {
                     self.clear_armed = Some(tick_ms());
                     return true;
                 }

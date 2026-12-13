@@ -73,6 +73,7 @@ City	Stadt
 Clear	Löschen
 Clear all	Alle löschen
 Clear all?	Alle löschen?
+Clear history (keeps pinned)	Verlauf leeren (Angeheftetes bleibt)
 Clear sky	Klar
 Clear unpinned?	Nicht angeheftete löschen?
 Clear?	Löschen?
@@ -170,6 +171,7 @@ Fonts	Schriftarten
 For the weather in the Widgets tab	Für das Wetter im Tab „Widgets“
 Force end	Beenden erzwingen
 Forest	Wald
+Format JSON	JSON formatieren
 Found 1 event in {} ✓	1 Termin in {} gefunden ✓
 Found {} events in {} ✓	{} Termine in {} gefunden ✓
 From the section you switch "Daily" on for in the Wallpapers tab	Aus dem Bereich, für den Sie im Tab „Hintergründe“ „Täglich“ aktivieren
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	Öffnen Sie mit d
 Open Todoist's integration settings with the button below.	Öffnen Sie mit der Schaltfläche unten die Integrationseinstellungen von Todoist.
 Open Totthodhara when you sign in	Totthodhara bei der Anmeldung öffnen
 Open after hovering	Öffnungsverzögerung
+Open clipboard	Zwischenablage öffnen
 Open config file	Konfigurationsdatei öffnen
 Open corners	Ecken (offen)
 Open data folder	Datenordner öffnen
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	Aktivieren Sie einmalig die T
 Type your town to see it here	Geben Sie Ihren Ort ein, um ihn hier zu sehen
 Typing	Eingabe
 UPPER CASE	GROSSBUCHSTABEN
+URL decode	URL-dekodieren
+URL encode	URL-kodieren
 Under the record: the apps' icons, without their names	Unter der Platte: die Symbole der Apps, ohne ihre Namen
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Wählen Sie unter „Kalender veröffentlichen“ einen Kalender und „Kann alle Details anzeigen“, dann „Veröffentlichen“.
 Unknown title	Unbekannter Titel

@@ -73,6 +73,7 @@ City	Şehir
 Clear	Temizle
 Clear all	Tümünü temizle
 Clear all?	Tümü temizlensin mi?
+Clear history (keeps pinned)	Geçmişi temizle (sabitlenenler kalır)
 Clear sky	Açık
 Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
@@ -170,6 +171,7 @@ Fonts	Yazı tipleri
 For the weather in the Widgets tab	Pencere öğeleri sekmesindeki hava durumu için
 Force end	Zorla sonlandır
 Forest	Orman
+Format JSON	JSON biçimlendir
 Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 From the section you switch "Daily" on for in the Wallpapers tab	Duvar kağıtları sekmesinde “Günlük” seçeneğini açtığınız bölümden
@@ -377,6 +379,7 @@ Open Outlook's shared calendar settings with the button below.	Aşağıdaki dü�
 Open Todoist's integration settings with the button below.	Aşağıdaki düğmeyle Todoist tümleştirme ayarlarını açın.
 Open Totthodhara when you sign in	Oturum açınca Totthodhara açılsın
 Open after hovering	Üzerine gelince açılma süresi
+Open clipboard	Panoyu aç
 Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
@@ -596,6 +599,8 @@ Turn on the color filter shortcut in Settings once	Ayarlar'da renk filtresi kıs
 Type your town to see it here	Burada görmek için şehrinizi yazın
 Typing	Yazma
 UPPER CASE	BÜYÜK HARF
+URL decode	URL kodunu çöz
+URL encode	URL kodla
 Under the record: the apps' icons, without their names	Plağın altında: uygulamaların simgeleri, adları olmadan
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Takvim yayımla” altında bir takvim ve “Tüm ayrıntıları görüntüleyebilir” seçeneğini seçin, ardından Yayımla'ya basın.
 Unknown title	Bilinmeyen başlık
