@@ -204,6 +204,8 @@ pub struct App {
     mutex: HANDLE,
     /// Totthodhara's shelf bar (`clipbar`).
     shelf: shelf_host::ShelfState,
+    /// The closed island takes clicks: the pointer is on a music button.
+    live_click: bool,
 }
 
 /// Corner radius (px), whether the top is flush with the screen edge, and
@@ -437,6 +439,7 @@ impl App {
             taskbar_created,
             mutex,
             shelf: Default::default(),
+            live_click: false,
         };
         app.resize_content()?;
         overlay::set_click_through(hwnd, true);
@@ -1050,6 +1053,7 @@ impl App {
             return;
         }
         overlay::set_click_through(self.hwnd(), true);
+        self.live_click = false;
         self.dwell.block_until_leave();
         self.end_tab_drag();
         self.dragging = None;
@@ -1537,8 +1541,14 @@ impl App {
         if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
         }
-        // Over a closed island's music button it stays closed, for the click.
-        let inside = self.hot_zone().contains(pt.x, pt.y) && !(self.size != SizeClass::Expanded && self.over_live_button(pt));
+        // Over a closed island's music button it stays closed, and takes
+        // the click it otherwise lets through to what is below.
+        let on_button = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.over_live_button(pt);
+        if on_button != self.live_click {
+            self.live_click = on_button;
+            overlay::set_click_through(self.hwnd(), !on_button);
+        }
+        let inside = self.hot_zone().contains(pt.x, pt.y) && !on_button;
         let now = unsafe { GetTickCount64() };
         let delay = self.cfg.current.island.hover_delay_ms;
         if self.size == SizeClass::Expanded {

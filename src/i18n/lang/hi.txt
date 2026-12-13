@@ -293,6 +293,7 @@ Mouse	माउस
 Move	ले जाएँ
 Multitasking	मल्टीटास्किंग
 Music	संगीत
+Music buttons on the closed island	बंद आइलैंड पर संगीत बटन
 Muted	म्यूट
 Muted apps	म्यूट किए गए ऐप्स
 NET	नेटवर्क
@@ -412,6 +413,7 @@ Popups	पॉपअप
 Power and battery	पावर और बैटरी
 Press Enter to save	सहेजने के लिए Enter दबाएँ
 Preview files with Space	Space से फ़ाइलों का पूर्वावलोकन
+Previous, play or pause, and next while music plays	संगीत चलते समय पिछला, चलाएँ या रोकें, और अगला
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
 Project	प्रोजेक्ट
@@ -489,11 +491,13 @@ Sound output	ध्वनि आउटपुट
 Space	अंतरिक्ष
 Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
+Split into sections	हिस्सों में बाँटें
 Start	प्रारंभ
 Start button	स्टार्ट बटन
 Start on the dock	डॉक पर Start
 Start settings	प्रारंभ सेटिंग्स
 Start with Windows	Windows के साथ प्रारंभ करें
+Start, apps, tray and clock each on a background of their own	स्टार्ट, ऐप्स, ट्रे और घड़ी हर एक अपनी अलग पृष्ठभूमि पर
 Startup apps	स्टार्टअप ऐप्स
 Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
 Sticky keys	स्टिकी कुंजियाँ

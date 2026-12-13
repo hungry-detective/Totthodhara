@@ -142,6 +142,8 @@ pub struct ClipPanel {
     paused: bool,
     scroll: f32,
     thumbs: HashMap<u64, ID2D1Bitmap1>,
+    /// "960×640" per saved picture: read once, as the shelf asks every second.
+    sizes: HashMap<u64, Option<String>>,
     dirty: bool,
     last_save: u64,
     max_items: usize,
@@ -170,6 +172,7 @@ impl ClipPanel {
             paused: false,
             scroll: 0.0,
             thumbs: HashMap::new(),
+            sizes: HashMap::new(),
             dirty: false,
             last_save: 0,
             max_items: max,
@@ -627,6 +630,13 @@ impl Panel for ClipPanel {
         for id in ids {
             self.load_thumb(id, dev);
         }
+        for i in self.store.items.iter().take(max).filter(|i| i.kind == ClipKind::Image) {
+            if !self.sizes.contains_key(&i.id) {
+                let size = i.image_file.as_ref().and_then(|f| imaging_size(&dir().join("images").join(f)));
+                self.sizes.insert(i.id, size);
+            }
+        }
+        let sizes = &self.sizes;
         let cards = self
             .store
             .items
@@ -637,7 +647,7 @@ impl Panel for ClipPanel {
                     _ if i.private => "\u{2022}".repeat(8),
                     ClipKind::Text => i.text.as_deref().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect(),
                     ClipKind::Link => link_host(i.text.as_deref().unwrap_or("").trim()).to_string(),
-                    ClipKind::Image => i.image_file.as_ref().and_then(|f| imaging_size(&dir().join("images").join(f))).unwrap_or_else(|| tr("Picture").into()),
+                    ClipKind::Image => sizes.get(&i.id).cloned().flatten().unwrap_or_else(|| tr("Picture").into()),
                     ClipKind::Files if i.files.len() > 1 => trf("{} and {} more", &[&file_name(&i.files[0]), &(i.files.len() - 1)]),
                     ClipKind::Files => i.files.first().map_or("", |f| file_name(f)).to_string(),
                 };

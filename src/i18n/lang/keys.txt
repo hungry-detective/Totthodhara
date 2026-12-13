@@ -286,6 +286,7 @@ Mouse
 Move
 Multitasking
 Music
+Music buttons on the closed island
 Muted
 Muted apps
 NET
@@ -405,6 +406,7 @@ Popups
 Power and battery
 Press Enter to save
 Preview files with Space
+Previous, play or pause, and next while music plays
 Printers and scanners
 Privacy and security
 Project
@@ -482,11 +484,13 @@ Sound output
 Space
 Space between an island dock and the screen edge
 Speakers
+Split into sections
 Start
 Start button
 Start on the dock
 Start settings
 Start with Windows
+Start, apps, tray and clock each on a background of their own
 Startup apps
 Startup, updates and where the island shows
 Sticky keys

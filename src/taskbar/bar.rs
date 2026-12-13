@@ -29,7 +29,9 @@ use windows::core::{BOOL, PCWSTR, Result, w};
 use super::geometry::{self, Side};
 use super::hide::{self, Hiding, Place};
 use super::drop;
-use super::layout::{BUTTON_W, Contents, DockParts, TRAY_W, layout_dock, stretch};
+use super::layout::{BUTTON_W, Contents, DockParts, SECTION_PAD, TRAY_W, layout_dock, stretch};
+#[cfg(test)]
+use super::layout::SPLIT_GAP;
 use super::lens::{GROWTH, Lens};
 use crate::config::{BarShape, Rgba, StartLogo, TaskbarCfg, Theme};
 use crate::controls::panel::{battery_color, battery_glyph};
@@ -291,6 +293,8 @@ pub struct Bar {
     hang: Option<Edge>,
     /// Along the screen's whole edge rather than fitted to its contents.
     pub full: bool,
+    /// Parts on backgrounds of their own (`[taskbar] split`).
+    split: bool,
 }
 
 fn register_class() {
@@ -372,8 +376,9 @@ fn rest_swell() -> f32 {
     Lens::full(0.0).swell()
 }
 
-/// How much more the dock grows under the pointer (DIP), fully in.
-const BUMP: f32 = 4.0;
+/// How much more the dock grows under the pointer (DIP), fully in: none,
+/// so its height never moves while the icons zoom.
+const BUMP: f32 = 0.0;
 
 /// The dock's bump for `lens`, in step with its effect.
 fn bump(lens: &Lens) -> f32 {
@@ -445,10 +450,11 @@ impl Bar {
             edge_touched: false,
             side,
             thick,
-            icons: icon_scale(cfg.icon_scale(), thick),
+            icons: icon_scale(cfg.icon_scale(), thick + rest_swell()),
             gap,
             hang,
             full,
+            split: cfg.split,
         };
         bar.place(dev)?;
         drop::accept(hwnd);
@@ -694,6 +700,7 @@ impl Bar {
             battery: scene.battery.is_some(),
             clock: scene.clock.is_some(),
             desktop: scene.desktop,
+            split: self.split,
         };
         let swell = rest_swell() + bump(&self.lens);
         let parts = layout_dock(self.thick + swell, span, vertical, contents, BUTTON_W * self.icons);
@@ -744,7 +751,7 @@ impl Bar {
             w: dock.width() as f32 / s - 2.0 * dx,
             h: dock.height() as f32 / s - 2.0 * dy,
         };
-        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip() };
+        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip(), split: self.split };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, &self.parts, body, scene, &look));
         if let Err(e) = res {
             log::debug(&format!("taskbar draw failed: {e}"));
@@ -929,6 +936,8 @@ struct Look<'a> {
     icons: f32,
     /// Its corners (DIP): square while it lies flat.
     radius: f32,
+    /// Parts on backgrounds of their own, no bar behind them.
+    split: bool,
 }
 
 impl Look<'_> {
@@ -939,12 +948,56 @@ impl Look<'_> {
     }
 }
 
+/// A split dock's sections: their corners (DIP).
+const SECTION_RADIUS: f32 = 10.0;
+
+/// The backgrounds of a split dock: Start and Search, the apps, the tray
+/// and its buttons, the clock. Each spans the dock's thickness, less a
+/// little, and reaches `SECTION_PAD` past its first and last button, into
+/// the gap the layout left.
+fn sections(parts: &DockParts, body: RectF, vertical: bool) -> Vec<RectF> {
+    let groups: [Vec<RectF>; 4] = [
+        [Some(parts.start), parts.search].into_iter().flatten().collect(),
+        parts.tasks.iter().copied().chain(parts.more).collect(),
+        parts.chevron.into_iter().chain(parts.tray.iter().copied()).chain([parts.mic, parts.lang, parts.net, parts.sound, parts.quick, parts.battery].into_iter().flatten()).collect(),
+        [parts.clock, parts.desktop].into_iter().flatten().collect(),
+    ];
+    let inset = 1.0;
+    groups
+        .iter()
+        .filter(|g| !g.is_empty())
+        .map(|g| {
+            let (a, b) = if vertical {
+                (g.iter().map(|r| r.y).fold(f32::MAX, f32::min), g.iter().map(|r| r.y + r.h).fold(f32::MIN, f32::max))
+            } else {
+                (g.iter().map(|r| r.x).fold(f32::MAX, f32::min), g.iter().map(|r| r.x + r.w).fold(f32::MIN, f32::max))
+            };
+            let (a, b) = (a - SECTION_PAD, b + SECTION_PAD);
+            if vertical {
+                RectF { x: body.x + inset, y: a, w: body.w - 2.0 * inset, h: b - a }
+            } else {
+                RectF { x: a, y: body.y + inset, w: b - a, h: body.h - 2.0 * inset }
+            }
+        })
+        .collect()
+}
+
 fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look: &Look) {
     let (theme, side, hair) = (look.theme, look.side, look.hair);
     // The glass catches the light on the side facing the middle of the
     // screen; the light follows the corners round and dies away there.
-    let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, look.radius, 0.0, side));
-    p.fading_stroke(&rim_path(body, look.radius, hair / 2.0, side), hair, RIM, lit, dark);
+    if look.split {
+        let fill = crate::render::glass_tint(theme.tint, false);
+        let edge = Rgba(theme.text.0, theme.text.1, theme.text.2, 0x24);
+        for r in sections(parts, body, side.is_vertical()) {
+            let radius = (r.w.min(r.h) / 2.0).min(SECTION_RADIUS);
+            p.round_rect(r, radius, fill);
+            p.round_rect_stroke(r, radius, hair, edge);
+        }
+    } else {
+        let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, look.radius, 0.0, side));
+        p.fading_stroke(&rim_path(body, look.radius, hair / 2.0, side), hair, RIM, lit, dark);
+    }
     if has_room(parts.start) {
         windows_logo(p, parts.start, logo_colours(scene.start_logo, scene.accent), look.zoom(parts.start));
     }
@@ -964,7 +1017,7 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     } else {
         RectF { x: d.x + d.w / 2.0, y: d.y + d.h * 0.3, w: 1.0, h: d.h * 0.4 }
     };
-    if d.w > 0.0 && d.h > 0.0 {
+    if d.w > 0.0 && d.h > 0.0 && !look.split {
         p.round_rect(line, 0.5, faint);
     }
     if let (Some(cell), Some(open)) = (parts.chevron, scene.chevron) {
@@ -1099,8 +1152,12 @@ fn speed_spots(cell: RectF, icon: bool, text_w: f32) -> (RectF, f32) {
 /// the grown icon keeps a little space inside its highlight.
 fn icon_scale(chosen: f32, thick: f32) -> f32 {
     let room = (thick - 2.0 * HIGHLIGHT_EDGE - ICON_ROOM) / ICON;
-    chosen.min(room).max(1.0)
+    // A thin dock (28 and less) draws its icons a little smaller.
+    chosen.min(room).max(MIN_ICON_SCALE)
 }
+
+/// The smallest the icons get on the thinnest dock.
+const MIN_ICON_SCALE: f32 = 0.9;
 
 /// The running pill: centred along the cell, midway between the screen-edge
 /// side and the highlight; longer for the app in front.
@@ -1194,6 +1251,20 @@ fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLa
 /// The network's speed down and up, beside its icon (under it down a side),
 /// or alone when the icon is off.
 fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f64, f64), theme: &Theme, vertical: bool) {
+    if !vertical {
+        // One line, at the width of the widest it can be: the icon stays put.
+        let line = super::net::speed_line(rates);
+        let st = TextStyle { size: SPEED_TEXT, mono: true, ..TextStyle::default() };
+        let text_w = p.text_width(super::net::SPEED_SAMPLE, &st).ceil();
+        let (spot, x) = speed_spots(cell, icon.is_some(), text_w);
+        if let Some((glyph, color)) = icon {
+            p.icon(glyph, spot, MIC_ICON, color);
+        }
+        let st = TextStyle { color: theme.text, align: Align::Left, ..st };
+        let mid = cell.y + cell.h / 2.0;
+        p.text(&line, RectF { x, y: mid - (SPEED_TEXT + 4.0) / 2.0, w: text_w + 1.0, h: SPEED_TEXT + 4.0 }, &st);
+        return;
+    }
     let (down, up) = super::net::speed_lines(rates);
     let (spot, rest, align) = if vertical {
         let top = if icon.is_some() { TRAY_W } else { 0.0 };
@@ -1345,13 +1416,34 @@ mod tests {
     }
 
     #[test]
+    fn a_split_dock_has_four_sections_apart_inside_it() {
+        let c = Contents { search: true, tasks: 5, tray: 2, chevron: true, net: true, battery: true, clock: true, desktop: true, split: true, ..Contents::default() };
+        let parts = layout_dock(32.0, 1366.0, false, c, BUTTON_W);
+        let body = RectF { x: 0.0, y: 0.0, w: parts.len, h: 32.0 };
+        let s = sections(&parts, body, false);
+        assert_eq!(s.len(), 4);
+        for w in s.windows(2) {
+            // Apart, with what is behind showing between them.
+            assert!(w[0].x + w[0].w + SPLIT_GAP - 2.0 * SECTION_PAD - 0.01 <= w[1].x, "{:?} {:?}", w[0], w[1]);
+        }
+        assert!(s.iter().all(|r| r.y >= body.y && r.y + r.h <= body.h && r.x >= 0.0 && r.x + r.w <= parts.len));
+    }
+
+    #[test]
     fn a_grown_icon_stays_inside_its_highlight_and_both_inside_the_dock() {
-        for thick in [32.0, 36.0, 48.0, 72.0] {
-            let cell = RectF { x: 0.0, y: 100.0, w: thick + Lens::full(0.0).swell(), h: 36.0 };
+        for thick in [28.0, 32.0, 36.0, 48.0, 72.0] {
+            let w = thick + Lens::full(0.0).swell();
+            let k = icon_scale(1.0, w);
+            let cell = RectF { x: 0.0, y: 100.0, w, h: 36.0 };
             let hl = highlight_rect(cell, Side::Left, 1.0 + GROWTH);
-            let icon = centred(cell, ICON * (1.0 + GROWTH));
+            let icon = centred(cell, ICON * k * (1.0 + GROWTH));
             assert!(hl.x >= cell.x + HIGHLIGHT_EDGE && hl.x + hl.w <= cell.x + cell.w - HIGHLIGHT_EDGE, "{thick}");
-            assert!(icon.x >= hl.x + 3.0 && icon.y >= hl.y + 3.0, "{thick}");
+            // On a thin dock the grown icon fills its highlight; it never
+            // leaves the dock.
+            assert!(icon.x >= hl.x - 0.01 && icon.x + icon.w <= cell.x + cell.w, "{thick}");
+            if thick >= 36.0 {
+                assert!(icon.x >= hl.x + 3.0 && icon.y >= hl.y + 3.0, "{thick}");
+            }
         }
     }
 
@@ -1379,9 +1471,10 @@ mod tests {
     fn larger_icons_fit_in_the_dock_and_their_highlight() {
         assert_eq!(icon_scale(1.0, 48.0), 1.0);
         assert_eq!(icon_scale(1.3, 48.0), 1.3);
-        // A thin dock has no room for them; never smaller than usual.
-        assert_eq!(icon_scale(1.5, 32.0), 1.0);
-        for thick in [32.0, 40.0, 48.0, 72.0] {
+        // A thin dock has no room for them; a little smaller at the least.
+        assert_eq!(icon_scale(1.5, 34.0), 1.0);
+        assert_eq!(icon_scale(1.0, 28.0), MIN_ICON_SCALE);
+        for thick in [34.0, 40.0, 48.0, 72.0] {
             for chosen in [1.0, 1.2, 1.5] {
                 let k = icon_scale(chosen, thick);
                 let cell = RectF { x: 100.0, y: 0.0, w: BUTTON_W * k, h: thick };
@@ -1485,7 +1578,7 @@ mod tests {
             active,
             flashing: false,
         };
-        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: true, quick: false, battery: true, clock: true, desktop: true };
+        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: true, quick: false, battery: true, clock: true, desktop: true, split: false };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
         let thick = THICK + lens.swell();
@@ -1522,7 +1615,7 @@ mod tests {
                 desktop: true,
                 desktop_line: true,
             };
-            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
+            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS, split: false };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }

@@ -293,6 +293,7 @@ Mouse	マウス
 Move	移動
 Multitasking	マルチタスク
 Music	音楽
+Music buttons on the closed island	閉じたアイランドに音楽ボタン
 Muted	ミュート
 Muted apps	ミュートしたアプリ
 NET	ネット
@@ -412,6 +413,7 @@ Popups	ポップアップ
 Power and battery	電源とバッテリー
 Press Enter to save	Enter で保存
 Preview files with Space	Space でファイルをプレビュー
+Previous, play or pause, and next while music plays	音楽再生中は前へ・再生/一時停止・次へ
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
 Project	投影
@@ -489,11 +491,13 @@ Sound output	サウンド出力
 Space	宇宙
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
+Split into sections	セクションに分ける
 Start	スタート
 Start button	スタート ボタン
 Start on the dock	ドックにスタート
 Start settings	スタートの設定
 Start with Windows	Windows と一緒に起動
+Start, apps, tray and clock each on a background of their own	スタート・アプリ・トレイ・時計をそれぞれ別の背景に
 Startup apps	スタートアップ アプリ
 Startup, updates and where the island shows	起動、更新、アイランドの表示場所
 Sticky keys	固定キー

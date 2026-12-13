@@ -293,6 +293,7 @@ Mouse	Fare
 Move	Taşı
 Multitasking	Çoklu görev
 Music	Müzik
+Music buttons on the closed island	Kapalı adada müzik düğmeleri
 Muted	Sessiz
 Muted apps	Sessize alınan uygulamalar
 NET	AĞ
@@ -412,6 +413,7 @@ Popups	Açılır pencereler
 Power and battery	Güç ve pil
 Press Enter to save	Kaydetmek için Enter'a basın
 Preview files with Space	Space ile dosya önizleme
+Previous, play or pause, and next while music plays	Müzik çalarken önceki, oynat veya duraklat ve sonraki
 Printers and scanners	Yazıcılar ve tarayıcılar
 Privacy and security	Gizlilik ve güvenlik
 Project	Yansıt
@@ -489,11 +491,13 @@ Sound output	Ses çıkışı
 Space	Uzay
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
 Speakers	Hoparlörler
+Split into sections	Bölümlere ayır
 Start	Başlat
 Start button	Başlat düğmesi
 Start on the dock	Dock'ta Başlat
 Start settings	Başlat ayarları
 Start with Windows	Windows ile başlat
+Start, apps, tray and clock each on a background of their own	Başlat, uygulamalar, tepsi ve saat her biri kendi arka planında
 Startup apps	Başlangıç uygulamaları
 Startup, updates and where the island shows	Başlangıç, güncellemeler ve adanın görüneceği yer
 Sticky keys	Yapışkan Tuşlar

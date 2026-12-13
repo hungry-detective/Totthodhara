@@ -150,7 +150,9 @@ impl App {
         let max = cfg.cards.clamp(1, 200);
         let dev = self.dev.clone();
         let cards = self.panels.iter_mut().find_map(|p| p.shelf_cards(&dev, max)).unwrap_or_default();
-        let scene = Scene { cards, meters: self.shelf.sample, show_meters: cfg.meters, show_net: cfg.network, clocks: self.shelf.clocks.faces() };
+        // The dock shows the network speed: it has moved there, not doubled.
+        let on_dock = crate::taskbar::enabled() && self.cfg.current.taskbar.net_speed && self.cfg.current.taskbar.network;
+        let scene = Scene { cards, meters: self.shelf.sample, show_meters: cfg.meters, show_net: cfg.network && !on_dock, clocks: self.shelf.clocks.faces() };
         let theme = self.cfg.current.active_theme().clone();
         if let Some(b) = &mut self.shelf.bar {
             b.draw(&self.dev, &self.text, &theme, Some(scene));
@@ -210,7 +212,9 @@ impl App {
         let theme = self.cfg.current.active_theme().clone();
         match msg {
             m if m == crate::events::WM_APP_SHELFBAR_APPBAR => match high {
-                ABN_POSCHANGED => self.place_shelf_bar(),
+                // Not the echo of the bar's own question, or the two go
+                // round for ever, ten times a second.
+                ABN_POSCHANGED if !self.shelf.bar.as_ref().is_some_and(|b| b.is_echo()) => self.place_shelf_bar(),
                 // Windows says it per app bar and not always when the app
                 // ends (the lock screen): the island's own look decides.
                 ABN_FULLSCREENAPP => {}

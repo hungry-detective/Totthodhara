@@ -13,6 +13,10 @@ pub const DOCK_PAD: f32 = 6.0;
 pub const BUTTON_W: f32 = 36.0;
 /// The slot holding the thin line between the apps and the rest.
 pub const DIVIDER: f32 = 13.0;
+/// Between two groups of a split dock (DIP): each background takes
+/// `SECTION_PAD` of it, and the rest shows what is behind.
+pub const SPLIT_GAP: f32 = 18.0;
+pub const SECTION_PAD: f32 = 5.0;
 pub const CHEVRON_W: f32 = 26.0;
 pub const TRAY_W: f32 = 30.0;
 /// Battery icon and percentage, side by side (stacked on a vertical dock).
@@ -86,12 +90,14 @@ pub struct Contents {
     pub battery: bool,
     pub clock: bool,
     pub desktop: bool,
+    /// Groups apart, each on a background of its own (`[taskbar] split`).
+    pub split: bool,
 }
 
 /// Lays out a dock `thick` DIPs thick that may be at most `max_len` long,
 /// with Start's and the apps' buttons `button` long.
 pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents, button: f32) -> DockParts {
-    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop } = contents;
+    let Contents { no_start, search, tasks, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop, split } = contents;
     let cell = |at: f32, size: f32| {
         if vertical { RectF { x: 0.0, y: at, w: thick, h: size } } else { RectF { x: at, y: 0.0, w: size, h: thick } }
     };
@@ -99,7 +105,16 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let battery_len = if battery { battery_len } else { 0.0 };
     let clock_len = if clock { clock_len } else { 0.0 };
     // With nothing after it, there is nothing to divide.
-    let divider_len = if tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop { DIVIDER } else { 0.0 };
+    let after_apps = tray > 0 || chevron || mic || lang || net || sound || quick || battery || clock || desktop;
+    let divider_len = match (after_apps, split) {
+        (false, _) => 0.0,
+        (true, false) => DIVIDER,
+        (true, true) => SPLIT_GAP,
+    };
+    // Split: room between Start and the apps, and before the clock.
+    let head_gap = if split && !no_start || split && search { SPLIT_GAP } else { 0.0 };
+    let in_tray = tray > 0 || chevron || mic || lang || net || net_speed || sound || quick || battery;
+    let clock_gap = if split && (clock || desktop) && in_tray { SPLIT_GAP } else { 0.0 };
     let desktop_len = if desktop { DESKTOP_W } else { 0.0 };
     let mic_len = if mic { TRAY_W } else { 0.0 };
     let net_len = match (net, net_speed, vertical) {
@@ -116,10 +131,10 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
         (true, false) => LANG_LEN,
         (true, true) => LANG_LEN_V,
     };
-    let tail = divider_len + if chevron { CHEVRON_W } else { 0.0 } + TRAY_W * tray as f32 + mic_len + lang_len + icons_len + battery_len + clock_len + desktop_len;
+    let tail = divider_len + clock_gap + if chevron { CHEVRON_W } else { 0.0 } + TRAY_W * tray as f32 + mic_len + lang_len + icons_len + battery_len + clock_len + desktop_len;
     let search_len = if search { button } else { 0.0 };
     let start_len = if no_start { 0.0 } else { button };
-    let fixed = DOCK_PAD + start_len + search_len + tail + DOCK_PAD;
+    let fixed = DOCK_PAD + start_len + search_len + head_gap + tail + DOCK_PAD;
 
     // When the apps don't fit, keep a slot for "more".
     let (shown, more) = if fixed + button * tasks as f32 <= max_len {
@@ -136,6 +151,7 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     };
     let start = take(start_len);
     let search = search.then(|| take(search_len));
+    take(head_gap);
     let task_cells = (0..shown).map(|_| take(button)).collect();
     let more = more.then(|| take(button));
     let divider = take(divider_len);
@@ -147,6 +163,7 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
     let sound = sound.then(|| take(TRAY_W));
     let quick = quick.then(|| take(TRAY_W));
     let battery = battery.then(|| take(battery_len));
+    take(clock_gap);
     let clock = clock.then(|| take(clock_len));
     let desktop = desktop.then(|| take(desktop_len));
     DockParts { len: at + DOCK_PAD, start, search, tasks: task_cells, more, divider, chevron, tray: tray_cells, mic, lang, net, sound, quick, battery, clock, desktop }
@@ -218,11 +235,11 @@ mod tests {
     use super::*;
 
     /// Just the battery and the clock.
-    const ENDS: Contents = Contents { no_start: false, search: false, tasks: 0, tray: 0, chevron: false, mic: false, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
+    const ENDS: Contents = Contents { no_start: false, search: false, tasks: 0, tray: 0, chevron: false, mic: false, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false, split: false };
 
     #[test]
     fn the_show_desktop_strip_ends_the_dock() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false, split: false };
         let without = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let with = layout_dock(48.0, 1536.0, false, Contents { desktop: true, ..all }, BUTTON_W);
         let d = with.desktop.expect("the strip");
@@ -239,7 +256,7 @@ mod tests {
 
     #[test]
     fn the_keyboard_language_sits_between_the_microphone_and_the_battery() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false, split: false };
         let without = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let with = layout_dock(48.0, 1536.0, false, Contents { lang: true, ..all }, BUTTON_W);
         let l = with.lang.expect("the language");
@@ -254,7 +271,7 @@ mod tests {
 
     #[test]
     fn a_full_width_dock_keeps_its_apps_centred_and_the_rest_at_the_end() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: true, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: true };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: true, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: true, split: false };
         let fit = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         let full = stretch(&fit, 1536.0, false);
         assert_eq!(full.len, 1536.0);
@@ -329,7 +346,7 @@ mod tests {
 
     #[test]
     fn dock_is_as_long_as_its_contents() {
-        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false };
+        let all = Contents { no_start: false, search: false, tasks: 3, tray: 1, chevron: true, mic: true, lang: false, net: false, sound: false, net_speed: false, quick: false, battery: true, clock: true, desktop: false, split: false };
         let p = layout_dock(48.0, 1536.0, false, all, BUTTON_W);
         assert_eq!(p.len, 391.0);
         assert_eq!((p.start.x, p.tasks[2].x, p.divider.x, p.clock.map(|c| c.x)), (6.0, 114.0, 150.0, Some(311.0)));

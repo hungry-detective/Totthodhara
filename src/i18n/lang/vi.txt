@@ -293,6 +293,7 @@ Mouse	Chuột
 Move	Di chuyển
 Multitasking	Đa nhiệm
 Music	Nhạc
+Music buttons on the closed island	Nút nhạc trên đảo khi đóng
 Muted	Đã tắt tiếng
 Muted apps	Ứng dụng bị tắt tiếng
 NET	MẠNG
@@ -412,6 +413,7 @@ Popups	Popup
 Power and battery	Nguồn & pin
 Press Enter to save	Nhấn Enter để lưu
 Preview files with Space	Xem trước tệp bằng Space
+Previous, play or pause, and next while music plays	Trước, phát hoặc tạm dừng, và tiếp khi đang phát nhạc
 Printers and scanners	Máy in & máy quét
 Privacy and security	Quyền riêng tư & bảo mật
 Project	Chiếu
@@ -489,11 +491,13 @@ Sound output	Đầu ra âm thanh
 Space	Vũ trụ
 Space between an island dock and the screen edge	Khoảng cách giữa dock dạng island và cạnh màn hình
 Speakers	Loa
+Split into sections	Chia thành các phần
 Start	Bắt đầu
 Start button	Nút Start
 Start on the dock	Start trên dock
 Start settings	Cài đặt Bắt đầu
 Start with Windows	Chạy cùng Windows
+Start, apps, tray and clock each on a background of their own	Start, ứng dụng, khay và đồng hồ, mỗi phần một nền riêng
 Startup apps	Ứng dụng khởi động
 Startup, updates and where the island shows	Khởi động, cập nhật và nơi island hiển thị
 Sticky keys	Phím cố định

@@ -256,6 +256,9 @@ pub struct Scene {
     pub clocks: Vec<(String, String)>,
 }
 
+/// How long after asking Windows its answer counts as an echo (ms).
+const ECHO_MS: u64 = 1000;
+
 pub struct ShelfBar {
     pub hwnd: HWND,
     visual: IslandVisual,
@@ -267,6 +270,9 @@ pub struct ShelfBar {
     pub rect: RectI,
     /// Hidden for a fullscreen app.
     fullscreen: bool,
+    /// When the bar last asked Windows for its place: Windows answers that
+    /// with "positions changed", which must not start it over.
+    asked: Option<std::time::Instant>,
     parts: Parts,
     hits: Vec<(RectF, Hit)>,
     pub scroll: f32,
@@ -320,6 +326,7 @@ impl ShelfBar {
             strip: None,
             rect: RectI::default(),
             fullscreen: false,
+            asked: None,
             parts: Parts::default(),
             hits: Vec::new(),
             scroll: 0.0,
@@ -357,21 +364,31 @@ impl ShelfBar {
         }
         let (mon, s) = (self.monitor.rect, self.monitor.scale);
         let mut d = appbar_data(self.hwnd, strip_above(mon, mon.bottom, s, self.height));
+        self.asked = Some(std::time::Instant::now());
         unsafe { SHAppBarMessage(ABM_QUERYPOS, &mut d) };
         // On a dock that is out, else on Windows' taskbar or the edge.
         let bottom = crate::taskbar::shelf_floor(mon).map_or(d.rc.bottom, |f| f.min(d.rc.bottom));
         let strip = strip_above(mon, bottom, s, self.height);
+        // Maximised windows end right on the bar: Windows' hidden taskbar
+        // can leave its old strip held below it.
+        let fix_work = |strip: RectI| {
+            if let Some(work) = monitors::work_area(mon)
+                && work.bottom != strip.top
+                && work.top < strip.top
+            {
+                crate::taskbar::workarea::change(work, RectI { bottom: strip.top, ..work });
+            }
+        };
+        // Already there: telling Windows again would make it announce a new
+        // work area, which brings us back here, round and round.
+        if self.strip == Some(strip) && self.rect == bar_in(strip, s) {
+            fix_work(strip);
+            return;
+        }
         let mut d = appbar_data(self.hwnd, strip);
         unsafe { SHAppBarMessage(ABM_SETPOS, &mut d) };
         self.strip = Some(strip);
-        // Maximised windows end right on the bar: Windows' hidden taskbar
-        // can leave its old strip held below it.
-        if let Some(work) = monitors::work_area(mon)
-            && work.bottom != strip.top
-            && work.top < strip.top
-        {
-            crate::taskbar::workarea::change(work, RectI { bottom: strip.top, ..work });
-        }
+        fix_work(strip);
         let r = bar_in(strip, s);
         log::debug(&format!("shelf bar: monitor {mon:?} scale {s}, Windows gave bottom {}, bar {r:?}", d.rc.bottom));
         self.rect = r;
@@ -389,6 +406,12 @@ impl ShelfBar {
         if let Err(e) = res {
             log::debug(&format!("shelf bar shape failed: {e}"));
         }
+    }
+
+    /// Whether a "positions changed" from Windows is most likely the echo
+    /// of the bar's own question a moment ago.
+    pub fn is_echo(&self) -> bool {
+        self.asked.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(ECHO_MS))
     }
 
     /// A fullscreen app came or went on the bar's screen.

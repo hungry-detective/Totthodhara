@@ -293,6 +293,7 @@ Mouse	마우스
 Move	이동
 Multitasking	멀티태스킹
 Music	음악
+Music buttons on the closed island	닫힌 아일랜드에 음악 버튼
 Muted	음소거됨
 Muted apps	음소거된 앱
 NET	네트워크
@@ -412,6 +413,7 @@ Popups	팝업
 Power and battery	전원 및 배터리
 Press Enter to save	Enter를 눌러 저장
 Preview files with Space	Space로 파일 미리 보기
+Previous, play or pause, and next while music plays	음악 재생 중 이전, 재생/일시정지, 다음
 Printers and scanners	프린터 및 스캐너
 Privacy and security	개인 정보 및 보안
 Project	프로젝트
@@ -489,11 +491,13 @@ Sound output	소리 출력
 Space	우주
 Space between an island dock and the screen edge	아일랜드형 독과 화면 가장자리 사이의 간격
 Speakers	스피커
+Split into sections	구역으로 나누기
 Start	시작
 Start button	시작 단추
 Start on the dock	독에 시작 단추
 Start settings	시작 설정
 Start with Windows	Windows와 함께 시작
+Start, apps, tray and clock each on a background of their own	시작, 앱, 트레이, 시계를 각각 별도 배경에
 Startup apps	시작 앱
 Startup, updates and where the island shows	시작, 업데이트, 아일랜드 표시 위치
 Sticky keys	고정 키

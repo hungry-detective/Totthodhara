@@ -293,6 +293,7 @@ Mouse	Mouse
 Move	Mover
 Multitasking	Multitarea
 Music	Música
+Music buttons on the closed island	Botones de música en la isla cerrada
 Muted	Silenciado
 Muted apps	Aplicaciones silenciadas
 NET	RED
@@ -412,6 +413,7 @@ Popups	Avisos emergentes
 Power and battery	Energía y batería
 Press Enter to save	Pulsa Entrar para guardar
 Preview files with Space	Vista previa de archivos con Espacio
+Previous, play or pause, and next while music plays	Anterior, reproducir o pausar y siguiente mientras suena música
 Printers and scanners	Impresoras y escáneres
 Privacy and security	Privacidad y seguridad
 Project	Proyectar
@@ -489,11 +491,13 @@ Sound output	Salida de sonido
 Space	Espacio
 Space between an island dock and the screen edge	Espacio entre un dock en isla y el borde de la pantalla
 Speakers	Altavoces
+Split into sections	Dividir en secciones
 Start	Inicio
 Start button	Botón Inicio
 Start on the dock	Inicio en el dock
 Start settings	Configuración de Inicio
 Start with Windows	Iniciar con Windows
+Start, apps, tray and clock each on a background of their own	Inicio, aplicaciones, bandeja y reloj, cada uno con su propio fondo
 Startup apps	Aplicaciones de arranque
 Startup, updates and where the island shows	Inicio, actualizaciones y dónde aparece la isla
 Sticky keys	Teclas especiales

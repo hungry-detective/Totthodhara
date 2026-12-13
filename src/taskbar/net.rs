@@ -81,6 +81,16 @@ pub fn short_rate(bytes_per_sec: f64) -> String {
     if n < 100.0 { format!("{n:.1}{unit}") } else { format!("{n:.0}{unit}") }
 }
 
+/// The dock's one line: the download, or the upload while that is the
+/// larger (a backup, a video call), so one line is enough.
+pub fn speed_line((down, up): (f64, f64)) -> String {
+    if up > down { format!("\u{2191} {}", short_rate(up)) } else { format!("\u{2193} {}", short_rate(down)) }
+}
+
+/// The widest `speed_line` gets: it is laid out at this width, so nothing
+/// beside it moves as the digits change.
+pub const SPEED_SAMPLE: &str = "\u{2193} 999.9M";
+
 /// The dock's two lines: down, then up.
 pub fn speed_lines((down, up): (f64, f64)) -> (String, String) {
     (format!("\u{2193} {}", short_rate(down)), format!("\u{2191} {}", short_rate(up)))

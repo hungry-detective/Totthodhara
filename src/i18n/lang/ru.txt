@@ -293,6 +293,7 @@ Mouse	Мышь
 Move	Переместить
 Multitasking	Многозадачность
 Music	Музыка
+Music buttons on the closed island	Кнопки музыки на закрытом острове
 Muted	Без звука
 Muted apps	Заглушенные приложения
 NET	СЕТЬ
@@ -412,6 +413,7 @@ Popups	Всплывающие окна
 Power and battery	Питание и батарея
 Press Enter to save	Нажмите Enter, чтобы сохранить
 Preview files with Space	Просмотр файлов клавишей Пробел
+Previous, play or pause, and next while music plays	Назад, воспроизведение или пауза и вперёд, пока играет музыка
 Printers and scanners	Принтеры и сканеры
 Privacy and security	Конфиденциальность и защита
 Project	Проецирование
@@ -489,11 +491,13 @@ Sound output	Вывод звука
 Space	Космос
 Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
 Speakers	Динамики
+Split into sections	Разделить на секции
 Start	Пуск
 Start button	Кнопка «Пуск»
 Start on the dock	«Пуск» на доке
 Start settings	Параметры меню «Пуск»
 Start with Windows	Запускать вместе с Windows
+Start, apps, tray and clock each on a background of their own	Пуск, приложения, трей и часы — каждый на своём фоне
 Startup apps	Автозагрузка
 Startup, updates and where the island shows	Запуск, обновления и где показывается остров
 Sticky keys	Залипание клавиш

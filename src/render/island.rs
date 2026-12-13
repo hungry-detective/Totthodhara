@@ -57,6 +57,8 @@ pub struct IslandVisual {
     hwnd: isize,
     dev_compositor: windows::UI::Composition::Compositor,
     shoulders: Shoulders,
+    /// The glass is drawn; off, the content draws backgrounds of its own.
+    glass: bool,
     /// `at`: where the content's corner is in the window. The content stays
     /// there while the island's offset springs.
     anchor: CompositionPropertySet,
@@ -224,6 +226,7 @@ impl IslandVisual {
             hwnd: hwnd.0 as isize,
             dev_compositor: c.clone(),
             shoulders,
+            glass: true,
             anchor,
             content_from_island: false,
             content_after: None,
@@ -252,8 +255,20 @@ impl IslandVisual {
         self.pace = pace.clamp(0.25, 4.0);
     }
 
+    /// Shows or leaves out the glass; takes effect with the next `set_theme`.
+    pub fn set_glass(&mut self, on: bool) {
+        self.glass = on;
+    }
+
     pub fn set_theme(&mut self, t: &Theme) -> Result<()> {
         let c = &self.dev_compositor;
+        if !self.glass {
+            let clear: CompositionBrush = c.CreateColorBrushWithColor(color(Rgba(0, 0, 0, 0)))?.cast()?;
+            self.backdrop.SetBrush(None::<&CompositionBrush>)?;
+            self.tint.SetBrush(None::<&CompositionBrush>)?;
+            self.shoulders.set_brushes(&clear, None)?;
+            return Ok(());
+        }
         match t.backdrop {
             // Transparency effects off: Windows would paint the blur as a flat
             // colour, so show the desktop through a denser tint instead.

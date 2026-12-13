@@ -293,6 +293,7 @@ Mouse	Maus
 Move	Verschieben
 Multitasking	Multitasking
 Music	Musik
+Music buttons on the closed island	Musiktasten auf der geschlossenen Insel
 Muted	Stumm
 Muted apps	Stummgeschaltete Apps
 NET	NETZ
@@ -412,6 +413,7 @@ Popups	Popups
 Power and battery	Netzbetrieb und Akku
 Press Enter to save	Zum Speichern Eingabe drücken
 Preview files with Space	Dateivorschau mit Leertaste
+Previous, play or pause, and next while music plays	Zurück, Wiedergabe oder Pause und Weiter, während Musik läuft
 Printers and scanners	Drucker und Scanner
 Privacy and security	Datenschutz und Sicherheit
 Project	Projizieren
@@ -489,11 +491,13 @@ Sound output	Audioausgabe
 Space	Weltraum
 Space between an island dock and the screen edge	Abstand zwischen Insel-Dock und Bildschirmrand
 Speakers	Lautsprecher
+Split into sections	In Abschnitte teilen
 Start	Start
 Start button	Start-Schaltfläche
 Start on the dock	Start auf dem Dock
 Start settings	Starteinstellungen
 Start with Windows	Mit Windows starten
+Start, apps, tray and clock each on a background of their own	Start, Apps, Infobereich und Uhr je mit eigenem Hintergrund
 Startup apps	Autostart-Apps
 Startup, updates and where the island shows	Autostart, Updates und Anzeigeort der Insel
 Sticky keys	Einrastfunktion

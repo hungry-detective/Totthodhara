@@ -182,7 +182,7 @@ impl Default for IslandCfg {
             slim_h: 6.0,
             solid: false,
             music_line: false,
-            music_title: false,
+            music_title: true,
             music_buttons: true,
             reserve: false,
         }
@@ -580,6 +580,9 @@ pub struct TaskbarCfg {
     pub desktop: bool,
     /// The short line on that strip; it lights up under the pointer either way.
     pub desktop_line: bool,
+    /// No bar behind it all: Start, the apps, the tray and the clock each
+    /// on a background of their own.
+    pub split: bool,
     /// The button for Windows' search, after Start.
     pub search: bool,
     /// The microphone's button; a click opens its settings.
@@ -639,10 +642,11 @@ impl Default for TaskbarCfg {
             speed: BarSpeed::Quick,
             desktop: false,
             desktop_line: true,
+            split: false,
             search: true,
             mic: true,
             network: true,
-            net_speed: false,
+            net_speed: true,
             sound: true,
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
