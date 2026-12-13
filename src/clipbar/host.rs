@@ -17,6 +17,7 @@ use crate::clipbar::meters::{Meters, Sample};
 use crate::clipbar::transform::{self, Transform};
 use crate::clipbar::{Hit, Scene, ShelfBar};
 use crate::clipboard::panel::ClipAction;
+use crate::clipboard::store::ClipKind;
 use crate::clipboard::watch::{self, Payload};
 use crate::i18n::tr;
 use crate::log;
@@ -25,6 +26,8 @@ use crate::ui::hit::Action;
 
 /// The clocks move on (ms).
 pub const TIMER_SHELF: usize = 40;
+/// The pointer has rested on a card: its preview shows.
+pub const TIMER_PEEK: usize = 41;
 const SHELF_TICK_MS: u32 = 10_000;
 /// Pointer travel (DIP) with the button down that drags a card out.
 const DRAG_DIP: f32 = 6.0;
@@ -56,6 +59,7 @@ pub struct ShelfState {
     clock_ids: Vec<String>,
     /// A card pressed: where (screen px) and which; set to `None` once dragged.
     press: Option<(i32, i32, u64)>,
+    peek: Option<crate::clipbar::peek::Peek>,
 }
 
 fn cursor() -> (i32, i32) {
@@ -212,6 +216,14 @@ impl App {
                     }
                     if b.hovered() != hit {
                         b.show_hover(hit, &theme);
+                        self.shelf.peek = None;
+                        unsafe {
+                            if matches!(hit, Some(Hit::Card(_))) && self.shelf.press.is_none() {
+                                SetTimer(Some(self.hwnd()), TIMER_PEEK, crate::clipbar::peek::DWELL_MS, None);
+                            } else {
+                                let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK);
+                            }
+                        }
                     }
                 }
                 if let Some((px, py, id)) = self.shelf.press {
@@ -227,8 +239,10 @@ impl App {
                     b.tracking = false;
                     b.show_hover(None, &theme);
                 }
+                self.hide_shelf_peek();
             }
             WM_LBUTTONDOWN => {
+                self.hide_shelf_peek();
                 self.shelf.press = match hit {
                     Some(Hit::Card(id)) => Some((x, y, id)),
                     _ => None,
@@ -270,6 +284,7 @@ impl App {
                 }
             }
             WM_MOUSEWHEEL | WM_MOUSEHWHEEL => {
+                self.hide_shelf_peek();
                 let delta = high as u16 as i16 as f32 / 120.0;
                 let delta = if msg == WM_MOUSEWHEEL { -delta } else { delta };
                 if let Some(b) = &mut self.shelf.bar {
@@ -280,6 +295,45 @@ impl App {
             _ => {}
         }
         LRESULT(0)
+    }
+
+    pub(super) fn hide_shelf_peek(&mut self) {
+        self.shelf.peek = None;
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK);
+        }
+    }
+
+    /// The pointer rested on a card: a larger picture, the whole text, or
+    /// the files' names above it. Private items show nothing.
+    pub(super) fn show_shelf_peek(&mut self) {
+        use crate::clipbar::peek::{Look, PIC_PX, Peek, shown_text};
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_PEEK);
+        }
+        let Some(b) = &self.shelf.bar else { return };
+        let Some(Hit::Card(id)) = b.hovered() else { return };
+        let (Some(card), Some(anchor)) = (b.card(id).cloned(), b.part_on_screen(Hit::Card(id))) else { return };
+        let (screen, scale) = b.screen();
+        if card.private {
+            return;
+        }
+        let look = match card.kind {
+            ClipKind::Image => card
+                .image
+                .as_ref()
+                .and_then(|p| std::fs::read(p).ok())
+                .and_then(|bytes| crate::render::image::decode_art(&self.dev, &bytes, PIC_PX).ok())
+                .map(|a| Look::Picture(a.bitmap, card.label.clone())),
+            ClipKind::Files => Some(Look::Text(shown_text(&card.files.join("\n")))),
+            _ => card.text.as_deref().map(|t| Look::Text(shown_text(t))),
+        };
+        let Some(look) = look else { return };
+        let theme = self.cfg.current.active_theme().clone();
+        match Peek::open(&self.dev, &self.text, &theme, &look, anchor, screen, scale) {
+            Ok(p) => self.shelf.peek = Some(p),
+            Err(e) => log::debug(&format!("shelf preview failed: {e}")),
+        }
     }
 
     /// Right-click on a card: pin, copy, transform, delete.

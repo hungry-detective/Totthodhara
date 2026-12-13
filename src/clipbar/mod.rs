@@ -11,6 +11,7 @@
 pub mod clocks;
 pub mod import;
 pub mod meters;
+pub mod peek;
 pub mod transform;
 
 use std::sync::Once;
@@ -88,6 +89,9 @@ pub struct Card {
     pub pinned: bool,
     pub private: bool,
     pub thumb: Option<ID2D1Bitmap1>,
+    /// The saved picture, for the preview.
+    pub image: Option<std::path::PathBuf>,
+    pub files: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -472,6 +476,19 @@ impl ShelfBar {
 
     pub fn hovered(&self) -> Option<Hit> {
         self.hover
+    }
+
+    /// Where a part is on the screen (physical px), as last drawn.
+    pub fn part_on_screen(&self, part: Hit) -> Option<RectI> {
+        let s = self.monitor.scale;
+        let (r, _) = self.hits.iter().find(|(_, h)| *h == part)?;
+        let l = self.rect.left + (r.x * s).round() as i32;
+        let t = self.rect.top + (r.y * s).round() as i32;
+        Some(RectI { left: l, top: t, right: l + (r.w * s).round() as i32, bottom: t + (r.h * s).round() as i32 })
+    }
+
+    pub fn screen(&self) -> (RectI, f32) {
+        (self.monitor.rect, self.monitor.scale)
     }
 }
 

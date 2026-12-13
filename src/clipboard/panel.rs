@@ -628,7 +628,17 @@ impl Panel for ClipPanel {
                     ClipKind::Files => i.files.first().map_or("", |f| file_name(f)).to_string(),
                 };
                 let text = if i.private { None } else { i.text.clone() };
-                crate::clipbar::Card { id: i.id, kind: i.kind, label, text, pinned: i.pinned, private: i.private, thumb: self.thumbs.get(&i.id).cloned() }
+                crate::clipbar::Card {
+                    id: i.id,
+                    kind: i.kind,
+                    label,
+                    text,
+                    pinned: i.pinned,
+                    private: i.private,
+                    thumb: self.thumbs.get(&i.id).cloned(),
+                    image: i.image_file.as_ref().map(|f| dir().join("images").join(f)),
+                    files: if i.private { Vec::new() } else { i.files.clone() },
+                }
             })
             .collect();
         Some(cards)

@@ -1763,6 +1763,10 @@ impl App {
                 self.redraw_shelf_bar();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_PEEK => {
+                self.show_shelf_peek();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == shelf_host::TIMER_SHELF => {
                 self.redraw_shelf_bar();
                 Some(LRESULT(0))

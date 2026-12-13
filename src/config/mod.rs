@@ -387,7 +387,7 @@ pub struct ShelfBarCfg {
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 46.0 }
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 36.0 }
     }
 }
 
@@ -648,8 +648,8 @@ impl Default for TaskbarCfg {
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,
-            height: 48.0,
-            gap: 8.0,
+            height: 40.0,
+            gap: 4.0,
             icons: 100.0,
             pinned: None,
             windows_pins: None,
@@ -941,7 +941,7 @@ mod tests {
     fn taskbar_defaults_off_48_all_monitors_not_imported() {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
-        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 48.0, None));
+        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 40.0, None));
     }
 
     #[test]

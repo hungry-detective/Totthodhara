@@ -49,10 +49,22 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("TotthodharaSettings");
-const START_W: f32 = 940.0;
-const START_H: f32 = 660.0;
-const MIN_W: f32 = 780.0;
-const MIN_H: f32 = 520.0;
+const START_W: f32 = 880.0;
+const START_H: f32 = 600.0;
+const MIN_W: f32 = 720.0;
+const MIN_H: f32 = 460.0;
+/// Room kept free around the window inside the work area (DIP).
+const FIT_MARGIN: f32 = 16.0;
+
+/// The window at `w`×`h` px, made smaller to fit `work` with `margin` to
+/// spare and centred there, so no part hides behind a taskbar or bar.
+pub fn fit_in(work: crate::layout::RectI, w: i32, h: i32, margin: i32) -> crate::layout::RectI {
+    let w = w.min(work.width() - 2 * margin).max(1);
+    let h = h.min(work.height() - 2 * margin).max(1);
+    let left = work.left + (work.width() - w) / 2;
+    let top = work.top + (work.height() - h) / 2;
+    crate::layout::RectI { left, top, right: left + w, bottom: top + h }
+}
 const SIDEBAR_W: f32 = 236.0;
 const PAD: f32 = 32.0;
 /// Where the page's title and the line under it sit.
@@ -226,7 +238,17 @@ fn create(dev: &RenderDevice) -> Result<()> {
             None,
         )?;
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
-        let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale) as i32, (START_H * scale) as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
+        let (w, h) = ((START_W * scale) as i32, (START_H * scale) as i32);
+        let mut mi = windows::Win32::Graphics::Gdi::MONITORINFO { cbSize: size_of::<windows::Win32::Graphics::Gdi::MONITORINFO>() as u32, ..Default::default() };
+        let mon = windows::Win32::Graphics::Gdi::MonitorFromWindow(hwnd, windows::Win32::Graphics::Gdi::MONITOR_DEFAULTTOPRIMARY);
+        if windows::Win32::Graphics::Gdi::GetMonitorInfoW(mon, &mut mi).as_bool() {
+            let wa = mi.rcWork;
+            let work = crate::layout::RectI { left: wa.left, top: wa.top, right: wa.right, bottom: wa.bottom };
+            let r = fit_in(work, w, h, (FIT_MARGIN * scale) as i32);
+            let _ = SetWindowPos(hwnd, None, r.left, r.top, r.width(), r.height(), SWP_NOZORDER | SWP_NOACTIVATE);
+        } else {
+            let _ = SetWindowPos(hwnd, None, 0, 0, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
+        }
         glass(hwnd);
         let win = Win::new(hwnd, dev.clone(), scale)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
@@ -1241,6 +1263,15 @@ fn under(hits: &[(RectF, Hit)], at: Option<(f32, f32)>) -> Option<RectF> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_big_window_shrinks_to_fit_above_the_bars() {
+        let work = crate::layout::RectI { left: 0, top: 0, right: 1366, bottom: 664 };
+        let r = super::fit_in(work, 880, 600, 16);
+        assert_eq!((r.width(), r.height(), r.top, r.bottom), (880, 600, 32, 632));
+        let r = super::fit_in(crate::layout::RectI { bottom: 500, ..work }, 880, 600, 16);
+        assert_eq!((r.top, r.bottom), (16, 484));
+    }
+
     use super::*;
 
     /// The window at its first size, less the title bar.
