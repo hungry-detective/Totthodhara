@@ -71,7 +71,7 @@ City	Şehir
 Clear	Temizle
 Clear all	Tümünü temizle
 Clear all?	Tümü temizlensin mi?
-Clear history (keeps pinned)	Geçmişi temizle (sabitlenenler kalır)
+Clear history	Geçmişi temizle
 Clear sky	Açık
 Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Bir şey kopyalayın, burada görünür
 Copy text, links, pictures or files and they show up here	Metin, bağlantı, resim veya dosya kopyalayın; burada görünürler
 Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayın, ardından Bağlantıyı yapıştır'a basın.
 Copy the link, then press Paste link.	Bağlantıyı kopyalayın, ardından Bağlantıyı yapıştır'a basın.
-Copy without pasting	Yapıştırmadan kopyala
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres” öğesini kopyalayın, ardından Bağlantıyı yapıştır'a basın.
 Couldn't be opened	Açılamadı
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın kopyası saklanamadı, bu yüzden hiçbir şey değiştirilmedi
@@ -303,6 +302,7 @@ Next: {}	Sıradaki: {}
 Night light	Gece ışığı
 Night light can't be changed on this Windows build	Bu Windows derlemesinde gece ışığı değiştirilemez
 No Wi-Fi adapter	Wi-Fi bağdaştırıcısı yok
+No app has that name.	Bu adda bir uygulama yok.
 No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
 No lyrics for this track	Bu parça için şarkı sözü yok
@@ -443,6 +443,7 @@ Screenshot	Ekran görüntüsü
 Screenshot key	Ekran görüntüsü tuşu
 Screenshot taken	Ekran görüntüsü alındı
 Search	Ara
+Search apps	Uygulama ara
 Search key	Arama tuşu
 Search the web for “{}”	Web'de ara: “{}”
 Second screen only	Yalnızca ikinci ekran

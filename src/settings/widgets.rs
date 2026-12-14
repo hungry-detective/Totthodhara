@@ -3,6 +3,7 @@
 //! the sidebar's icon tiles. Each one lights up under the pointer and dims a
 //! little while pressed.
 
+use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use crate::config::Rgba;
 use crate::layout::RectF;
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -322,16 +323,22 @@ pub const OWN: Rgba = Rgba(0x8A, 0x6C, 0xF0, 0xFF);
 /// A choice among many, as a chip of a grid: `name`, and under it `sub`
 /// if any; the chosen one is in the accent colour with a check mark.
 pub fn chip(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, on: bool) {
-    chip_as(p, ptr, r, name, sub, on.then_some(p.theme.accent), on)
+    chip_as(p, ptr, r, name, sub, on.then_some(p.theme.accent), on, None)
+}
+
+/// A chip with the app's icon before its words.
+pub fn icon_chip(p: &mut Painter, ptr: &Pointer, r: RectF, icon: Option<&ID2D1Bitmap1>, name: &str, sub: Option<&str>, own: bool) {
+    chip_as(p, ptr, r, name, sub, own.then_some(OWN), false, icon)
 }
 
 /// The user's own entry: marked in its own colour, without a check mark
 /// (the × beside it takes it away).
 pub fn own_chip(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>) {
-    chip_as(p, ptr, r, name, sub, Some(OWN), false)
+    chip_as(p, ptr, r, name, sub, Some(OWN), false, None)
 }
 
-fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, tone: Option<Rgba>, tick: bool) {
+#[allow(clippy::too_many_arguments)]
+fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, tone: Option<Rgba>, tick: bool, icon: Option<&ID2D1Bitmap1>) {
     let look = ptr.look(r);
     let marked = tone.is_some();
     match tone {
@@ -346,7 +353,15 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
     }
     // The check mark sits at the end of the last line, which leaves it room.
     let check = if tick { 22.0 } else { 0.0 };
-    let words = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
+    // An icon, when there is one, before the words.
+    let lead = match icon {
+        Some(b) => {
+            p.image(b, RectF { x: r.x + 10.0, y: r.y + (r.h - 24.0) / 2.0, w: 24.0, h: 24.0 }, 0.0);
+            32.0
+        }
+        None => 0.0,
+    };
+    let words = RectF { x: r.x + 12.0 + lead, w: r.w - 24.0 - lead, ..r };
     let short = RectF { w: words.w - check, ..words };
     let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { ink() } else { faint(0xDC) }, ..TextStyle::default() };
     match sub {

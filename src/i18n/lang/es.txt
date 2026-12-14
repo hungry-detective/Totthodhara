@@ -71,7 +71,7 @@ City	Ciudad
 Clear	Borrar
 Clear all	Borrar todo
 Clear all?	¿Borrar todo?
-Clear history (keeps pinned)	Borrar historial (conserva lo fijado)
+Clear history	Borrar historial
 Clear sky	Despejado
 Clear unpinned?	¿Borrar no anclados?
 Clear?	¿Borrar?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Copia algo y aparecerá aquí
 Copy text, links, pictures or files and they show up here	Copia texto, vínculos, imágenes o archivos y aparecerán aquí
 Copy the ICS link, then press Paste link.	Copia el vínculo ICS y pulsa Pegar vínculo.
 Copy the link, then press Paste link.	Copia el vínculo y pulsa Pegar vínculo.
-Copy without pasting	Copiar sin pegar
 Copy “Secret address in iCal format”, then press Paste link.	Copia “Dirección secreta en formato iCal” y pulsa Pegar vínculo.
 Couldn't be opened	No se pudo abrir
 Couldn't keep a copy of your own wallpaper, so nothing was changed	No se pudo guardar una copia de tu fondo de pantalla, así que no se cambió nada
@@ -303,6 +302,7 @@ Next: {}	Próximo: {}
 Night light	Luz nocturna
 Night light can't be changed on this Windows build	La luz nocturna no se puede cambiar en esta compilación de Windows
 No Wi-Fi adapter	No hay adaptador Wi-Fi
+No app has that name.	Ninguna aplicación tiene ese nombre.
 No app is playing sound	Ninguna aplicación está reproduciendo sonido
 No app matches	Ninguna app coincide
 No lyrics for this track	No hay letra para esta canción
@@ -443,6 +443,7 @@ Screenshot	Captura de pantalla
 Screenshot key	Tecla de captura
 Screenshot taken	Captura realizada
 Search	Buscar
+Search apps	Buscar aplicaciones
 Search key	Tecla de búsqueda
 Search the web for “{}”	Buscar “{}” en la web
 Second screen only	Solo segunda pantalla

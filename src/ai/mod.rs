@@ -63,7 +63,7 @@ pub fn opens(target: &str) -> bool {
     is_program_path(target)
 }
 
-const APPS_FOLDER: &str = r"shell:AppsFolder\";
+pub const APPS_FOLDER: &str = r"shell:AppsFolder\";
 
 /// A full path (`C:\…`) to a program or a shortcut.
 fn is_program_path(t: &str) -> bool {

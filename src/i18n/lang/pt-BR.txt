@@ -71,7 +71,7 @@ City	Cidade
 Clear	Limpar
 Clear all	Limpar tudo
 Clear all?	Limpar tudo?
-Clear history (keeps pinned)	Limpar histórico (mantém fixados)
+Clear history	Limpar histórico
 Clear sky	Céu limpo
 Clear unpinned?	Limpar não fixados?
 Clear?	Limpar?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Copie algo e ele aparece aqui
 Copy text, links, pictures or files and they show up here	Copie textos, links, imagens ou arquivos e eles aparecem aqui
 Copy the ICS link, then press Paste link.	Copie o link ICS e pressione Colar link.
 Copy the link, then press Paste link.	Copie o link e pressione Colar link.
-Copy without pasting	Copiar sem colar
 Copy “Secret address in iCal format”, then press Paste link.	Copie “Endereço secreto no formato iCal” e pressione Colar link.
 Couldn't be opened	Não foi possível abrir
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Não foi possível guardar uma cópia do seu papel de parede, então nada foi alterado
@@ -303,6 +302,7 @@ Next: {}	Próximo: {}
 Night light	Luz noturna
 Night light can't be changed on this Windows build	Não é possível mudar a Luz noturna nesta versão do Windows
 No Wi-Fi adapter	Sem adaptador Wi-Fi
+No app has that name.	Nenhum app tem esse nome.
 No app is playing sound	Nenhum aplicativo está tocando som
 No app matches	Nenhum app corresponde
 No lyrics for this track	Sem letra para esta faixa
@@ -443,6 +443,7 @@ Screenshot	Captura de tela
 Screenshot key	Tecla de captura
 Screenshot taken	Captura feita
 Search	Pesquisar
+Search apps	Pesquisar apps
 Search key	Tecla de pesquisa
 Search the web for “{}”	Pesquisar “{}” na web
 Second screen only	Somente segunda tela

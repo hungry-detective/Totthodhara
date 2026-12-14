@@ -71,7 +71,7 @@ City	Ville
 Clear	Effacer
 Clear all	Tout effacer
 Clear all?	Tout effacer ?
-Clear history (keeps pinned)	Effacer l'historique (garde les épinglés)
+Clear history	Effacer l’historique
 Clear sky	Ciel dégagé
 Clear unpinned?	Effacer les éléments non épinglés ?
 Clear?	Effacer ?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Copiez quelque chose et il apparaît ici
 Copy text, links, pictures or files and they show up here	Copiez du texte, des liens, des images ou des fichiers : ils apparaîtront ici
 Copy the ICS link, then press Paste link.	Copiez le lien ICS, puis appuyez sur Coller le lien.
 Copy the link, then press Paste link.	Copiez le lien, puis appuyez sur Coller le lien.
-Copy without pasting	Copier sans coller
 Copy “Secret address in iCal format”, then press Paste link.	Copiez « Adresse secrète au format iCal », puis appuyez sur Coller le lien.
 Couldn't be opened	Impossible d'ouvrir
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Impossible de conserver une copie de votre fond d'écran : rien n'a été modifié
@@ -303,6 +302,7 @@ Next: {}	Prochain : {}
 Night light	Éclairage nocturne
 Night light can't be changed on this Windows build	Impossible de modifier l'éclairage nocturne sur cette build de Windows
 No Wi-Fi adapter	Aucune carte Wi-Fi
+No app has that name.	Aucune appli ne porte ce nom.
 No app is playing sound	Aucune application ne joue de son
 No app matches	Aucune app ne correspond
 No lyrics for this track	Pas de paroles pour ce titre
@@ -443,6 +443,7 @@ Screenshot	Capture d'écran
 Screenshot key	Touche de capture
 Screenshot taken	Capture effectuée
 Search	Recherche
+Search apps	Rechercher des applis
 Search key	Touche de recherche
 Search the web for “{}”	Rechercher « {} » sur le web
 Second screen only	Deuxième écran uniquement

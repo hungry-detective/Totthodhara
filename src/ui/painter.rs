@@ -320,6 +320,18 @@ impl Painter<'_> {
         }
     }
 
+    /// A bitmap of premultiplied BGRA pixels, for drawing on this painter's device.
+    pub fn bitmap_from(&self, w: u32, h: u32, px: &[u8]) -> Option<ID2D1Bitmap1> {
+        use windows::Win32::Graphics::Direct2D::Common::{D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT};
+        use windows::Win32::Graphics::Direct2D::D2D1_BITMAP_PROPERTIES1;
+        use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
+        if px.len() < (w * h * 4) as usize {
+            return None;
+        }
+        let how = D2D1_BITMAP_PROPERTIES1 { pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED }, ..Default::default() };
+        unsafe { self.ctx.CreateBitmap(windows::Win32::Graphics::Direct2D::Common::D2D_SIZE_U { width: w, height: h }, Some(px.as_ptr().cast()), w * 4, &how).ok() }
+    }
+
     /// Draws a bitmap scaled to fill `r`, with rounded corners.
     pub fn image(&mut self, bmp: &ID2D1Bitmap1, r: RectF, radius: f32) {
         unsafe {

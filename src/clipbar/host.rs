@@ -874,7 +874,7 @@ impl App {
     fn bar_menu(&mut self) {
         let chosen = self.shelf_menu(&[
             menu::item('\u{E77F}', tr("Open clipboard"), ID_PANEL),
-            menu::item('\u{E74D}', tr("Clear history (keeps pinned)"), ID_CLEAR),
+            menu::item('\u{E74D}', tr("Clear history"), ID_CLEAR),
             menu::Line::Rule,
             menu::item('\u{E713}', tr("Settings"), ID_SETTINGS),
             menu::item('\u{E8BB}', tr("Exit"), ID_EXIT),
@@ -895,14 +895,14 @@ impl App {
         let Some(card) = self.shelf.bar.as_ref().and_then(|b| b.card(id)).cloned() else { return };
         let mut lines = vec![
             menu::item(if card.pinned { '\u{E77A}' } else { '\u{E718}' }, if card.pinned { tr("Unpin") } else { tr("Pin") }, ID_PIN),
-            menu::item('\u{E8C8}', tr("Copy without pasting"), ID_COPY),
+            menu::item('\u{E8C8}', tr("Copy"), ID_COPY),
         ];
         if card.text.is_some() {
             lines.push(menu::item('\u{E8AB}', tr("Transform and paste"), ID_TRANSFORM_MENU));
         }
         lines.push(menu::Line::Rule);
         lines.push(menu::item('\u{E74D}', tr("Delete"), ID_DELETE));
-        lines.push(menu::item('\u{E894}', tr("Clear history (keeps pinned)"), ID_CLEAR));
+        lines.push(menu::item('\u{E894}', tr("Clear history"), ID_CLEAR));
         let mut chosen = self.shelf_menu(&lines);
         if chosen == ID_TRANSFORM_MENU {
             let subs: Vec<menu::Line> = transform::ALL.iter().enumerate().map(|(i, (_, name))| menu::item('\u{E8AB}', tr(name), ID_TRANSFORM + i)).collect();

@@ -71,7 +71,7 @@ City	Thành phố
 Clear	Xóa
 Clear all	Xóa tất cả
 Clear all?	Xóa tất cả?
-Clear history (keeps pinned)	Xóa lịch sử (giữ mục đã ghim)
+Clear history	Xóa lịch sử
 Clear sky	Trời quang
 Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Sao chép thứ gì đó và nó sẽ hiện
 Copy text, links, pictures or files and they show up here	Sao chép văn bản, liên kết, ảnh hoặc tệp và chúng sẽ hiện ở đây
 Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấn Dán liên kết.
 Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
-Copy without pasting	Sao chép mà không dán
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't be opened	Không thể mở
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể lưu bản sao hình nền của bạn nên chưa có gì thay đổi
@@ -303,6 +302,7 @@ Next: {}	Tiếp theo: {}
 Night light	Ánh sáng ban đêm
 Night light can't be changed on this Windows build	Không thể đổi Ánh sáng ban đêm trên bản dựng Windows này
 No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
+No app has that name.	Không có ứng dụng nào có tên đó.
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
 No lyrics for this track	Không có lời cho bài hát này
@@ -443,6 +443,7 @@ Screenshot	Ảnh chụp màn hình
 Screenshot key	Phím chụp màn hình
 Screenshot taken	Đã chụp màn hình
 Search	Tìm kiếm
+Search apps	Tìm ứng dụng
 Search key	Phím tìm kiếm
 Search the web for “{}”	Tìm “{}” trên web
 Second screen only	Chỉ màn hình thứ hai

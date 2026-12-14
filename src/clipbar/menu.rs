@@ -35,7 +35,7 @@ const SEP_H: f32 = 9.0;
 const ICON: f32 = 15.0;
 const TEXT: f32 = 13.5;
 const RADIUS: f32 = 10.0;
-const MIN_W: f32 = 180.0;
+const MIN_W: f32 = 140.0;
 /// Room for the icon at the left and some at the right of the words.
 const LEFT: f32 = 42.0;
 const RIGHT: f32 = 22.0;

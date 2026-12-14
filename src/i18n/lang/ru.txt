@@ -71,7 +71,7 @@ City	Город
 Clear	Очистить
 Clear all	Очистить все
 Clear all?	Очистить все?
-Clear history (keeps pinned)	Очистить историю (закреплённое останется)
+Clear history	Очистить историю
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Скопируйте что-нибудь, и
 Copy text, links, pictures or files and they show up here	Скопируйте текст, ссылки, изображения или файлы — они появятся здесь
 Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS и нажмите «Вставить ссылку».
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
-Copy without pasting	Копировать без вставки
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't be opened	Не удалось открыть
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Не удалось сохранить копию ваших обоев, поэтому ничего не изменено
@@ -303,6 +302,7 @@ Next: {}	Далее: {}
 Night light	Ночной свет
 Night light can't be changed on this Windows build	В этой сборке Windows нельзя изменить ночной свет
 No Wi-Fi adapter	Нет адаптера Wi-Fi
+No app has that name.	Нет приложения с таким названием.
 No app is playing sound	Ни одно приложение не воспроизводит звук
 No app matches	Нет подходящих приложений
 No lyrics for this track	Нет текста для этой песни
@@ -443,6 +443,7 @@ Screenshot	Снимок экрана
 Screenshot key	Клавиши снимка экрана
 Screenshot taken	Снимок экрана сделан
 Search	Поиск
+Search apps	Поиск приложений
 Search key	Клавиши поиска
 Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран

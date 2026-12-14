@@ -71,7 +71,7 @@ City	도시
 Clear	지우기
 Clear all	모두 지우기
 Clear all?	모두 지울까요?
-Clear history (keeps pinned)	기록 지우기 (고정 항목 유지)
+Clear history	기록 지우기
 Clear sky	맑음
 Clear unpinned?	고정 안 된 항목을 지울까요?
 Clear?	지울까요?
@@ -108,7 +108,6 @@ Copy something and it shows up here	무언가를 복사하면 여기에 표시�
 Copy text, links, pictures or files and they show up here	텍스트, 링크, 사진, 파일을 복사하면 여기에 표시됩니다
 Copy the ICS link, then press Paste link.	ICS 링크를 복사한 다음 링크 붙여넣기를 누르세요.
 Copy the link, then press Paste link.	링크를 복사한 다음 링크 붙여넣기를 누르세요.
-Copy without pasting	붙여넣지 않고 복사
 Copy “Secret address in iCal format”, then press Paste link.	“iCal 형식의 비공개 주소”를 복사한 다음 링크 붙여넣기를 누르세요.
 Couldn't be opened	열 수 없음
 Couldn't keep a copy of your own wallpaper, so nothing was changed	현재 배경 화면의 사본을 보관할 수 없어 아무것도 변경하지 않았습니다
@@ -303,6 +302,7 @@ Next: {}	다음: {}
 Night light	야간 모드
 Night light can't be changed on this Windows build	이 Windows 빌드에서는 야간 모드를 변경할 수 없습니다
 No Wi-Fi adapter	Wi-Fi 어댑터 없음
+No app has that name.	그 이름의 앱이 없습니다.
 No app is playing sound	소리를 내는 앱이 없습니다
 No app matches	일치하는 앱 없음
 No lyrics for this track	이 곡의 가사가 없습니다
@@ -443,6 +443,7 @@ Screenshot	스크린샷
 Screenshot key	스크린샷 키
 Screenshot taken	스크린샷을 찍었습니다
 Search	검색
+Search apps	앱 검색
 Search key	검색 키
 Search the web for “{}”	웹에서 “{}” 검색
 Second screen only	두 번째 화면만

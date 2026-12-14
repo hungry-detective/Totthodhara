@@ -71,7 +71,7 @@ City	城市
 Clear	清除
 Clear all	全部清除
 Clear all?	全部清除？
-Clear history (keeps pinned)	清除历史记录（保留已固定）
+Clear history	清除历史记录
 Clear sky	晴
 Clear unpinned?	清除未固定项？
 Clear?	清除？
@@ -108,7 +108,6 @@ Copy something and it shows up here	复制内容后会显示在这里
 Copy text, links, pictures or files and they show up here	复制文本、链接、图片或文件后，它们会显示在这里
 Copy the ICS link, then press Paste link.	复制 ICS 链接，然后按“粘贴链接”。
 Copy the link, then press Paste link.	复制链接，然后按“粘贴链接”。
-Copy without pasting	复制但不粘贴
 Copy “Secret address in iCal format”, then press Paste link.	复制“iCal 格式的私密地址”，然后按“粘贴链接”。
 Couldn't be opened	无法打开
 Couldn't keep a copy of your own wallpaper, so nothing was changed	无法保留你自己的壁纸副本，因此未做任何更改
@@ -303,6 +302,7 @@ Next: {}	下一个：{}
 Night light	夜间模式
 Night light can't be changed on this Windows build	此 Windows 版本无法更改夜间模式
 No Wi-Fi adapter	没有 WLAN 适配器
+No app has that name.	没有这个名称的应用。
 No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
 No lyrics for this track	此曲目没有歌词
@@ -443,6 +443,7 @@ Screenshot	屏幕截图
 Screenshot key	截图快捷键
 Screenshot taken	已截图
 Search	搜索
+Search apps	搜索应用
 Search key	搜索快捷键
 Search the web for “{}”	在网上搜索“{}”
 Second screen only	仅第二屏幕

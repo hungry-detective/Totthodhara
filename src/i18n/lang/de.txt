@@ -71,7 +71,7 @@ City	Stadt
 Clear	Löschen
 Clear all	Alle löschen
 Clear all?	Alle löschen?
-Clear history (keeps pinned)	Verlauf leeren (Angeheftetes bleibt)
+Clear history	Verlauf löschen
 Clear sky	Klar
 Clear unpinned?	Nicht angeheftete löschen?
 Clear?	Löschen?
@@ -108,7 +108,6 @@ Copy something and it shows up here	Kopiere etwas, und es erscheint hier
 Copy text, links, pictures or files and they show up here	Kopieren Sie Text, Links, Bilder oder Dateien – sie erscheinen hier
 Copy the ICS link, then press Paste link.	Kopieren Sie den ICS-Link und klicken Sie dann auf „Link einfügen“.
 Copy the link, then press Paste link.	Kopieren Sie den Link und klicken Sie dann auf „Link einfügen“.
-Copy without pasting	Kopieren ohne Einfügen
 Copy “Secret address in iCal format”, then press Paste link.	Kopieren Sie „Privatadresse im iCal-Format“ und klicken Sie dann auf „Link einfügen“.
 Couldn't be opened	Konnte nicht geöffnet werden
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Ihr Hintergrund konnte nicht gesichert werden, daher wurde nichts geändert
@@ -303,6 +302,7 @@ Next: {}	Nächster: {}
 Night light	Nachtmodus
 Night light can't be changed on this Windows build	Nachtmodus kann in diesem Windows-Build nicht geändert werden
 No Wi-Fi adapter	Kein WLAN-Adapter
+No app has that name.	Keine App hat diesen Namen.
 No app is playing sound	Keine App gibt Ton aus
 No app matches	Keine App passt
 No lyrics for this track	Kein Songtext für diesen Titel
@@ -443,6 +443,7 @@ Screenshot	Screenshot
 Screenshot key	Screenshot-Taste
 Screenshot taken	Screenshot erstellt
 Search	Suche
+Search apps	Apps suchen
 Search key	Suchtaste
 Search the web for “{}”	Im Web nach „{}“ suchen
 Second screen only	Nur zweiter Bildschirm

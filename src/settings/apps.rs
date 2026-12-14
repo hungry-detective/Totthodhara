@@ -25,6 +25,78 @@ pub enum AppsHit {
     Browse,
     /// The player to follow; "" = the one playing.
     Player(String),
+    /// The box to type a part of an app's name into.
+    Search,
+}
+
+// --- Searching and icons -----------------------------------------------
+
+thread_local! {
+    /// What is typed into the search box, and whether it has the keyboard.
+    static QUERY: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static TYPING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Icons as drawn, by what they open.
+    static BITMAPS: std::cell::RefCell<std::collections::HashMap<String, Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>>> = std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// Icons' pixels by what the app opens, read on the finding thread.
+static PIXELS: Mutex<Option<std::collections::HashMap<String, (u32, u32, Vec<u8>)>>> = Mutex::new(None);
+
+pub fn typing() -> bool {
+    TYPING.with(|t| t.get())
+}
+
+pub fn set_typing(on: bool) {
+    TYPING.with(|t| t.set(on));
+}
+
+/// A key typed while the search box has the keyboard; whether it was taken.
+pub fn type_char(c: char) -> bool {
+    if !typing() {
+        return false;
+    }
+    QUERY.with(|q| {
+        let mut q = q.borrow_mut();
+        match c {
+            '\u{8}' => {
+                q.pop();
+            }
+            '\u{1b}' => {
+                q.clear();
+                set_typing(false);
+            }
+            '\r' | '\t' => set_typing(false),
+            c if !c.is_control() && q.chars().count() < 40 => q.push(c),
+            _ => {}
+        }
+    });
+    true
+}
+
+/// Whether `name` has every word typed, in any order and case.
+pub fn matches(name: &str, query: &str) -> bool {
+    let name = name.to_lowercase();
+    query.to_lowercase().split_whitespace().all(|w| name.contains(w))
+}
+
+/// The icon of what `target` opens: from the finding thread, or read now
+/// for a program the user picked. None for a website.
+fn icon(p: &Painter, target: &str) -> Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1> {
+    if let Some(b) = BITMAPS.with(|m| m.borrow().get(target).cloned()) {
+        return b;
+    }
+    let found = PIXELS.lock().ok().and_then(|m| m.as_ref().and_then(|m| m.get(target).cloned()));
+    let px = match found {
+        Some(px) => Some(px),
+        None if ai::is_site(target) => None,
+        // Not one Windows lists (a program the user picked): read it now, once.
+        None if !target.starts_with("shell:") => crate::taskbar::icons::icon_pixels(target, 32).ok(),
+        // Still being read.
+        None => return None,
+    };
+    let b = px.and_then(|(w, h, px)| p.bitmap_from(w, h, &px));
+    BITMAPS.with(|m| m.borrow_mut().insert(target.to_string(), b.clone()));
+    b
 }
 
 /// From the row's top to the first chip; chips' least width, height and gap.
@@ -72,7 +144,8 @@ pub fn draw_assistants(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, h
     for (j, a) in cfg.ai.apps.iter().enumerate() {
         let chip = chip_at(r, top, j);
         let kind = if ai::is_site(&a.target) { tr("Website") } else { tr("App") };
-        widgets::own_chip(p, ptr, chip, &a.name, Some(kind));
+        let ic = icon(p, &a.target);
+        widgets::icon_chip(p, ptr, chip, ic.as_ref(), &a.name, Some(kind), true);
         let x = RectF { x: chip.x + chip.w - 30.0, w: 26.0, ..chip };
         widgets::cross(p, ptr, x, 9.0);
         hits.push((x, AppsHit::Remove(j)));
@@ -99,7 +172,20 @@ pub fn look_again() {
         }
         let list = crate::search::shell::app_list();
         if let Ok(mut a) = APPS.lock() {
-            *a = Some(list);
+            *a = Some(list.clone());
+        }
+        // Then their icons, a few at a time, so they show as they come.
+        let mut icons = std::collections::HashMap::new();
+        for (i, (_, id)) in list.iter().enumerate() {
+            let target = format!("{}{id}", ai::APPS_FOLDER);
+            if let Ok(px) = crate::taskbar::icons::icon_pixels(&target, 32) {
+                icons.insert(target, px);
+            }
+            if i % 16 == 15 || i + 1 == list.len() {
+                if let Ok(mut m) = PIXELS.lock() {
+                    *m = Some(icons.clone());
+                }
+            }
         }
         LOOKING.store(false, Ordering::SeqCst);
     });
@@ -129,10 +215,14 @@ fn found_part(cfg: &Config) -> Found {
     if !ai::has_room(&cfg.ai) {
         return Found::Words(k!("The Apps tab is full: take one away to add another."));
     }
+    let query = QUERY.with(|q| q.borrow().clone());
     match found(cfg) {
         None => Found::Words(k!("Looking for apps on this PC\u{2026}")),
         Some(list) if list.is_empty() => Found::Words(k!("No more apps found on this PC.")),
-        Some(list) => Found::Apps(list),
+        Some(list) => {
+            let list: Vec<AiApp> = list.into_iter().filter(|a| matches(&a.name, &query)).collect();
+            if list.is_empty() { Found::Words(k!("No app has that name.")) } else { Found::Apps(list) }
+        }
     }
 }
 
@@ -141,7 +231,7 @@ pub fn add_height(cfg: &Config, w: f32) -> f32 {
         Found::Apps(list) => grid_h(list.len(), w),
         Found::Words(_) => LINE_H,
     };
-    TOP + part + GAP + LINE_H + 8.0 + BUTTON_H + BOTTOM
+    TOP + part + GAP + LINE_H + 8.0 + BUTTON_H + SEARCH_H + GAP + BOTTOM
 }
 
 /// The assistants found on this PC, then Paste link; `said` is what the
@@ -162,15 +252,46 @@ pub fn draw_add(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, said: Op
         }
     }
     y += BUTTON_H + GAP;
+    // The search box over what was found.
+    let field = RectF { x: r.x + INSET, y, w: (r.w - 2.0 * INSET).min(360.0), h: SEARCH_H };
+    draw_search(p, ptr, field);
+    hits.push((field, AppsHit::Search));
+    y += SEARCH_H + GAP;
     match found_part(cfg) {
         Found::Apps(list) => {
             for (i, a) in list.iter().enumerate() {
                 let chip = chip_at(r, y, i);
-                widgets::chip(p, ptr, chip, &a.name, Some(tr("Click to add")), false);
+                let ic = icon(p, &a.target);
+                widgets::icon_chip(p, ptr, chip, ic.as_ref(), &a.name, Some(tr("Click to add")), false);
                 hits.push((chip, AppsHit::Add(a.clone())));
             }
         }
         Found::Words(w) => note(p, r, y, tr(w)),
+    }
+}
+
+const SEARCH_H: f32 = 32.0;
+
+fn draw_search(p: &mut Painter, ptr: &Pointer, r: RectF) {
+    let on = typing();
+    let look = ptr.look(r);
+    p.round_rect(r, r.h / 2.0, faint(if on { 0x22 } else if look == widgets::Look::Idle { 0x10 } else { 0x18 }));
+    if on {
+        p.round_rect_stroke(r, r.h / 2.0, 1.2, p.theme.accent);
+    }
+    p.icon('\u{E721}', RectF { x: r.x + 8.0, w: 20.0, ..r }, 12.0, faint(0xA0));
+    let words = RectF { x: r.x + 32.0, w: r.w - 44.0, ..r };
+    let q = QUERY.with(|q| q.borrow().clone());
+    if q.is_empty() && !on {
+        p.text(tr("Search apps"), words, &TextStyle { size: 12.5, color: faint(0x80), ..TextStyle::default() });
+    } else {
+        let st = TextStyle { size: 12.5, color: widgets::ink(), ..TextStyle::default() };
+        p.text(&q, words, &st);
+        if on {
+            // A caret after the words.
+            let x = (words.x + p.text_width(&q, &st) + 1.0).min(words.x + words.w);
+            p.round_rect(RectF { x, y: r.y + 8.0, w: 1.5, h: r.h - 16.0 }, 0.5, widgets::ink());
+        }
     }
 }
 
@@ -219,6 +340,14 @@ pub fn draw_player(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_search_finds_apps_by_any_part_of_their_name() {
+        assert!(matches("Visual Studio Code", "code"));
+        assert!(matches("Visual Studio Code", "STUDIO vis"));
+        assert!(matches("Paint", ""));
+        assert!(!matches("Paint", "photo"));
+    }
 
     #[test]
     fn an_assistant_is_added_once_and_only_while_there_is_room() {

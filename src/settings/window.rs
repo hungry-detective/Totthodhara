@@ -449,6 +449,8 @@ impl Win {
                 }
             }
             WM_MOUSELEAVE => self.on_leave(),
+            // Typed into the Apps page's search box.
+            0x0102 if char::from_u32(wparam.0 as u32).is_some_and(apps::type_char) => self.redraw(),
             WM_MOUSEWHEEL => {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
                 self.view.scroll -= delta / 120.0 * WHEEL_STEP;
@@ -588,7 +590,12 @@ impl Win {
     }
 
     fn on_down(&mut self, (x, y): (f32, f32)) {
+        let was_typing = apps::typing();
+        apps::set_typing(false);
         let Some(hit) = self.hit_at((x, y)) else {
+            if was_typing {
+                self.redraw();
+            }
             return;
         };
         match hit {
@@ -687,6 +694,10 @@ impl Win {
                 }
             }
             AppsHit::Player(id) => self.write("music", "player", &toml_string(&id)),
+            AppsHit::Search => {
+                apps::set_typing(true);
+                self.redraw();
+            }
         }
     }
 

@@ -71,7 +71,7 @@ City	शहर
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
 Clear all?	सभी साफ़ करें?
-Clear history (keeps pinned)	इतिहास साफ़ करें (पिन किए रहेंगे)
+Clear history	इतिहास साफ़ करें
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
@@ -108,7 +108,6 @@ Copy something and it shows up here	कुछ कॉपी करें, वह 
 Copy text, links, pictures or files and they show up here	टेक्स्ट, लिंक, चित्र या फ़ाइलें कॉपी करें, वे यहाँ दिखेंगे
 Copy the ICS link, then press Paste link.	ICS लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
-Copy without pasting	पेस्ट किए बिना कॉपी करें
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't be opened	खोला नहीं जा सका
 Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके अपने वॉलपेपर की कॉपी नहीं रखी जा सकी, इसलिए कुछ नहीं बदला गया
@@ -303,6 +302,7 @@ Next: {}	अगला: {}
 Night light	रात्रि प्रकाश
 Night light can't be changed on this Windows build	इस Windows बिल्ड पर रात्रि प्रकाश नहीं बदला जा सकता
 No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
+No app has that name.	इस नाम का कोई ऐप नहीं है।
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
 No lyrics for this track	इस गाने के बोल नहीं हैं
@@ -443,6 +443,7 @@ Screenshot	स्क्रीनशॉट
 Screenshot key	स्क्रीनशॉट कुंजी
 Screenshot taken	स्क्रीनशॉट लिया गया
 Search	खोज
+Search apps	ऐप्स खोजें
 Search key	खोज कुंजी
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
