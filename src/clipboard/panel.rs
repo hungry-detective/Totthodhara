@@ -95,6 +95,20 @@ pub fn relative_time(now_ms: i64, at_ms: i64) -> String {
 }
 
 /// Keeps the strip's scroll offset between the first and last card.
+/// Tiles in the clipboard window's gallery: three a row, a little wider
+/// than tall, as the wallpapers are.
+const TILE_GAP: f32 = 8.0;
+const TILE_COLS: usize = 3;
+
+/// `n` tiles in rows of three across `w`; their rectangles and how tall it all is.
+pub fn tiles(n: usize, w: f32, gap: f32) -> (Vec<RectF>, f32) {
+    let tw = ((w - gap * (TILE_COLS - 1) as f32) / TILE_COLS as f32).floor();
+    let th = (tw * 0.8).round();
+    let rects: Vec<RectF> = (0..n).map(|i| RectF { x: (i % TILE_COLS) as f32 * (tw + gap), y: (i / TILE_COLS) as f32 * (th + gap), w: tw, h: th }).collect();
+    let rows = n.div_ceil(TILE_COLS);
+    (rects, (rows as f32 * (th + gap) - gap).max(0.0))
+}
+
 /// Narrower than this, the panel lays its cards out as a grid (DIP).
 const GRID_UNDER: f32 = 600.0;
 
@@ -354,6 +368,17 @@ impl ClipPanel {
     }
 
     fn draw_head(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
+        let x = self.draw_tabs(p, r, hits);
+        let search_x = self.draw_tools(p, r, hits);
+        if self.paused {
+            let theme = p.theme.clone();
+            let note = RectF { x: x + 6.0, w: search_x - x - 12.0, ..r };
+            p.text(tr("Paused"), note, &TextStyle { size: 11.0, weight: 600, color: theme.accent, ..TextStyle::default() });
+        }
+    }
+
+    /// The kinds to show, from the left of `r`; where they end.
+    fn draw_tabs(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) -> f32 {
         let theme = p.theme.clone();
         let mut x = r.x;
         for (label, kind) in TABS {
@@ -375,7 +400,12 @@ impl ClipPanel {
             hits.push(HitRegion { rect: pill, action: Action::Clip(ClipAction::Tab(kind)), drag: false });
             x += w + 2.0;
         }
-        // Right side: pause, clear, search.
+        x
+    }
+
+    /// Search, pause and clear, from the right of `r`; where the search starts.
+    fn draw_tools(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) -> f32 {
+        let theme = p.theme.clone();
         let right = r.x + r.w;
         let armed = clear_confirmed(self.clear_armed, tick_ms());
         let clear = if armed {
@@ -396,16 +426,113 @@ impl ClipPanel {
         let (g, c) = if self.paused { (GLYPH_RECORD, theme.accent) } else { (GLYPH_PAUSE, theme.subtext) };
         p.icon(g, pause, 12.0, c);
         hits.push(HitRegion { rect: pause, action: Action::Clip(ClipAction::TogglePause), drag: false });
-        let search = RectF { x: pause.x - 6.0 - SEARCH_W, y: r.y, w: SEARCH_W, h: r.h };
+        let sw = SEARCH_W.min(pause.x - 6.0 - r.x).max(60.0);
+        let search = RectF { x: pause.x - 6.0 - sw, y: r.y, w: sw, h: r.h };
         p.round_rect(search, r.h / 2.0, faint(theme.text, if self.search.active() { 0x24 } else { 0x14 }));
         p.icon(GLYPH_SEARCH, RectF { x: search.x + 6.0, w: 18.0, ..search }, 11.0, theme.subtext);
         let field = RectF { x: search.x + 26.0, w: search.w - 32.0, ..search };
         self.search.draw(p, field, tr("Search"), 12.0);
         hits.push(HitRegion { rect: search, action: Action::Clip(ClipAction::FocusSearch), drag: false });
-        if self.paused {
-            let note = RectF { x: x + 6.0, w: search.x - x - 12.0, ..r };
-            p.text(tr("Paused"), note, &TextStyle { size: 11.0, weight: 600, color: theme.accent, ..TextStyle::default() });
+        search.x
+    }
+
+    /// A gallery of tiles, three to a row, scrolled up and down.
+    fn draw_gallery(&mut self, p: &mut Painter, view: RectF, shown: &[ClipItem], hits: &mut Vec<HitRegion>) {
+        let (rects, total) = tiles(shown.len(), view.w, TILE_GAP);
+        self.scroll = self.scroll.clamp(0.0, (total - view.h).max(0.0));
+        let now = now_unix_ms();
+        p.push_clip(view);
+        for (it, r) in shown.iter().zip(&rects) {
+            let r = RectF { x: view.x + r.x, y: view.y + r.y - self.scroll, ..*r };
+            if r.y + r.h < view.y || r.y > view.y + view.h {
+                continue;
+            }
+            self.draw_tile(p, r, it, now, hits);
         }
+        p.pop_clip();
+        hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < view.y || overlaps(h.rect, view));
+    }
+
+    /// One tile: a picture filling it with its age over it, or the words
+    /// from the top; pin and delete at the bottom right.
+    fn draw_tile(&self, p: &mut Painter, r: RectF, it: &ClipItem, now: i64, hits: &mut Vec<HitRegion>) {
+        let theme = p.theme.clone();
+        const R: f32 = 10.0;
+        const FOOT: f32 = 22.0;
+        let white = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
+        let picture = match (it.kind, self.thumbs.get(&it.id)) {
+            (ClipKind::Image, Some(b)) => Some(b),
+            _ => None,
+        };
+        p.round_rect(r, R, faint(theme.text, 0x12));
+        hits.push(HitRegion { rect: RectF { h: r.h - FOOT, ..r }, action: Action::Clip(ClipAction::Copy(it.id)), drag: false });
+        let body = RectF { x: r.x + 8.0, y: r.y + 7.0, w: r.w - 16.0, h: r.h - FOOT - 9.0 };
+        match it.kind {
+            ClipKind::Image => match picture {
+                Some(b) => p.image(b, r, R),
+                None => p.icon(GLYPH_IMAGE, body, 20.0, theme.subtext),
+            },
+            ClipKind::Text | ClipKind::Link if it.private => {
+                p.icon(GLYPH_LOCK, RectF { w: 18.0, h: 18.0, ..body }, 13.0, theme.accent);
+                let dots = TextStyle { size: 14.0, weight: 700, color: theme.text, ..TextStyle::default() };
+                p.text(&"\u{2022}".repeat(8), RectF { y: body.y + 22.0, h: 20.0, ..body }, &dots);
+            }
+            ClipKind::Text => {
+                let st = TextStyle { size: 11.5, color: theme.text, ellipsis: false, ..TextStyle::default() };
+                let t: String = it.text.as_deref().unwrap_or("").chars().take(300).collect();
+                if let Some(l) = p.lines(t.trim(), body.w, &st) {
+                    p.push_clip(body);
+                    p.draw_lines(&l, body.x, body.y, theme.text);
+                    p.pop_clip();
+                }
+            }
+            ClipKind::Link => {
+                let url = it.text.as_deref().unwrap_or("").trim();
+                p.icon(GLYPH_LINK, RectF { w: 16.0, h: 16.0, ..body }, 12.0, theme.accent);
+                let host = TextStyle { size: 12.0, weight: 700, color: theme.text, ..TextStyle::default() };
+                p.text(link_host(url), RectF { y: body.y + 20.0, h: 17.0, ..body }, &host);
+                let st = TextStyle { size: 10.5, color: theme.accent, ellipsis: false, ..TextStyle::default() };
+                if let Some(l) = p.lines(url, body.w, &st) {
+                    let rest = RectF { y: body.y + 39.0, h: (body.h - 39.0).max(0.0), ..body };
+                    p.push_clip(rest);
+                    p.draw_lines(&l, rest.x, rest.y, theme.accent);
+                    p.pop_clip();
+                }
+            }
+            ClipKind::Files => {
+                let icon = RectF { x: body.x, y: body.y, w: 28.0, h: 28.0 };
+                match self.thumbs.get(&it.id) {
+                    Some(b) => p.image(b, icon, 0.0),
+                    None => p.icon(GLYPH_FILES, icon, 20.0, theme.accent),
+                }
+                let first = it.files.first().map_or("", |f| file_name(f));
+                let name = TextStyle { size: 11.5, weight: 600, color: theme.text, ..TextStyle::default() };
+                p.text(first, RectF { y: body.y + 32.0, h: 16.0, ..body }, &name);
+                if it.files.len() > 1 {
+                    let st = TextStyle { size: 10.5, color: theme.subtext, ..TextStyle::default() };
+                    p.text(&trf("+{} more", &[&(it.files.len() - 1)]), RectF { y: body.y + 49.0, h: 14.0, ..body }, &st);
+                }
+            }
+        }
+        // The foot: age at the left, pin and delete at the right. Over a
+        // picture: white, on a dark shade, as the wallpapers' names are.
+        let foot = RectF { x: r.x + 8.0, y: r.y + r.h - FOOT, w: r.w - 12.0, h: FOOT - 2.0 };
+        let on_pic = picture.is_some();
+        if on_pic {
+            p.push_clip(RectF { y: r.y + r.h - FOOT - 6.0, h: FOOT + 6.0, ..r });
+            p.round_rect(r, R, Rgba(0, 0, 0, 0x70));
+            p.pop_clip();
+        }
+        let ink = if on_pic { white } else { theme.subtext };
+        let age = TextStyle { size: 10.5, weight: 600, color: if on_pic { white } else { theme.subtext }, ..TextStyle::default() };
+        p.text(&relative_time(now, it.at_ms), RectF { w: 50.0, ..foot }, &age);
+        let del = RectF { x: foot.x + foot.w - 20.0, w: 20.0, ..foot };
+        p.icon(GLYPH_DELETE, del, 10.5, ink);
+        hits.push(HitRegion { rect: del, action: Action::Clip(ClipAction::Delete(it.id)), drag: false });
+        let pin = RectF { x: del.x - 21.0, ..del };
+        let (g, c) = if it.pinned { (GLYPH_PINNED, theme.accent) } else { (GLYPH_PIN, ink) };
+        p.icon(g, pin, 10.5, c);
+        hits.push(HitRegion { rect: pin, action: Action::Clip(ClipAction::Pin(it.id, !it.pinned)), drag: false });
     }
 
     fn draw_card(&self, p: &mut Painter, r: RectF, it: &ClipItem, now: i64, hits: &mut Vec<HitRegion>) {
@@ -599,6 +726,24 @@ impl Panel for ClipPanel {
         hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < strip.y || overlaps(h.rect, strip));
     }
 
+    fn draw_window(&mut self, p: &mut Painter, head: RectF, area: RectF, hits: &mut Vec<HitRegion>) {
+        // Search, pause and clear in the title row; the kinds under it.
+        self.draw_tools(p, head, hits);
+        let tabs = RectF { h: HEAD_H, ..area };
+        let x = self.draw_tabs(p, tabs, hits);
+        if self.paused {
+            let theme = p.theme.clone();
+            p.text(tr("Paused"), RectF { x: x + 6.0, w: tabs.x + tabs.w - x - 6.0, ..tabs }, &TextStyle { size: 11.0, weight: 600, color: theme.accent, ..TextStyle::default() });
+        }
+        let view = RectF { y: area.y + HEAD_H + 8.0, h: area.h - HEAD_H - 8.0, ..area };
+        let shown: Vec<ClipItem> = self.store.search(&self.search.text, self.tab).into_iter().cloned().collect();
+        if shown.is_empty() {
+            self.draw_empty(p, view);
+            return;
+        }
+        self.draw_gallery(p, view, &shown, hits);
+    }
+
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Clip(a) = a else { return false };
         match a {
@@ -783,6 +928,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_gallery_puts_three_tiles_in_a_row() {
+        let (r, total) = tiles(4, 380.0, 8.0);
+        assert_eq!((r[0].x, r[1].x, r[2].x), (0.0, r[0].w + 8.0, 2.0 * (r[0].w + 8.0)));
+        assert!(r[2].x + r[2].w <= 380.0);
+        assert_eq!((r[3].x, r[3].y), (0.0, r[0].h + 8.0));
+        assert_eq!(total, 2.0 * r[0].h + 8.0);
+        assert_eq!(tiles(0, 380.0, 8.0).1, 0.0);
+    }
+
+    #[test]
     fn the_grid_fills_the_shorter_column_and_pictures_span_both() {
         let (r, total) = grid(&[(100.0, false), (40.0, false), (30.0, false), (80.0, true), (20.0, false)], 410.0, 10.0);
         assert_eq!((r[0].x, r[0].y), (0.0, 0.0));
@@ -844,6 +999,35 @@ mod tests {
         shot::tab(PanelId::Clipboard, |p, area, hits| {
             c.thumbs.insert(2, shot::landscape(p, 320, 200, 1));
             c.draw(p, area, hits);
+        });
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_clipboard_window() {
+        use crate::clipbar::board;
+        use crate::ui::painter::shot;
+        let now = now_unix_ms();
+        let item = |id: u64, kind, text: &str, ago: i64| ClipItem { id, kind, text: Some(text.into()), files: Vec::new(), image_file: None, pinned: false, at_ms: now - ago * 60_000, private: false, app: None };
+        let mut c = ClipPanel::new();
+        c.store = ClipStore::new(50);
+        c.store.items = vec![
+            ClipItem { text: None, image_file: Some("x".into()), ..item(1, ClipKind::Image, "", 1) },
+            item(2, ClipKind::Text, "Bread, olive oil, tomatoes and two lemons for Friday", 3),
+            item(3, ClipKind::Link, "https://github.com/hungry-detective/Totthodhara", 14),
+            ClipItem { text: None, image_file: Some("y".into()), ..item(4, ClipKind::Image, "", 20) },
+            ClipItem { text: None, files: vec!["D:\\Trip\\Plan.pdf".into()], ..item(5, ClipKind::Files, "", 50) },
+            item(6, ClipKind::Text, "The train leaves at 9:42 from platform 3", 200),
+        ];
+        let theme = crate::config::Theme::default();
+        shot::take("clipboard_window", board::W as u32, board::H as u32, |p| {
+            c.thumbs.insert(1, shot::landscape(p, 320, 200, 1));
+            c.thumbs.insert(4, shot::landscape(p, 320, 200, 2));
+            let title = "Clipboard";
+            board::draw_head(p, board::W, &theme, title, false);
+            let tw = p.text_width(title, &TextStyle { size: 14.0, weight: 600, ..TextStyle::default() }).ceil();
+            let mut hits = Vec::new();
+            c.draw_window(p, board::head_room(board::W, tw), board::body(board::W, board::H), &mut hits);
         });
     }
 }

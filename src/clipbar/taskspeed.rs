@@ -187,7 +187,8 @@ impl TaskSpeed {
         let theme = Theme { text: ink, ..Theme::default() };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, cache, &theme, self.scale, |p| {
             let st = TextStyle { size: TEXT, weight: 600, color: ink, mono: true, align: Align::Right, ..TextStyle::default() };
-            let line = TEXT + 4.0;
+            // The two lines close together, with room above and below.
+            let line = TEXT + 1.5;
             let top = (h - 2.0 * line) / 2.0;
             p.text(top_line, RectF { x: 0.0, y: top, w: w - 4.0, h: line }, &st);
             p.text(bottom_line, RectF { x: 0.0, y: top + line, w: w - 4.0, h: line }, &st);

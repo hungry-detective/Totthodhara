@@ -27,8 +27,8 @@ use crate::ui::painter::{Painter, TextStyle};
 const CLASS: PCWSTR = w!("TotthodharaClipboardWindow");
 
 /// Sizes (DIP).
-pub const W: f32 = 440.0;
-pub const H: f32 = 430.0;
+pub const W: f32 = 400.0;
+pub const H: f32 = 440.0;
 const RADIUS: f32 = 14.0;
 pub const HEAD_H: f32 = 40.0;
 const PAD: f32 = 10.0;
@@ -53,7 +53,15 @@ pub fn place(anchor: RectI, work: RectI, scale: f32) -> RectI {
 
 /// The part under the title where the clipboard tab draws (DIP).
 pub fn body(w: f32, h: f32) -> RectF {
-    RectF { x: PAD, y: HEAD_H, w: w - 2.0 * PAD, h: h - HEAD_H - PAD }
+    RectF { x: PAD, y: HEAD_H + 2.0, w: w - 2.0 * PAD, h: h - HEAD_H - 2.0 - PAD }
+}
+
+/// The room in the title row after the title and before the ×, for the
+/// panel's own tools (DIP).
+pub fn head_room(w: f32, title_w: f32) -> RectF {
+    let x = PAD + 32.0 + title_w + 12.0;
+    let h = 26.0;
+    RectF { x, y: (HEAD_H - h) / 2.0 + 2.0, w: (close_rect(w).x - 8.0 - x).max(0.0), h }
 }
 
 /// The × at the top right (DIP).

@@ -525,9 +525,11 @@ impl App {
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = crate::ui::painter::draw_on(b.surface(), &self.dev.dwrite, &self.text, &theme, b.scale, |p| {
-            crate::clipbar::board::draw_head(p, w, &theme, tr("Clipboard"), over);
+            let title = tr("Clipboard");
+            crate::clipbar::board::draw_head(p, w, &theme, title, over);
+            let title_w = p.text_width(title, &crate::ui::painter::TextStyle { size: 14.0, weight: 600, ..Default::default() }).ceil();
             if let Some(cp) = panels.iter_mut().find(|p| p.id() == PanelId::Clipboard) {
-                cp.draw(p, crate::clipbar::board::body(w, h), &mut hits);
+                cp.draw_window(p, crate::clipbar::board::head_room(w, title_w), crate::clipbar::board::body(w, h), &mut hits);
             }
         });
         if let Err(e) = res {
@@ -600,6 +602,15 @@ impl App {
                 b.over_close = false;
                 b.press = None;
                 self.draw_board();
+            }
+            // The title row away from its buttons moves the window.
+            WM_LBUTTONDOWN if !on_close && y < crate::clipbar::board::HEAD_H && crate::ui::hit::hit_test(&b.hits, x, y).is_none() => {
+                b.press = None;
+                let h = b.hwnd;
+                unsafe {
+                    let _ = windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture();
+                    let _ = windows::Win32::UI::WindowsAndMessaging::PostMessageW(Some(h), 0x00A1, WPARAM(2), LPARAM(0));
+                }
             }
             WM_LBUTTONDOWN => {
                 b.press = (!on_close).then(|| crate::ui::hit::hit_test(&b.hits, x, y).and_then(|h| crate::ui::hit::drag_out(&h.action)).map(|a| (x, y, a))).flatten();

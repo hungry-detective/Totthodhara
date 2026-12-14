@@ -161,6 +161,13 @@ pub trait Panel {
     fn on_open(&mut self, ctx: &mut Ctx);
     fn on_close(&mut self, ctx: &mut Ctx);
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>);
+
+    /// Drawn in a window of its own: `head` is the room left in the
+    /// window's title row, `area` the rest.
+    fn draw_window(&mut self, p: &mut Painter, head: RectF, area: RectF, hits: &mut Vec<HitRegion>) {
+        let _ = head;
+        self.draw(p, area, hits);
+    }
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool;
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool;
     fn strip_indicator(&self) -> Option<StripIndicator> {
