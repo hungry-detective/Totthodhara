@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{LiveFit, SpeedOn, Backdrop, Rgba, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -39,6 +39,8 @@ pub enum Control {
     Muted,
     /// Data folder path and buttons.
     DataFolder,
+    /// The live wallpaper's video or picture, and buttons to choose it.
+    LiveFile,
     /// The version, whether there is a newer one, and a button.
     Updates,
     /// Calendars followed by their link, and how to add one.
@@ -82,6 +84,7 @@ impl Control {
                 | Control::Muted
                 | Control::Skipped
                 | Control::DataFolder
+                | Control::LiveFile
                 | Control::Updates
                 | Control::Calendars
                 | Control::Language
@@ -259,169 +262,58 @@ pub fn pages() -> Vec<Page> {
             ],
         },
         Page {
-            title: k!("Taskbar"),
-            glyph: '\u{E75B}',
-            subtitle: k!("Totthodhara's own dock"),
+            title: k!("Shelf bar"),
+            glyph: '\u{E8A1}',
+            subtitle: k!("The bar above Windows' taskbar: what you copied, meters and clocks"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
+                row(k!("Show the shelf bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
+                row(k!("Height"), k!("How tall the bar is"), slider("shelf_bar", "height", 32.0, 64.0, 2.0, "", |c| c.shelf_bar.height_dip())),
+                row(k!("Items on the bar"), k!("The newest copies; the clipboard window has them all"), slider("shelf_bar", "cards", 5.0, 100.0, 5.0, "", |c| c.shelf_bar.cards.clamp(5, 100) as f32)),
+                row(k!("Drop zone while dragging"), k!("Drag files, pictures or text and a place to drop them shows above the bar"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
+                row(k!("Processor and memory"), k!("How busy the PC is, at the left"), toggle("shelf_bar", "meters", |c| c.shelf_bar.meters)).apart(),
+                row(k!("Network speed"), k!("Download and upload, every second"), toggle("shelf_bar", "network", |c| c.shelf_bar.network)),
                 row(
-                    k!("Use Totthodhara's taskbar"),
-                    k!("Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar."),
-                    toggle("taskbar", "enabled", |c| c.taskbar.enabled),
-                ),
-                row(
-                    k!("Shape"),
-                    k!("Hang from the edge like the notch, or float above it"),
+                    k!("Network speed shows on"),
+                    k!("Or drag it from one to the other"),
                     Control::Choice {
-                        table: "taskbar",
-                        key: "shape",
-                        options: &[("notch", k!("Notch")), ("island", k!("Island"))],
-                        get: |c| match c.taskbar.shape {
-                            BarShape::Notch => "notch",
-                            BarShape::Island => "island",
-                        },
-                    },
-                ).apart(),
-                row(
-                    k!("Length"),
-                    k!("Fitted to its apps, or along the whole edge like Windows' taskbar"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "width",
-                        options: &[("fit", k!("Fit")), ("full", k!("Full width")), ("maximized", k!("Full over maximised windows"))],
-                        get: |c| match c.taskbar.width {
-                            BarWidth::Fit => "fit",
-                            BarWidth::Full => "full",
-                            BarWidth::Maximized => "maximized",
+                        table: "shelf_bar",
+                        key: "speed_on",
+                        options: &[("shelf", k!("The shelf bar")), ("taskbar", k!("Windows' taskbar"))],
+                        get: |c| match c.shelf_bar.speed_on {
+                            SpeedOn::Shelf => "shelf",
+                            SpeedOn::Taskbar => "taskbar",
                         },
                     },
                 ),
+            ],
+        },
+        Page {
+            title: k!("Live wallpaper"),
+            glyph: '\u{E714}',
+            subtitle: k!("A video or picture behind the desktop icons"),
+            colour: Rgba(0x8A, 0x3F, 0xFC, 0xFF),
+            rows: vec![
+                row(k!("Live wallpaper"), k!("Plays behind the icons; quitting brings your wallpaper back"), toggle("live_wallpaper", "enabled", |c| c.live_wallpaper.enabled)),
+                row(k!("Video or picture"), k!("MP4, MOV, WebM, AVI, WMV, or a picture or GIF"), Control::LiveFile),
                 row(
-                    k!("Side"),
-                    k!("The dock sits in the middle of this edge"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "edge",
-                        options: &[("auto", k!("Same as Windows")), ("bottom", k!("Bottom")), ("left", k!("Left")), ("right", k!("Right")), ("top", k!("Top"))],
-                        get: |c| match c.taskbar.edge {
-                            BarEdge::Auto => "auto",
-                            BarEdge::Bottom => "bottom",
-                            BarEdge::Left => "left",
-                            BarEdge::Right => "right",
-                            BarEdge::Top => "top",
-                        },
-                    },
-                ),
-                row(
-                    k!("Auto-hide"),
-                    k!("Push the pointer against the edge to bring the dock back"),
-                    toggle("taskbar", "autohide", |c| c.taskbar.hiding() != BarHide::Off),
-                ).apart(),
-                row(
-                    k!("Hide the dock"),
-                    k!("With Auto-hide on"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "hide",
-                        options: &[("maximized", k!("Over maximised windows")), ("always", k!("Always"))],
-                        get: |c| match c.taskbar.hide {
-                            BarHide::Always => "always",
-                            BarHide::Maximized | BarHide::Off => "maximized",
-                        },
-                    },
-                ),
-                row(k!("Windows go under the dock"), k!("With Auto-hide off: maximised windows fill the screen"), toggle("taskbar", "under", |c| c.taskbar.under)),
-                row(
-                    k!("Screens"),
+                    k!("Fit"),
                     "",
                     Control::Choice {
-                        table: "taskbar",
-                        key: "monitors",
-                        options: &[("all", k!("Every screen")), ("primary", k!("Main screen"))],
-                        get: |c| match c.taskbar.monitors {
-                            BarMonitors::All => "all",
-                            BarMonitors::Primary => "primary",
-                        },
-                    },
-                ).apart(),
-                row(
-                    k!("Apps on each screen"),
-                    k!("With more than one screen"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "apps",
-                        options: &[("all", k!("All apps")), ("screen", k!("Only that screen's"))],
-                        get: |c| match c.taskbar.apps {
-                            BarApps::All => "all",
-                            BarApps::Screen => "screen",
+                        table: "live_wallpaper",
+                        key: "fit",
+                        options: &[("fill", k!("Fill")), ("fit", k!("Fit")), ("stretch", k!("Stretch"))],
+                        get: |c| match c.live_wallpaper.fit {
+                            LiveFit::Fill => "fill",
+                            LiveFit::Fit => "fit",
+                            LiveFit::Stretch => "stretch",
                         },
                     },
                 ),
-                row(k!("Unread badges"), k!("Counts an app's new notifications on its icon"), toggle("taskbar", "badges", |c| c.taskbar.badges)).apart(),
-                row(
-                    k!("Start button"),
-                    k!("The Windows logo in your accent colour, or in Windows' blue"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "start_logo",
-                        options: &[("accent", k!("Accent colour")), ("windows", k!("Windows blue"))],
-                        get: |c| if c.taskbar.start_logo == StartLogo::Windows { "windows" } else { "accent" },
-                    },
-                ),
-                row(k!("Start on the dock"), k!("Off: the Windows key still opens Start"), toggle("taskbar", "start", |c| c.taskbar.start)),
-                row(k!("Search on the dock"), k!("Opens Windows' search"), toggle("taskbar", "search", |c| c.taskbar.search)),
-                row(k!("Microphone on the dock"), k!("Shows when it's muted or in use; a click opens its settings"), toggle("taskbar", "mic", |c| c.taskbar.mic)),
-                row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
-                row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),
-                row(k!("Sound on the dock"), k!("Its level; a click opens the volume, the wheel over it turns it"), toggle("taskbar", "sound", |c| c.taskbar.sound)),
-                row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),
-                row(
-                    k!("Battery opens"),
-                    k!("Totthodhara's controls on the island, or Windows' quick settings"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "battery",
-                        options: &[("island", k!("Island")), ("windows", k!("Windows"))],
-                        get: |c| if c.taskbar.battery == BatteryOpens::Windows { "windows" } else { "island" },
-                    },
-                ),
-                row(
-                    k!("Quick settings button"),
-                    k!("Volume, Wi-Fi and more in one click"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "quick",
-                        options: &[("auto", k!("Desktop PCs only")), ("always", k!("Always")), ("never", k!("Never"))],
-                        get: |c| match c.taskbar.quick {
-                            QuickButton::Auto => "auto",
-                            QuickButton::Always => "always",
-                            QuickButton::Never => "never",
-                        },
-                    },
-                ),
-                row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
-                row(k!("Volume with the wheel"), k!("Scroll over the dock to turn the volume"), toggle("taskbar", "wheel_volume", |c| c.taskbar.wheel_volume)),
-                row(k!("Show desktop"), k!("A thin strip at the end of the dock"), toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
-                row(k!("Line on Show desktop"), k!("Without it, the strip lights up only under the pointer"), toggle("taskbar", "desktop_line", |c| c.taskbar.desktop_line)),
-                row(k!("Icon zoom"), k!("Icons grow under the pointer"), toggle("taskbar", "zoom", |c| c.taskbar.zoom)).apart(),
-                row(k!("Split into sections"), k!("Start, apps, tray and clock each on a background of their own"), toggle("taskbar", "split", |c| c.taskbar.split)),
-                row(
-                    k!("Animation speed"),
-                    k!("How fast the dock moves"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "speed",
-                        options: &[("calm", k!("Calm")), ("normal", k!("Normal")), ("quick", k!("Quick"))],
-                        get: |c| match c.taskbar.speed {
-                            BarSpeed::Calm => "calm",
-                            BarSpeed::Normal => "normal",
-                            BarSpeed::Quick => "quick",
-                        },
-                    },
-                ),
-                row(k!("Size"), k!("How thick the dock is"), slider("taskbar", "height", 24.0, 72.0, 2.0, "", |c| c.taskbar.height_dip())),
-                row(k!("Icon size"), k!("How large the app icons are"), slider("taskbar", "icons", 100.0, 150.0, 10.0, "%", |c| c.taskbar.icons.clamp(100.0, 150.0))),
-                row(k!("Gap from edge"), k!("Space between an island dock and the screen edge"), slider("taskbar", "gap", 0.0, 24.0, 1.0, "", |c| c.taskbar.gap.clamp(0.0, 24.0))),
+                row(k!("Mute"), k!("A video's sound"), toggle("live_wallpaper", "mute", |c| c.live_wallpaper.mute)).apart(),
+                row(k!("Volume"), "", slider("live_wallpaper", "volume", 0.0, 100.0, 5.0, "%", |c| c.live_wallpaper.volume)),
+                row(k!("Pause behind full windows"), k!("While a fullscreen or maximised window covers it"), toggle("live_wallpaper", "pause_fullscreen", |c| c.live_wallpaper.pause_fullscreen)).apart(),
+                row(k!("Pause on battery saver"), "", toggle("live_wallpaper", "pause_battery_saver", |c| c.live_wallpaper.pause_battery_saver)),
             ],
         },
         Page {
@@ -481,13 +373,13 @@ pub fn pages() -> Vec<Page> {
                 .collect(),
         },
         Page {
-            title: k!("AI"),
-            glyph: '\u{E99A}',
-            subtitle: k!("Which assistants the AI tab shows"),
+            title: k!("Apps"),
+            glyph: '\u{E71D}',
+            subtitle: k!("The apps the island's Apps tab starts"),
             colour: Rgba(0x6E, 0x5B, 0xF0, 0xFF),
             rows: vec![
-                row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
-                row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
+                row(k!("Your apps"), k!("× takes one away"), Control::AiAssistants),
+                row(k!("Add apps"), k!("Any app on this PC, a program you pick, or a website"), Control::AiAdd),
             ],
         },
         Page {
@@ -607,22 +499,20 @@ mod tests {
     }
 
     #[test]
-    fn taskbar_page_edits_the_taskbar_section() {
-        let page = pages().into_iter().find(|p| p.title == "Taskbar").expect("Taskbar page");
+    fn shelf_bar_page_edits_the_shelf_bar_section() {
+        let page = pages().into_iter().find(|p| p.title == "Shelf bar").expect("Shelf bar page");
         let keys: Vec<&str> = page
             .rows
             .iter()
             .filter_map(|r| match r.control {
-                Control::Toggle { table: "taskbar", key, .. }
-                | Control::Choice { table: "taskbar", key, .. }
-                | Control::Slider { table: "taskbar", key, .. } => Some(key),
+                Control::Toggle { table: "shelf_bar", key, .. }
+                | Control::Choice { table: "shelf_bar", key, .. }
+                | Control::Slider { table: "shelf_bar", key, .. } => Some(key),
                 _ => None,
             })
             .collect();
-        assert_eq!(
-            keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "split", "speed", "height", "icons", "gap"]
-        );
+        assert_eq!(keys, ["enabled", "height", "cards", "drop_zone", "meters", "network", "speed_on"]);
+        assert!(pages().iter().all(|p| p.title != "Taskbar"), "the dock was taken out");
     }
 
     #[test]

@@ -21,12 +21,12 @@ use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
 /// This copy lives only on its owner's PC: it never looks online for
-/// updates (PixelPerch's feed would replace it with PixelPerch).
+/// updates.
 pub const OFF: bool = true;
 
 pub const PAGE: &str = "https://github.com/hungry-detective/Totthodhara";
-/// Where people can support the project with a coffee or a monthly amount.
-pub const SPONSOR: &str = "https://github.com/sponsors/Rover1218";
+/// Who makes it, as shown in About and Windows' list of apps.
+pub const MAKER: &str = "hungry-detective";
 /// Where the newest release keeps its files. Set while building to try
 /// updates without GitHub.
 const FEED: &str = match option_env!("TOTTHODHARA_FEED") {

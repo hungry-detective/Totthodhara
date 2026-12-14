@@ -56,6 +56,8 @@ mod shelf_host;
 
 const TIMER_COLLAPSE: usize = 1;
 const TIMER_POLL: usize = 2;
+/// Once a second while the live wallpaper is on: pause or play.
+const TIMER_LIVE: usize = 44;
 const TIMER_POPUP: usize = 3;
 /// Twice a second while the open panel shows something that moves (seek bar, lyrics).
 const TIMER_TICK: usize = 4;
@@ -204,6 +206,8 @@ pub struct App {
     mutex: HANDLE,
     /// Totthodhara's shelf bar (`clipbar`).
     shelf: shelf_host::ShelfState,
+    /// The live wallpaper, while on.
+    live: Option<crate::livewall::LiveWall>,
     /// The closed island takes clicks: the pointer is on a music button.
     live_click: bool,
 }
@@ -439,6 +443,7 @@ impl App {
             taskbar_created,
             mutex,
             shelf: Default::default(),
+            live: None,
             live_click: false,
         };
         app.resize_content()?;
@@ -458,6 +463,7 @@ impl App {
         }
         app.import_v2_settings();
         app.sync_shelf_bar();
+        app.sync_live_wallpaper();
         app.apply_autostart();
         app.look_at_wallpaper(false);
         match update::finish() {
@@ -1238,6 +1244,48 @@ impl App {
         }
     }
 
+    /// Starts, changes or ends the live wallpaper as the config says.
+    fn sync_live_wallpaper(&mut self) {
+        let cfg = self.cfg.current.live_wallpaper.clone();
+        let want = cfg.enabled && !cfg.file.is_empty();
+        if !want {
+            if self.live.take().is_some() {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_LIVE);
+                }
+            }
+            return;
+        }
+        if let Some(l) = &self.live {
+            if l.file == cfg.file && l.fit == cfg.fit {
+                l.set_sound(cfg.mute, cfg.volume);
+                return;
+            }
+            self.live = None;
+        }
+        match crate::livewall::LiveWall::start(&self.dev, &cfg) {
+            Ok(l) => {
+                self.live = Some(l);
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_LIVE, 1000, None);
+                }
+            }
+            Err(e) => log::debug(&format!("live wallpaper: {e}")),
+        }
+    }
+
+    fn watch_live_wallpaper(&mut self) {
+        let Some(l) = &mut self.live else { return };
+        if !l.attached() {
+            self.live = None;
+            self.sync_live_wallpaper();
+            return;
+        }
+        let screens: Vec<crate::layout::RectI> = crate::monitors::enumerate().into_iter().map(|m| m.rect).collect();
+        let seen = crate::livewall::pause::look(&screens);
+        l.set_paused(crate::livewall::pause::paused(seen, &self.cfg.current.live_wallpaper));
+    }
+
     pub fn on_event(&mut self, e: AppEvent) {
         taskbar::on_event(&e);
         // The Quick Controls tab shows these too.
@@ -1248,6 +1296,7 @@ impl App {
             AppEvent::ConfigChanged => self.reload_config(),
             AppEvent::Meters(m) => self.on_meters(m),
             AppEvent::ShelfBarDrop(files, text) => self.clip_action(crate::clipboard::panel::ClipAction::Keep(files, text)),
+            AppEvent::DropZone(news) => self.on_zone_news(news),
             AppEvent::WorkArea => {
                 self.place_shelf_bar();
                 self.follow_work_area();
@@ -1258,6 +1307,10 @@ impl App {
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
             AppEvent::CloseIsland => self.collapse(),
+            AppEvent::OpenSettings => {
+                self.collapse();
+                self.open_settings();
+            }
             AppEvent::Tool(n) => {
                 self.on_tool(&n);
                 self.route_to_panels(&AppEvent::Tool(n));
@@ -1412,6 +1465,7 @@ impl App {
         let cfg = &self.cfg.current;
         taskbar::sync(cfg, &self.dev, &self.tx);
         self.sync_shelf_bar();
+        self.sync_live_wallpaper();
         let cfg = &self.cfg.current;
         let new_order = panel_ids(cfg);
         let old_order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
@@ -1538,6 +1592,7 @@ impl App {
         if unsafe { GetCursorPos(&mut pt) }.is_err() {
             return;
         }
+        self.feel_for_shake(pt);
         if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
             return;
         }
@@ -1825,6 +1880,10 @@ impl App {
                 self.redraw_shelf_bar();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_ZONE => {
+                self.watch_drop_zone();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == shelf_host::TIMER_PEEK_WATCH => {
                 self.watch_shelf_peek();
                 Some(LRESULT(0))
@@ -1833,11 +1892,17 @@ impl App {
                 self.show_shelf_peek();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == TIMER_LIVE => {
+                self.watch_live_wallpaper();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == shelf_host::TIMER_SHELF => {
                 self.redraw_shelf_bar();
                 Some(LRESULT(0))
             }
             crate::events::WM_APP_SHELFBAR => Some(self.on_shelf_message(wparam, lparam)),
+            crate::events::WM_APP_BOARD => Some(self.on_board_message(wparam, lparam)),
+            crate::events::WM_APP_SPEED => Some(self.on_speed_message(wparam)),
             WM_CHAR if self.size == SizeClass::Expanded => {
                 let c = joined(&mut self.half_char, wparam.0 as u16);
                 if c.is_some_and(|c| self.with_active(|p, ctx| p.on_char(c, ctx))) {
@@ -2121,6 +2186,9 @@ impl App {
             }
             m if m == self.taskbar_created && m != 0 => {
                 self.tray.readd();
+                // Explorer started over: the desktop's layer is a new one.
+                self.live = None;
+                self.sync_live_wallpaper();
                 popup::osd::watch();
                 Some(LRESULT(0))
             }

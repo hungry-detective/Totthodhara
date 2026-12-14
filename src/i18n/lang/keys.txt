@@ -4,49 +4,44 @@
 1 event
 7 days
 A note before events
-A thin strip at the end of the dock
-AI
-AI apps on this PC, a website, or any program
+A video or picture behind the desktop icons
+A video's sound
 About this PC
-Accent colour
+Above Windows' taskbar; maximised windows stop at it
 Accessibility
 Activation
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
-Add your own
+Add an app
+Add apps
 Airplane mode
 All
-All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
-Always
-Animation speed
 Anime
+Any app on this PC, a program you pick, or a website
 App
 Appearance
+Apps
 Apps listed in the Task Manager tab
 Apps not kept
-Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
-Assistants
 Auto
-Auto-hide
 Automatic
 Background
-Battery opens
 Behaviour
 Black
 Bluetooth
 Bluetooth and devices
 Bluetooth devices
 Bluetooth is off
-Bottom
 Brightness
 Brightness can't be changed on this screen
+Browse…
 Built-in screen
 Busy
 CPU
@@ -61,7 +56,9 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Choose a live wallpaper
 Choose files
+Choose…
 City
 Clear
 Clear all
@@ -70,7 +67,6 @@ Clear history (keeps pinned)
 Clear sky
 Clear unpinned?
 Clear?
-Click one to show or hide it in the AI tab
 Click to add
 Clicking an item also pastes it where you were typing
 Clipboard
@@ -78,7 +74,6 @@ Clipboard history
 Clipboard history, screenshots and wallpapers
 Clipboard settings
 Clock
-Clock on the dock
 Close
 Close after leaving
 Close all windows
@@ -110,7 +105,6 @@ Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
-Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Space
@@ -124,17 +118,19 @@ Default apps
 Delete
 Delete it?
 Delete settings and history too
-Desktop PCs only
 Disconnect
 Display
-Down and up beside the icon, every second
+Download and upload, every second
 Drag all
+Drag files, pictures or text and a place to drop them shows above the bar
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
 Drives
 Drizzle
 Drop files here
+Drop here
 Drop pictures, videos or documents here
+Drop zone while dragging
 Duplicate
 Dynamic Island and dock
 Empty pill
@@ -143,15 +139,15 @@ End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Events from the calendars you use
-Every screen
+Exit
 Extend
 Fetched from LRCLIB using only the song title and artist
 File shelf
 Files
+Fill
 Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Fit
-Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
 Floating shape only
 Fog
@@ -168,12 +164,9 @@ Format JSON
 Found 1 event in {} ✓
 Found {} events in {} ✓
 From the section you switch "Daily" on for in the Wallpapers tab
-Full over maximised windows
-Full width
 GPU
 Game Mode
 Games and videos get the whole screen
-Gap from edge
 Gap from top
 General
 Get LibreOffice
@@ -183,26 +176,20 @@ GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
-Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
 Heavy rain
+Height
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
-Hide the dock
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
-How fast the dock moves
-How large the app icons are
+How busy the PC is, at the left
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How quickly the island opens and closes
-How thick the dock is
+How tall the bar is
 How thick the line is over maximised windows
-Icon size
-Icon zoom
-Icons grow under the pointer
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
@@ -214,7 +201,6 @@ Installing. Windows asks for your permission for notifications…
 Installing…
 Into Word it needs Office or LibreOffice
 Into another format
-Island
 Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be saved
@@ -222,9 +208,10 @@ It couldn't be started: {}
 It is in the AI tab already.
 It is in {}
 It starts with Windows, for this account only.
+It stays on the shelf until you drag it out
 It stays on your PC. Off in Settings, Tabs.
+Items on the bar
 Items to keep
-Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
 Join lines
@@ -239,15 +226,13 @@ Language
 Language and region
 Last: {}
 Last: {} · {}
-Left
-Length
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
 Light
-Line on Show desktop
 Links
 Live captions
+Live wallpaper
 Loading controls…
 Location
 Lock screen
@@ -257,6 +242,7 @@ Looking outside…
 Looking…
 Looking… Windows may ask for your location first
 Lyrics and colours while something plays
+MP4, MOV, WebM, AVI, WMV, or a picture or GIF
 Magnifier
 Main screen
 Make it…
@@ -268,7 +254,6 @@ Microphone
 Microphone in use
 Microphone is muted
 Microphone mute
-Microphone on the dock
 Minimal
 Mirror Windows notifications in the island
 Mobile hotspot
@@ -287,6 +272,7 @@ Move
 Multitasking
 Music
 Music buttons on the closed island
+Mute
 Muted
 Muted apps
 NET
@@ -296,9 +282,8 @@ Nearby sharing
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
 Network and internet
-Network on the dock
-Network speed always shown
-Never
+Network speed
+Network speed shows on
 New note
 New notifications drop down from the island
 New notifications from your apps show up here
@@ -307,12 +292,12 @@ Next to the original, which is unchanged
 Next: {}
 Night light
 Night light can't be changed on this Windows build
-No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
 No lyrics for this track
 No matches
+No more apps found on this PC.
 No more fit
 No networks found
 No output device
@@ -321,9 +306,10 @@ No place by that name
 No screenshot
 No sound device
 No wireless displays found
+None chosen
+None yet: add some below.
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
-Normal
 Not adjustable on this screen
 Not all converted
 Not available
@@ -335,7 +321,6 @@ Not read yet
 Not set up
 Not supported on this Windows build
 Not there now
-Notch
 Notes
 Nothing came out of that file
 Nothing copied yet
@@ -355,7 +340,6 @@ Ocean
 Of the words in the island, the dock and Settings
 Off
 Off: nothing is counted. It never leaves your PC.
-Off: the Windows key still opens Start
 Office couldn't be started
 Office couldn't convert that file
 Office took too long
@@ -366,7 +350,6 @@ On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
 Only read: Totthodhara never changes your calendar.
-Only that screen's
 Open
 Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
@@ -381,16 +364,18 @@ Open height
 Open network
 Open width
 Open {}
-Opens Windows' search
 Opens the Search tab from any app
-Or copy a website's link or a program's path, then press Paste link.
+Or drag it from one to the other
+Or pick a program, or copy a website's link and press Paste link.
 Over maximised windows
 PC screen only
 Paired
 Partly cloudy
 Paste link
 Paste on click
+Pause behind full windows
 Pause notch
+Pause on battery saver
 Paused
 Permission wasn't given
 Photos
@@ -400,6 +385,7 @@ Pin
 Pin to taskbar
 Pinned items are always kept
 Player to follow
+Plays behind the icons; quitting brings your wallpaper back
 Pop up when Windows' banners are off
 Popup time
 Popups
@@ -409,13 +395,12 @@ Preview files with Space
 Previous, play or pause, and next while music plays
 Printers and scanners
 Privacy and security
+Processor and memory
+Programs
 Project
 Project page
-Push the pointer against the edge to bring the dock back
-Quick
 Quick Controls
 Quick settings
-Quick settings button
 Quit
 RAM
 Rain
@@ -431,7 +416,6 @@ Remove duplicate lines
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
-Right
 Rose
 Same as Windows
 Saved as {}
@@ -441,14 +425,11 @@ Say Yes when Windows asks
 Screen
 Screen time
 Screen {}
-Screens
 Screenshot
 Screenshot key
 Screenshot taken
-Scroll over the dock to turn the volume
 Search
 Search key
-Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
@@ -458,6 +439,7 @@ Settings
 Settings and clipboard history live here
 Settings error
 Shape
+Shelf bar
 Show Windows taskbar
 Show Windows' taskbar
 Show desktop
@@ -465,46 +447,37 @@ Show hidden icons
 Show it
 Show notch
 Show notifications
+Show the shelf bar
 Show tray icon
 Showers
-Shown when you have more than one; a click switches
-Shows when it's muted or in use; a click opens its settings
 Shrink to a thin line so it never covers tabs
-Side
 Sign-in options
-Size
 Snow
 Solid when closed
 Some files are still in use: {}
 Song title on the closed island
 Sort lines
 Sound
-Sound on the dock
 Sound output
 Space
-Space between an island dock and the screen edge
 Speakers
-Split into sections
 Start
-Start button
-Start on the dock
 Start settings
 Start with Windows
-Start, apps, tray and clock each on a background of their own
 Startup apps
 Startup, updates and where the island shows
 Sticky keys
 Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
+Stretch
 Sunset
-Support Totthodhara
 Synced lyrics
 Tabs
+Take it away
 Task Manager
 Task Manager order
 Task Manager rows
-Taskbar
 Taskbar settings
 Tasks
 Temperature
@@ -519,20 +492,22 @@ That file has a password
 That file has no name
 That folder can't be written to
 That isn't a calendar link: copy the link first, then press Paste link.
+That isn't a program Totthodhara can start.
 That kind of file can't be converted
 That link gives a web page, not a calendar: copy the secret (iCal) address.
 That picture couldn't be written
 That time is over
-The AI tab is full: hide one to add another.
-The Windows logo in your accent colour, or in Windows' blue
+The Apps tab is full: take one away to add another.
+The apps the island's Apps tab starts
+The bar above Windows' taskbar: what you copied, meters and clocks
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
-The dock sits in the middle of this edge
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
-The notch already shows the time when nothing is playing
+The newest copies; the clipboard window has them all
 The one playing
 The picture service didn't answer
+The shelf bar
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
@@ -570,7 +545,6 @@ Today's
 Todo
 Tomorrow
 Tools
-Top
 Totthodhara Settings
 Totthodhara Setup
 Totthodhara is removed
@@ -579,8 +553,7 @@ Totthodhara is still in use: {}
 Totthodhara is still running and couldn't be closed: {}
 Totthodhara isn't in that folder any more
 Totthodhara needs Windows 10 version 2004 or later.
-Totthodhara's controls on the island, or Windows' quick settings
-Totthodhara's own dock
+Totthodhara on GitHub
 Touchpad
 Town or city
 Transform and paste
@@ -603,7 +576,6 @@ Under “Publish a calendar”, pick a calendar and “Can view all details”, 
 Unknown title
 Unpin
 Unpin from taskbar
-Unread badges
 Until {}
 Untitled window
 Up to 8 calendars can be followed.
@@ -613,16 +585,15 @@ Updated
 Updates
 Updates are off: this copy is built on this PC
 Updates come from the Microsoft Store
-Use Totthodhara's taskbar
 VPN
 Version {}
+Video or picture
+Videos and pictures
 Violet
 Voice access
 Volume
 Volume mixer
 Volume per app
-Volume with the wheel
-Volume, Wi-Fi and more in one click
 Wait for this one first
 Wallpaper
 Wallpapers
@@ -636,22 +607,19 @@ When nothing is playing
 When several apps have music, the island shows this one
 Where Totthodhara goes
 Where things are kept, and the version
-Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
+While a fullscreen or maximised window covers it
 While something plays
 Wi-Fi
 Wi-Fi is off
-Wi-Fi or cable; a click shows how fast it is
 Wider while music plays, with the title and artist beside the cover
 Widgets
-Windows
 Windows Security
 Windows Update
 Windows asks for your permission once
 Windows asks once; Totthodhara then restarts
 Windows behind don't show through; music colours still do
-Windows blue
 Windows can't read that picture
 Windows couldn't join {}
 Windows couldn't list Wi-Fi networks
@@ -661,7 +629,6 @@ Windows didn't change the mobile hotspot
 Windows didn't take the certificate
 Windows didn't take the picture
 Windows didn't turn {} on
-Windows go under the dock
 Windows has no support for this file's format
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
 Windows kept {} on
@@ -671,22 +638,21 @@ Windows refused the change ({})
 Windows' folder wasn't found
 Windows' picture support is missing
 Windows' search isn't running, so files are left out
+Windows' taskbar
 Wired
-With Auto-hide off: maximised windows fill the screen
-With Auto-hide on
-With more than one screen
 Without it, right-click the island for Settings and Quit
-Without it, the strip lights up only under the pointer
 Working on it…
 Write something down…
 W{}
 Yesterday
 You're all caught up
+Your apps
 Your calendars
 Your info
 Your {} minute timer
 Yours
 admin
+by {}
 lower case
 min
 not on this PC yet
@@ -723,3 +689,4 @@ under 1 min
 {}d
 {}h
 {}m
+× takes one away

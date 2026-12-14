@@ -12,7 +12,11 @@ pub mod clocks;
 pub mod drop;
 pub mod import;
 pub mod meters;
+pub mod board;
+pub mod menu;
 pub mod peek;
+pub mod taskspeed;
+pub mod zone;
 pub mod transform;
 
 use std::sync::Once;
@@ -24,7 +28,7 @@ use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTOPRIMARY, MonitorFromPoint};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Shell::{ABE_BOTTOM, ABM_NEW, ABM_QUERYPOS, ABM_REMOVE, ABM_SETPOS, APPBARDATA, SHAppBarMessage};
+use windows::Win32::UI::Shell::{ABE_BOTTOM, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA, SHAppBarMessage};
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, RegisterClassExW, SWP_HIDEWINDOW, SWP_NOACTIVATE,
     SWP_SHOWWINDOW, SendMessageW, SetWindowPos, WM_MOUSEACTIVATE, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW,
@@ -104,6 +108,8 @@ pub enum Hit {
     Next,
     Panel,
     Settings,
+    /// The network speed's chips: they can be dragged to Windows' taskbar.
+    Net,
 }
 
 /// Where everything goes along the bar (DIP, bar coordinates).
@@ -357,17 +363,29 @@ impl ShelfBar {
         }
     }
 
-    /// Asks Windows for the strip above the taskbar or dock and goes there.
+    /// Where the bar stands on `mon`: on top of Windows' taskbar when that is
+/// along this screen's bottom and showing, else on the screen's edge.
+pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
+    match taskbar {
+        Some(t) if t.width() > t.height() && t.left < mon.right && t.right > mon.left && t.top > mon.top + mon.height() / 2 && t.top < mon.bottom - 2 => {
+            t.top.min(mon.bottom)
+        }
+        _ => mon.bottom,
+    }
+}
+
+/// Asks Windows for the strip above the taskbar or dock and goes there.
     pub fn place(&mut self, dev: &RenderDevice) {
         if let Some(m) = primary() {
             self.monitor = m;
         }
         let (mon, s) = (self.monitor.rect, self.monitor.scale);
-        let mut d = appbar_data(self.hwnd, strip_above(mon, mon.bottom, s, self.height));
         self.asked = Some(std::time::Instant::now());
-        unsafe { SHAppBarMessage(ABM_QUERYPOS, &mut d) };
-        // On a dock that is out, else on Windows' taskbar or the edge.
-        let bottom = crate::taskbar::shelf_floor(mon).map_or(d.rc.bottom, |f| f.min(d.rc.bottom));
+        // On Windows' taskbar, read from the taskbar itself. Windows' own
+        // answer (ABM_QUERYPOS) sometimes counts the bar's old strip as taken
+        // and puts it a bar higher, and the next time back: maximised
+        // windows then jump up and down.
+        let bottom = Self::floor(mon, crate::clipbar::taskspeed::taskbar().map(|t| t.0));
         let strip = strip_above(mon, bottom, s, self.height);
         // Maximised windows end right on the bar: Windows' hidden taskbar
         // can leave its old strip held below it.
@@ -496,6 +514,9 @@ impl ShelfBar {
         if let Some(n) = self.parts.next {
             v.push((n, Hit::Next));
         }
+        for r in &self.parts.right {
+            v.push((*r, Hit::Net));
+        }
         v.push((self.parts.panel, Hit::Panel));
         v.push((self.parts.settings, Hit::Settings));
         v
@@ -576,11 +597,15 @@ const CHIP_ICON: f32 = 14.0;
 /// A memory stick, plainer than the icon font's: a body with a notch-free
 /// outline and four pins below, centred on (`cx`, `cy`).
 fn ram_icon(p: &mut Painter, cx: f32, cy: f32, c: Rgba) {
-    let body = RectF { x: cx - 7.5, y: cy - 5.0, w: 15.0, h: 7.5 };
-    p.round_rect_stroke(body, 1.5, 1.4, c);
-    for i in 0..4 {
-        let x = body.x + 2.25 + i as f32 * 3.0;
-        p.round_rect(RectF { x, y: body.y + body.h + 1.0, w: 1.5, h: 2.5 }, 0.5, c);
+    // A memory module seen from the front: its outline, and the chips in it.
+    let body = RectF { x: cx - 8.0, y: cy - 5.0, w: 16.0, h: 10.0 };
+    p.round_rect_stroke(body, 2.0, 1.3, c);
+    let inner = RectF { x: body.x + 2.6, y: body.y + 2.6, w: body.w - 5.2, h: body.h - 5.2 };
+    let n = 4;
+    let gap = 0.9;
+    let w = (inner.w - gap * (n - 1) as f32) / n as f32;
+    for i in 0..n {
+        p.round_rect(RectF { x: inner.x + i as f32 * (w + gap), w, ..inner }, 0.4, c);
     }
 }
 
@@ -728,4 +753,17 @@ mod tests {
         let b = bar_in(s, 1.0);
         assert_eq!((b.left, b.right, b.top, b.bottom), (0, 1920, 992, 1032));
     }
+    #[test]
+    fn the_bar_stands_on_the_taskbar_or_the_edge() {
+        let mon = RectI { left: 0, top: 0, right: 1366, bottom: 768 };
+        assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 0, top: 736, right: 1366, bottom: 768 })), 736);
+        // Auto-hidden (moved off), at the side, at the top, or none.
+        assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 0, top: 766, right: 1366, bottom: 798 })), 768);
+        assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 0, top: 0, right: 48, bottom: 768 })), 768);
+        assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 0, top: 0, right: 1366, bottom: 32 })), 768);
+        assert_eq!(ShelfBar::floor(mon, None), 768);
+        // On another screen.
+        assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 1366, top: 736, right: 2732, bottom: 768 })), 768);
+    }
+
 }

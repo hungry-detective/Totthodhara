@@ -8,10 +8,10 @@
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 desktop rescap">
-  <Identity Name="Rover1218.Totthodhara" Publisher="CN=7250FB68-F830-40CB-B3F9-E19EFE42CAA3" Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="hungry-detective.Totthodhara" Publisher="CN=7250FB68-F830-40CB-B3F9-E19EFE42CAA3" Version="0.0.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Totthodhara</DisplayName>
-    <PublisherDisplayName>Rover1218</PublisherDisplayName>
+    <PublisherDisplayName>hungry-detective</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

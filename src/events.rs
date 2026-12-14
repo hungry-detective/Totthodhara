@@ -44,6 +44,22 @@ pub const WM_APP_NET: u32 = WM_APP + 14;
 pub const WM_APP_SHELFBAR: u32 = WM_APP + 15;
 /// Windows' news for the shelf bar as an app bar.
 pub const WM_APP_SHELFBAR_APPBAR: u32 = WM_APP + 16;
+/// From the clipboard window: as `WM_APP_SHELFBAR`; for keys and
+/// activation, their wParam in the high 16 bits.
+pub const WM_APP_BOARD: u32 = WM_APP + 17;
+/// From the speed meter on Windows' taskbar: its mouse message in wParam.
+pub const WM_APP_SPEED: u32 = WM_APP + 18;
+
+/// What the shelf's drop targets saw.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ZoneNews {
+    /// Something that can be dropped is over the shelf bar.
+    Touched,
+    /// A drag came over the zone, or left it.
+    Over(bool),
+    /// It was dropped on the zone.
+    Dropped,
+}
 
 #[derive(Debug)]
 pub enum AppEvent {
@@ -107,11 +123,15 @@ pub enum AppEvent {
     Shelf(crate::shelf::News),
     /// Files or text dropped onto the shelf bar.
     ShelfBarDrop(Vec<String>, Option<String>),
+    /// News for the drop zone (`clipbar/zone.rs`).
+    DropZone(ZoneNews),
     /// Take a screenshot once the island is out of the way: of the whole
     /// screen, or of what is picked.
     Screenshot { whole: bool },
     /// The open tab is done (something was opened from it).
     CloseIsland,
+    /// A tab asks for Settings (the Apps tab's +).
+    OpenSettings,
     /// What looking for an update has found.
     Update(crate::update::Status),
     /// Notifications were set up from their tab, or not.

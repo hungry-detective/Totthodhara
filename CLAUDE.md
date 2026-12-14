@@ -74,6 +74,8 @@ comments and order stay.
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `clipbar/` | the shelf bar above Windows' taskbar: cards, meters, its clipboard window (`board.rs`), drop zone (`zone.rs`), glass menu (`menu.rs`), the speed on Windows' taskbar (`taskspeed.rs`) |
+| `livewall/` | a video or picture behind the desktop icons (after FeatherWall, MIT), paused while hidden |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -82,6 +84,14 @@ comments and order stay.
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
+
+## The shelf bar
+
+`[taskbar]` is forced off in `config::parse`: the dock is no longer offered.
+The shelf bar stands on Windows' taskbar, read from `Shell_TrayWnd`'s own
+rect (`ShelfBar::floor`), never from `ABM_QUERYPOS`: that answer sometimes
+counts the bar's old strip as taken, and maximised windows then jumped up
+and down. The `ai` tab is now "Apps": only programs and sites the user adds.
 
 ## The dock
 

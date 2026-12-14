@@ -1,7 +1,7 @@
 //! Embeds res/app.rc (Windows manifest: per-monitor DPI v2, long paths; the
 //! app icon).
 //!
-//! MSVC: embed-resource, as PixelPerch does. GNU (this PC's toolchain): run
+//! MSVC: embed-resource. GNU (this PC's toolchain): run
 //! windres ourselves from inside res/ with relative inputs, because windres'
 //! preprocessor breaks on paths with spaces ("My Project").
 fn main() {

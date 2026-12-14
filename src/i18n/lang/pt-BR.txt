@@ -11,49 +11,44 @@
 1 event	1 evento
 7 days	7 dias
 A note before events	Um aviso antes dos eventos
-A thin strip at the end of the dock	Uma faixa fina no fim do dock
-AI	IA
-AI apps on this PC, a website, or any program	Apps de IA neste PC, um site ou qualquer programa
+A video or picture behind the desktop icons	Um vídeo ou imagem atrás dos ícones da área de trabalho
+A video's sound	O som do vídeo
 About this PC	Sobre este PC
-Accent colour	Cor de destaque
+Above Windows' taskbar; maximised windows stop at it	Acima da barra de tarefas do Windows; janelas maximizadas param nela
 Accessibility	Acessibilidade
 Activation	Ativação
 Add a reminder, e.g. Meeting 15:30	Adicione um lembrete, ex.: Reunião 15:30
 Add a task, e.g. Pay rent friday	Adicione uma tarefa, ex.: Pagar o aluguel 18:00
 Add a time, like 6pm or tomorrow	Adicione um horário, como 18:00
-Add your own	Adicionar os seus
+Add an app	Adicionar um aplicativo
+Add apps	Adicionar aplicativos
 Airplane mode	Modo avião
 All	Tudo
-All apps	Todos os aplicativos
 All day	Dia inteiro
 Allow it in Windows Settings › Privacy & security › Notifications	Permita em Configurações do Windows › Privacidade e segurança › Notificações
 Alt+Space	Alt+Espaço
-Always	Sempre
-Animation speed	Velocidade da animação
 Anime	Anime
+Any app on this PC, a program you pick, or a website	Qualquer aplicativo do PC, um programa escolhido ou um site
 App	Aplicativo
 Appearance	Aparência
+Apps	Aplicativos
 Apps listed in the Task Manager tab	Aplicativos listados na guia Gerenciador de Tarefas
 Apps not kept	Apps não guardados
-Apps on each screen	Aplicativos em cada tela
 Apps show up here once they play something.	Os apps aparecem aqui quando tocam algo.
 Apps, Windows settings and your files, by name	Aplicativos, configurações do Windows e seus arquivos, por nome
 Area	Área
-Assistants	Assistentes
 Auto	Automático
-Auto-hide	Ocultar automaticamente
 Automatic	Automático
 Background	Tela de fundo
-Battery opens	A bateria abre
 Behaviour	Comportamento
 Black	Preto
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth e dispositivos
 Bluetooth devices	Dispositivos Bluetooth
 Bluetooth is off	O Bluetooth está desativado
-Bottom	Inferior
 Brightness	Brilho
 Brightness can't be changed on this screen	Não é possível mudar o brilho desta tela
+Browse…	Procurar…
 Built-in screen	Tela integrada
 Busy	Ocupado
 CPU	CPU
@@ -68,7 +63,9 @@ Change	Alterar
 Changing…	Alterando…
 Check for updates	Verificar atualizações
 Checking the link…	Verificando o link…
+Choose a live wallpaper	Escolher um papel de parede animado
 Choose files	Escolher arquivos
+Choose…	Escolher…
 City	Cidade
 Clear	Limpar
 Clear all	Limpar tudo
@@ -77,7 +74,6 @@ Clear history (keeps pinned)	Limpar histórico (mantém fixados)
 Clear sky	Céu limpo
 Clear unpinned?	Limpar não fixados?
 Clear?	Limpar?
-Click one to show or hide it in the AI tab	Clique em um para mostrar ou ocultar na guia IA
 Click to add	Clique para adicionar
 Clicking an item also pastes it where you were typing	Clicar em um item também o cola onde você estava digitando
 Clipboard	Área de transferência
@@ -85,7 +81,6 @@ Clipboard history	Histórico da área de transferência
 Clipboard history, screenshots and wallpapers	Histórico da área de transferência, capturas de tela e papéis de parede
 Clipboard settings	Configurações da área de transferência
 Clock	Relógio
-Clock on the dock	Relógio no dock
 Close	Fechar
 Close after leaving	Fechar ao sair
 Close all windows	Fechar todas as janelas
@@ -117,7 +112,6 @@ Couldn't be opened	Não foi possível abrir
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Não foi possível guardar uma cópia do seu papel de parede, então nada foi alterado
 Couldn't save the picture	Não foi possível salvar a imagem
 Couldn't save the picture: {}	Não foi possível salvar a imagem: {}
-Counts an app's new notifications on its icon	Conta as novas notificações de um aplicativo no ícone dele
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Espaço
@@ -131,17 +125,19 @@ Default apps	Aplicativos padrão
 Delete	Excluir
 Delete it?	Excluir?
 Delete settings and history too	Excluir também configurações e histórico
-Desktop PCs only	Só PCs de mesa
 Disconnect	Desconectar
 Display	Tela
-Down and up beside the icon, every second	Download e upload ao lado do ícone, a cada segundo
+Download and upload, every second	Download e upload, a cada segundo
 Drag all	Arrastar tudo
+Drag files, pictures or text and a place to drop them shows above the bar	Arraste arquivos, imagens ou texto e um local para soltá-los aparece acima da barra
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Arraste sobre uma área ou clique em uma janela  ·  Enter captura tudo  ·  Esc
 Drive {}	Unidade {}
 Drives	Unidades
 Drizzle	Garoa
 Drop files here	Solte arquivos aqui
+Drop here	Solte aqui
 Drop pictures, videos or documents here	Solte imagens, vídeos ou documentos aqui
+Drop zone while dragging	Área para soltar ao arrastar
 Duplicate	Duplicar
 Dynamic Island and dock	Dynamic Island e dock
 Empty pill	Pílula vazia
@@ -150,15 +146,15 @@ End task	Finalizar tarefa
 Energy saver	Economia de energia
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter abre  ·  Ctrl+Enter mostra a pasta  ·  Esc fecha
 Events from the calendars you use	Eventos dos calendários que você usa
-Every screen	Todas as telas
+Exit	Sair
 Extend	Estender
 Fetched from LRCLIB using only the song title and artist	Obtida do LRCLIB usando só o título e o artista da música
 File shelf	Prateleira de arquivos
 Files	Arquivos
+Fill	Preencher
 Find an app	Encontrar um app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Encontre “URL de assinatura do calendário” (ou o “Feed do calendário do projeto” de um projeto).
 Fit	Ajustar
-Fitted to its apps, or along the whole edge like Windows' taskbar	Ajustado aos apps ou por toda a borda, como a barra de tarefas do Windows
 Floating	Flutuante
 Floating shape only	Só na forma flutuante
 Fog	Neblina
@@ -175,12 +171,9 @@ Format JSON	Formatar JSON
 Found 1 event in {} ✓	1 evento encontrado em {} ✓
 Found {} events in {} ✓	{} eventos encontrados em {} ✓
 From the section you switch "Daily" on for in the Wallpapers tab	Da seção em que você ativa "Diário" na guia Papéis de parede
-Full over maximised windows	Largura total sobre janelas maximizadas
-Full width	Largura total
 GPU	GPU
 Game Mode	Modo de Jogo
 Games and videos get the whole screen	Jogos e vídeos ficam com a tela inteira
-Gap from edge	Margem da borda
 Gap from top	Margem superior
 General	Geral
 Get LibreOffice	Obter o LibreOffice
@@ -190,26 +183,20 @@ GitHub couldn't be asked	Não foi possível consultar o GitHub
 Glass	Vidro
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook ou Todoist, pelo link secreto
 Graphite	Grafite
-Hang from the edge like the notch, or float above it	Preso à borda como o notch, ou flutuando acima dela
 Hanging	Suspensa
 Hanging joins the top edge like a laptop notch	Suspensa se une à borda superior como o notch de um notebook
 Heavy rain	Chuva forte
+Height	Altura
 Hidden (password). Click to copy it again.	Oculto (senha). Clique para copiar de novo.
 Hidden on screen and encrypted for your Windows account	Ocultas na tela e criptografadas para sua conta do Windows
 Hide in fullscreen	Ocultar em tela cheia
-Hide the dock	Ocultar o dock
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Oculta a barra de tarefas do Windows enquanto ativado. Clique com o botão direito no dock para Mostrar barra de tarefas do Windows.
 Hold it down and drag	Mantenha pressionado e arraste
-How fast the dock moves	A rapidez com que o dock se move
-How large the app icons are	O tamanho dos ícones dos aplicativos
+How busy the PC is, at the left	O quanto o PC está ocupado, à esquerda
 How long the pointer rests before it opens	Quanto tempo o ponteiro fica parado antes de abrir
 How long volume, caps lock… popups stay	Quanto tempo ficam os pop-ups de volume, caps lock…
 How quickly the island opens and closes	A rapidez com que a ilha abre e fecha
-How thick the dock is	A espessura do dock
+How tall the bar is	A altura da barra
 How thick the line is over maximised windows	A espessura da linha sobre janelas maximizadas
-Icon size	Tamanho dos ícones
-Icon zoom	Zoom dos ícones
-Icons grow under the pointer	Os ícones crescem sob o ponteiro
 Images	Imagens
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	No Explorador e na área de trabalho; as setas avançam, Espaço ou Esc fecha
 In {} days	Em {} dias
@@ -221,7 +208,6 @@ Installing. Windows asks for your permission for notifications…	Instalando. O 
 Installing…	Instalando…
 Into Word it needs Office or LibreOffice	Para Word, precisa do Office ou LibreOffice
 Into another format	Para outro formato
-Island	Ilha
 Island in the music's colour	Ilha na cor da música
 It couldn't be put in that folder: {}	Não foi possível colocar nessa pasta: {}
 It couldn't be saved	Não foi possível salvar
@@ -229,9 +215,10 @@ It couldn't be started: {}	Não foi possível iniciar: {}
 It is in the AI tab already.	Já está na guia IA.
 It is in {}	Está em {}
 It starts with Windows, for this account only.	Ele inicia com o Windows, só nesta conta.
+It stays on the shelf until you drag it out	Fica na prateleira até você arrastá-lo para fora
 It stays on your PC. Off in Settings, Tabs.	Fica no seu PC. Desative em Configurações, Guias.
+Items on the bar	Itens na barra
 Items to keep	Itens a manter
-Its level; a click opens the volume, the wheel over it turns it	Mostra o volume; um clique o abre e a roda sobre ele o ajusta
 Its settings and history are gone too.	As configurações e o histórico também foram apagados.
 Its settings are kept for the next time.	As configurações ficam guardadas para a próxima vez.
 Join lines	Juntar linhas
@@ -246,15 +233,13 @@ Language	Idioma
 Language and region	Idioma e região
 Last: {}	Última: {}
 Last: {} · {}	Última: {} · {}
-Left	Esquerda
-Length	Comprimento
 LibreOffice couldn't convert that file	O LibreOffice não conseguiu converter esse arquivo
 LibreOffice isn't there any more	O LibreOffice não está mais instalado
 LibreOffice took too long	O LibreOffice demorou demais
 Light	Claro
-Line on Show desktop	Linha no Mostrar área de trabalho
 Links	Links
 Live captions	Legenda ao vivo
+Live wallpaper	Papel de parede animado
 Loading controls…	Carregando controles…
 Location	Localização
 Lock screen	Tela de bloqueio
@@ -264,6 +249,7 @@ Looking outside…	Olhando lá fora…
 Looking…	Procurando…
 Looking… Windows may ask for your location first	Procurando… O Windows pode pedir sua localização antes
 Lyrics and colours while something plays	Letras e cores enquanto algo toca
+MP4, MOV, WebM, AVI, WMV, or a picture or GIF	MP4, MOV, WebM, AVI, WMV, ou uma imagem ou GIF
 Magnifier	Lupa
 Main screen	Tela principal
 Make it…	Converter em…
@@ -275,7 +261,6 @@ Microphone	Microfone
 Microphone in use	Microfone em uso
 Microphone is muted	O microfone está mudo
 Microphone mute	Microfone mudo
-Microphone on the dock	Microfone no dock
 Minimal	Minimalista
 Mirror Windows notifications in the island	Espelhar as notificações do Windows na ilha
 Mobile hotspot	Hotspot móvel
@@ -294,6 +279,7 @@ Move	Mover
 Multitasking	Multitarefa
 Music	Música
 Music buttons on the closed island	Botões de música na ilha fechada
+Mute	Mudo
 Muted	Mudo
 Muted apps	Aplicativos silenciados
 NET	REDE
@@ -303,9 +289,8 @@ Nearby sharing	Compartilhamento por proximidade
 Needs Office or LibreOffice (free)	Precisa do Office ou LibreOffice (gratuito)
 Needs a password: opening Windows' Wi-Fi list	Requer senha: abrindo a lista de Wi-Fi do Windows
 Network and internet	Rede e Internet
-Network on the dock	Rede no dock
-Network speed always shown	Velocidade da rede sempre visível
-Never	Nunca
+Network speed	Velocidade da rede
+Network speed shows on	A velocidade da rede aparece em
 New note	Nova nota
 New notifications drop down from the island	Novas notificações descem da ilha
 New notifications from your apps show up here	Novas notificações dos seus aplicativos aparecem aqui
@@ -314,12 +299,12 @@ Next to the original, which is unchanged	Ao lado do original, que não é altera
 Next: {}	Próximo: {}
 Night light	Luz noturna
 Night light can't be changed on this Windows build	Não é possível mudar a Luz noturna nesta versão do Windows
-No AI apps found on this PC.	Nenhum app de IA encontrado neste PC.
 No Wi-Fi adapter	Sem adaptador Wi-Fi
 No app is playing sound	Nenhum aplicativo está tocando som
 No app matches	Nenhum app corresponde
 No lyrics for this track	Sem letra para esta faixa
 No matches	Nenhum resultado
+No more apps found on this PC.	Nenhum outro aplicativo encontrado neste PC.
 No more fit	Não cabe mais
 No networks found	Nenhuma rede encontrada
 No output device	Nenhum dispositivo de saída
@@ -328,9 +313,10 @@ No place by that name	Nenhum lugar com esse nome
 No screenshot	Nenhuma captura
 No sound device	Nenhum dispositivo de som
 No wireless displays found	Nenhuma tela sem fio encontrada
+None chosen	Nada escolhido
+None yet: add some below.	Nenhum ainda: adicione abaixo.
 None. Use the bell-off button on a notification to mute its app.	Nenhum. Use o botão de sino cortado em uma notificação para silenciar o aplicativo.
 None. Use the button on a clipboard item to skip its app.	Nenhum. Use o botão de um item da área de transferência para ignorar o app dele.
-Normal	Normal
 Not adjustable on this screen	Não ajustável nesta tela
 Not all converted	Nem tudo foi convertido
 Not available	Não disponível
@@ -342,7 +328,6 @@ Not read yet	Ainda não lido
 Not set up	Não configurado
 Not supported on this Windows build	Sem suporte nesta versão do Windows
 Not there now	Não está mais lá
-Notch	Notch
 Notes	Notas
 Nothing came out of that file	Nada saiu desse arquivo
 Nothing copied yet	Nada copiado ainda
@@ -362,7 +347,6 @@ Ocean	Oceano
 Of the words in the island, the dock and Settings	Dos textos da ilha, do dock e das Configurações
 Off	Desativado
 Off: nothing is counted. It never leaves your PC.	Desativado: nada é contado. Nunca sai do seu PC.
-Off: the Windows key still opens Start	Desligado: a tecla Windows continua abrindo o Iniciar
 Office couldn't be started	Não foi possível iniciar o Office
 Office couldn't convert that file	O Office não conseguiu converter esse arquivo
 Office took too long	O Office demorou demais
@@ -373,7 +357,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	À esquerda
 One moment	Um momento
 Only icons on the buttons	Apenas ícones nos botões
 Only read: Totthodhara never changes your calendar.	Somente leitura: o Totthodhara nunca altera seu calendário.
-Only that screen's	Só os daquela tela
 Open	Abrir
 Open Google Calendar's settings with the button below.	Abra as configurações do Google Calendar com o botão abaixo.
 Open Outlook's shared calendar settings with the button below.	Abra as configurações de calendário compartilhado do Outlook com o botão abaixo.
@@ -388,16 +371,18 @@ Open height	Altura (aberta)
 Open network	Rede aberta
 Open width	Largura (aberta)
 Open {}	Abrir {}
-Opens Windows' search	Abre a pesquisa do Windows
 Opens the Search tab from any app	Abre a guia Pesquisar de qualquer aplicativo
-Or copy a website's link or a program's path, then press Paste link.	Ou copie o link de um site ou o caminho de um programa e pressione Colar link.
+Or drag it from one to the other	Ou arraste de um para o outro
+Or pick a program, or copy a website's link and press Paste link.	Ou escolha um programa, ou copie o link de um site e pressione Colar link.
 Over maximised windows	Sobre janelas maximizadas
 PC screen only	Somente tela do PC
 Paired	Emparelhado
 Partly cloudy	Parcialmente nublado
 Paste link	Colar link
 Paste on click	Colar ao clicar
+Pause behind full windows	Pausar atrás de janelas cheias
 Pause notch	Pausar notch
+Pause on battery saver	Pausar na economia de bateria
 Paused	Pausado
 Permission wasn't given	A permissão não foi concedida
 Photos	Fotos
@@ -407,6 +392,7 @@ Pin	Fixar
 Pin to taskbar	Fixar na barra de tarefas
 Pinned items are always kept	Itens fixados são sempre mantidos
 Player to follow	Player a seguir
+Plays behind the icons; quitting brings your wallpaper back	Toca atrás dos ícones; ao sair, seu papel de parede volta
 Pop up when Windows' banners are off	Mostrar mesmo com as faixas do Windows desativadas
 Popup time	Tempo dos pop-ups
 Popups	Pop-ups
@@ -416,13 +402,12 @@ Preview files with Space	Visualizar arquivos com Espaço
 Previous, play or pause, and next while music plays	Anterior, reproduzir ou pausar e próxima enquanto a música toca
 Printers and scanners	Impressoras e scanners
 Privacy and security	Privacidade e segurança
+Processor and memory	Processador e memória
+Programs	Programas
 Project	Projetar
 Project page	Página do projeto
-Push the pointer against the edge to bring the dock back	Empurre o ponteiro contra a borda para trazer o dock de volta
-Quick	Rápida
 Quick Controls	Controles rápidos
 Quick settings	Configurações rápidas
-Quick settings button	Botão de configurações rápidas
 Quit	Sair
 RAM	RAM
 Rain	Chuva
@@ -438,7 +423,6 @@ Remove duplicate lines	Remover linhas duplicadas
 Removing. Windows may ask for your permission…	Removendo. O Windows pode pedir sua permissão…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Pare o ponteiro sobre a ilha no topo da tela para abri-la. Ela inicia com o Windows; isso e todo o resto está nas Configurações dela.
 Restart	Reiniciar
-Right	Direita
 Rose	Rosa
 Same as Windows	Igual ao Windows
 Saved as {}	Salvo como {}
@@ -448,14 +432,11 @@ Say Yes when Windows asks	Diga Sim quando o Windows perguntar
 Screen	Tela
 Screen time	Tempo de tela
 Screen {}	Tela {}
-Screens	Telas
 Screenshot	Captura de tela
 Screenshot key	Tecla de captura
 Screenshot taken	Captura feita
-Scroll over the dock to turn the volume	Role sobre o dock para mudar o volume
 Search	Pesquisar
 Search key	Tecla de pesquisa
-Search on the dock	Pesquisa no dock
 Search the web for “{}”	Pesquisar “{}” na web
 Second screen only	Somente segunda tela
 Secured	Protegida
@@ -465,6 +446,7 @@ Settings	Configurações
 Settings and clipboard history live here	As configurações e o histórico da área de transferência ficam aqui
 Settings error	Erro nas configurações
 Shape	Forma
+Shelf bar	Barra de prateleira
 Show Windows taskbar	Mostrar barra de tarefas do Windows
 Show Windows' taskbar	Mostrar a barra de tarefas do Windows
 Show desktop	Mostrar área de trabalho
@@ -472,46 +454,37 @@ Show hidden icons	Mostrar ícones ocultos
 Show it	Mostrar
 Show notch	Mostrar notch
 Show notifications	Mostrar notificações
+Show the shelf bar	Mostrar a barra de prateleira
 Show tray icon	Mostrar ícone da bandeja
 Showers	Pancadas de chuva
-Shown when you have more than one; a click switches	Aparece quando você tem mais de um; um clique alterna
-Shows when it's muted or in use; a click opens its settings	Mostra quando está mudo ou em uso; um clique abre as configurações
 Shrink to a thin line so it never covers tabs	Encolher para uma linha fina e nunca cobrir abas
-Side	Lado
 Sign-in options	Opções de entrada
-Size	Tamanho
 Snow	Neve
 Solid when closed	Opaca quando fechada
 Some files are still in use: {}	Alguns arquivos ainda estão em uso: {}
 Song title on the closed island	Título da música na ilha fechada
 Sort lines	Ordenar linhas
 Sound	Som
-Sound on the dock	Som no dock
 Sound output	Saída de som
 Space	Espaço
-Space between an island dock and the screen edge	Espaço entre um dock em ilha e a borda da tela
 Speakers	Alto-falantes
-Split into sections	Dividir em seções
 Start	Iniciar
-Start button	Botão Iniciar
-Start on the dock	Iniciar no dock
 Start settings	Configurações de Iniciar
 Start with Windows	Iniciar com o Windows
-Start, apps, tray and clock each on a background of their own	Iniciar, aplicativos, bandeja e relógio, cada um com seu próprio fundo
 Startup apps	Aplicativos de inicialização
 Startup, updates and where the island shows	Inicialização, atualizações e onde a ilha aparece
 Sticky keys	Teclas de aderência
 Sticky keys aren't available	Teclas de aderência não disponíveis
 Stopped; the rest wasn't converted	Parado; o resto não foi convertido
 Storage	Armazenamento
+Stretch	Esticar
 Sunset	Pôr do sol
-Support Totthodhara	Apoiar o Totthodhara
 Synced lyrics	Letras sincronizadas
 Tabs	Guias
+Take it away	Remover
 Task Manager	Gerenciador de Tarefas
 Task Manager order	Ordem do Gerenciador de Tarefas
 Task Manager rows	Linhas do Gerenciador de Tarefas
-Taskbar	Barra de tarefas
 Taskbar settings	Configurações da barra de tarefas
 Tasks	Tarefas
 Temperature	Temperatura
@@ -526,20 +499,22 @@ That file has a password	Esse arquivo tem senha
 That file has no name	Esse arquivo não tem nome
 That folder can't be written to	Não é possível gravar nessa pasta
 That isn't a calendar link: copy the link first, then press Paste link.	Isso não é um link de calendário: copie o link primeiro e pressione Colar link.
+That isn't a program Totthodhara can start.	Isso não é um programa que o Totthodhara possa abrir.
 That kind of file can't be converted	Esse tipo de arquivo não pode ser convertido
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Esse link leva a uma página da web, não a um calendário: copie o endereço secreto (iCal).
 That picture couldn't be written	Não foi possível gravar essa imagem
 That time is over	Esse horário já passou
-The AI tab is full: hide one to add another.	A guia IA está cheia: oculte um para adicionar outro.
-The Windows logo in your accent colour, or in Windows' blue	O logotipo do Windows na sua cor de destaque ou no azul do Windows
+The Apps tab is full: take one away to add another.	A aba Aplicativos está cheia: remova um para adicionar outro.
+The apps the island's Apps tab starts	Os aplicativos que a aba Aplicativos da ilha abre
+The bar above Windows' taskbar: what you copied, meters and clocks	A barra acima da barra de tarefas: o que você copiou, medidores e relógios
 The clipboard has no link or program path.	A área de transferência não tem um link nem caminho de programa.
 The closed island stays a thin line; hover it to see the music	A ilha fechada continua uma linha fina; passe o ponteiro para ver a música
-The dock sits in the middle of this edge	O dock fica no meio desta borda
 The last ones show here	As últimas aparecem aqui
 The link didn't answer: check the internet connection, or copy it again.	O link não respondeu: verifique a conexão com a internet ou copie-o de novo.
-The notch already shows the time when nothing is playing	O notch já mostra a hora quando nada está tocando
+The newest copies; the clipboard window has them all	As cópias mais recentes; a janela da área de transferência tem todas
 The one playing	O que está tocando
 The picture service didn't answer	O serviço de imagens não respondeu
+The shelf bar	A barra de prateleira
 The shelf is full	A prateleira está cheia
 The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
 The update is being fetched again	A atualização está sendo baixada de novo
@@ -577,7 +552,6 @@ Today's	De hoje
 Todo	Tarefas
 Tomorrow	Amanhã
 Tools	Ferramentas
-Top	Superior
 Totthodhara Settings	Configurações do Totthodhara
 Totthodhara Setup	Instalação do Totthodhara
 Totthodhara is removed	O Totthodhara foi removido
@@ -586,8 +560,7 @@ Totthodhara is still in use: {}	O Totthodhara ainda está em uso: {}
 Totthodhara is still running and couldn't be closed: {}	O Totthodhara ainda está em execução e não pôde ser fechado: {}
 Totthodhara isn't in that folder any more	O Totthodhara não está mais nessa pasta
 Totthodhara needs Windows 10 version 2004 or later.	O Totthodhara precisa do Windows 10 versão 2004 ou posterior.
-Totthodhara's controls on the island, or Windows' quick settings	Os controles do Totthodhara na ilha ou as configurações rápidas do Windows
-Totthodhara's own dock	O dock do próprio Totthodhara
+Totthodhara on GitHub	Totthodhara no GitHub
 Touchpad	Touchpad
 Town or city	Cidade ou município
 Transform and paste	Transformar e colar
@@ -610,7 +583,6 @@ Under “Publish a calendar”, pick a calendar and “Can view all details”, 
 Unknown title	Título desconhecido
 Unpin	Desafixar
 Unpin from taskbar	Desafixar da barra de tarefas
-Unread badges	Selos de não lidas
 Until {}	Até {}
 Untitled window	Janela sem título
 Up to 8 calendars can be followed.	É possível seguir até 8 calendários.
@@ -620,16 +592,15 @@ Updated	Atualizado
 Updates	Atualizações
 Updates are off: this copy is built on this PC	Atualizações desativadas: esta cópia foi compilada neste PC
 Updates come from the Microsoft Store	As atualizações vêm da Microsoft Store
-Use Totthodhara's taskbar	Usar a barra de tarefas do Totthodhara
 VPN	VPN
 Version {}	Versão {}
+Video or picture	Vídeo ou imagem
+Videos and pictures	Vídeos e imagens
 Violet	Violeta
 Voice access	Acesso por voz
 Volume	Volume
 Volume mixer	Mixer de volume
 Volume per app	Volume por aplicativo
-Volume with the wheel	Volume com a roda do mouse
-Volume, Wi-Fi and more in one click	Volume, Wi-Fi e mais em um clique
 Wait for this one first	Aguarde este terminar
 Wallpaper	Papel de parede
 Wallpapers	Papéis de parede
@@ -643,22 +614,19 @@ When nothing is playing	Quando nada está tocando
 When several apps have music, the island shows this one	Quando vários apps têm música, a ilha mostra este
 Where Totthodhara goes	Onde o Totthodhara fica
 Where things are kept, and the version	Onde as coisas ficam guardadas e a versão
-Which assistants the AI tab shows	Quais assistentes a guia IA mostra
 Which monitor shows the island	Qual monitor mostra a ilha
 Which tabs the open island has, and their keys	Quais guias a ilha aberta tem e suas teclas
+While a fullscreen or maximised window covers it	Enquanto uma janela em tela cheia ou maximizada o cobre
 While something plays	Enquanto algo toca
 Wi-Fi	Wi-Fi
 Wi-Fi is off	O Wi-Fi está desativado
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou cabo; um clique mostra a velocidade
 Wider while music plays, with the title and artist beside the cover	Mais larga enquanto toca música, com o título e o artista ao lado da capa
 Widgets	Widgets
-Windows	Windows
 Windows Security	Segurança do Windows
 Windows Update	Windows Update
 Windows asks for your permission once	O Windows pede sua permissão uma vez
 Windows asks once; Totthodhara then restarts	O Windows pergunta uma vez; depois o Totthodhara reinicia
 Windows behind don't show through; music colours still do	As janelas atrás não aparecem; as cores da música, sim
-Windows blue	Azul do Windows
 Windows can't read that picture	O Windows não consegue ler essa imagem
 Windows couldn't join {}	O Windows não conseguiu se conectar a {}
 Windows couldn't list Wi-Fi networks	O Windows não conseguiu listar as redes Wi-Fi
@@ -668,7 +636,6 @@ Windows didn't change the mobile hotspot	O Windows não alterou o hotspot móvel
 Windows didn't take the certificate	O Windows não aceitou o certificado
 Windows didn't take the picture	O Windows não aceitou a imagem
 Windows didn't turn {} on	O Windows não ativou {}
-Windows go under the dock	Janelas passam sob o dock
 Windows has no support for this file's format	O Windows não dá suporte ao formato deste arquivo
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	O Windows não encontrou seus dispositivos Bluetooth. Se a própria página de Bluetooth dele também continuar procurando, o Windows pode procurar o problema.
 Windows kept {} on	O Windows manteve {} ativado
@@ -678,22 +645,21 @@ Windows refused the change ({})	O Windows recusou a alteração ({})
 Windows' folder wasn't found	A pasta do Windows não foi encontrada
 Windows' picture support is missing	O suporte a imagens do Windows está ausente
 Windows' search isn't running, so files are left out	A pesquisa do Windows não está em execução, então os arquivos ficam de fora
+Windows' taskbar	A barra de tarefas do Windows
 Wired	Cabo
-With Auto-hide off: maximised windows fill the screen	Com Ocultar automaticamente desativado: janelas maximizadas ocupam a tela inteira
-With Auto-hide on	Com Ocultar automaticamente ativado
-With more than one screen	Com mais de uma tela
 Without it, right-click the island for Settings and Quit	Sem ele, clique com o botão direito na ilha para Configurações e Sair
-Without it, the strip lights up only under the pointer	Sem ela, a faixa só se acende sob o ponteiro
 Working on it…	Trabalhando nisso…
 Write something down…	Anote algo…
 W{}	S{}
 Yesterday	Ontem
 You're all caught up	Você está em dia
+Your apps	Seus aplicativos
 Your calendars	Seus calendários
 Your info	Suas informações
 Your {} minute timer	Seu temporizador de {} minutos
 Yours	Seu
 admin	admin
+by {}	por {}
 lower case	minúsculas
 min	min
 not on this PC yet	ainda não está neste PC
@@ -730,3 +696,4 @@ under 1 min	menos de 1 min
 {}d	{}d
 {}h	{}h
 {}m	{}min
+× takes one away	× remove um

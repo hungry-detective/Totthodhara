@@ -1,5 +1,5 @@
-//! Settings' app pickers (#27): which assistants the AI tab shows, adding
-//! the user's own, and the music player the island follows.
+//! Settings' app pickers: the apps the Apps tab starts, adding more, and
+//! the music player the island follows.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 
 use super::widgets::{self, INSET, Pointer, faint};
-use crate::ai::{self, LINKS};
+use crate::ai;
 use crate::config::{AiApp, Config};
 use crate::i18n::tr;
 use crate::layout::RectF;
@@ -17,12 +17,12 @@ use crate::ui::painter::{Painter, TextStyle};
 /// What a press does here.
 #[derive(Clone, Debug, PartialEq)]
 pub enum AppsHit {
-    /// A built-in assistant shown (true) or hidden.
-    Show(&'static str, bool),
-    /// Takes the user's own assistant number `n` away.
+    /// Takes app number `n` away.
     Remove(usize),
     Add(AiApp),
     Paste,
+    /// Picks a program with Windows' file dialog.
+    Browse,
     /// The player to follow; "" = the one playing.
     Player(String),
 }
@@ -57,40 +57,26 @@ fn note(p: &mut Painter, r: RectF, y: f32, words: &str) {
     p.text(words, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: LINE_H }, &st);
 }
 
-// --- Which assistants the AI tab shows ---------------------------------
+// --- The apps the Apps tab has ------------------------------------------
 
 pub fn assistants_height(cfg: &Config, w: f32) -> f32 {
-    TOP + grid_h(LINKS.len() + cfg.ai.apps.len(), w) + BOTTOM
+    TOP + grid_h(cfg.ai.apps.len().max(1), w) + BOTTOM
 }
 
-/// The built-in ones lit when shown, then the user's own with ×.
+/// The user's apps, each with ×; a line when there are none.
 pub fn draw_assistants(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits: &mut Vec<(RectF, AppsHit)>) {
     let top = r.y + TOP;
-    for (i, l) in LINKS.iter().enumerate() {
-        let chip = chip_at(r, top, i);
-        let shown = !ai::is_hidden(&cfg.ai, l.id);
-        widgets::chip(p, ptr, chip, l.name, None, shown);
-        hits.push((chip, AppsHit::Show(l.id, !shown)));
+    if cfg.ai.apps.is_empty() {
+        note(p, r, top, tr("None yet: add some below."));
     }
     for (j, a) in cfg.ai.apps.iter().enumerate() {
-        let chip = chip_at(r, top, LINKS.len() + j);
+        let chip = chip_at(r, top, j);
         let kind = if ai::is_site(&a.target) { tr("Website") } else { tr("App") };
         widgets::own_chip(p, ptr, chip, &a.name, Some(kind));
         let x = RectF { x: chip.x + chip.w - 30.0, w: 26.0, ..chip };
         widgets::cross(p, ptr, x, 9.0);
         hits.push((x, AppsHit::Remove(j)));
     }
-}
-
-/// `ai.hidden` after showing or hiding `id`; the last tile shown stays.
-pub fn hidden_after(cfg: &Config, id: &str, show: bool) -> Option<Vec<String>> {
-    let list: Vec<String> = if show {
-        cfg.ai.hidden.iter().filter(|h| *h != id).cloned().collect()
-    } else {
-        cfg.ai.hidden.iter().cloned().chain([id.to_string()]).collect()
-    };
-    let left = crate::config::AiCfg { hidden: list.clone(), apps: cfg.ai.apps.clone() };
-    (show || !ai::tiles(&left).is_empty()).then_some(list)
 }
 
 // --- Adding one's own ---------------------------------------------------
@@ -141,11 +127,11 @@ enum Found {
 
 fn found_part(cfg: &Config) -> Found {
     if !ai::has_room(&cfg.ai) {
-        return Found::Words(k!("The AI tab is full: hide one to add another."));
+        return Found::Words(k!("The Apps tab is full: take one away to add another."));
     }
     match found(cfg) {
         None => Found::Words(k!("Looking for apps on this PC\u{2026}")),
-        Some(list) if list.is_empty() => Found::Words(k!("No AI apps found on this PC.")),
+        Some(list) if list.is_empty() => Found::Words(k!("No more apps found on this PC.")),
         Some(list) => Found::Apps(list),
     }
 }
@@ -178,10 +164,12 @@ pub fn draw_add(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, said: Op
         }
     }
     y += GAP;
-    note(p, r, y, tr("Or copy a website's link or a program's path, then press Paste link."));
+    note(p, r, y, tr("Or pick a program, or copy a website's link and press Paste link."));
     y += LINE_H + 8.0;
     if ai::has_room(&cfg.ai) {
-        let b = widgets::button(p, ptr, r.x + INSET, y, tr("Paste link"));
+        let browse = widgets::button(p, ptr, r.x + INSET, y, tr("Browse\u{2026}"));
+        hits.push((browse, AppsHit::Browse));
+        let b = widgets::button(p, ptr, browse.x + browse.w + 10.0, y, tr("Paste link"));
         hits.push((b, AppsHit::Paste));
         if let Some(said) = said {
             let st = TextStyle { size: 12.0, color: faint(0xB0), ..TextStyle::default() };
@@ -237,29 +225,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hiding_and_showing_an_assistant_writes_the_list_once_each() {
-        let mut cfg = Config::default();
-        let hidden = hidden_after(&cfg, "poe", false).expect("hidden");
-        assert_eq!(hidden, vec!["poe".to_string()]);
-        cfg.ai.hidden = hidden;
-        assert_eq!(hidden_after(&cfg, "poe", true), Some(vec![]));
-    }
-
-    #[test]
-    fn the_last_assistant_shown_stays() {
-        let mut cfg = Config::default();
-        cfg.ai.hidden = LINKS.iter().skip(1).map(|l| l.id.to_string()).collect();
-        assert_eq!(hidden_after(&cfg, LINKS[0].id, false), None);
-    }
-
-    #[test]
     fn an_assistant_is_added_once_and_only_while_there_is_room() {
         let mut cfg = Config::default();
         let jan = AiApp { name: "Jan".into(), target: r"shell:AppsFolder\Jan.ai!App".into() };
         let list = apps_after_adding(&cfg, jan.clone()).expect("added");
         cfg.ai.apps = list;
         assert_eq!(apps_after_adding(&cfg, jan), None, "already there");
-        cfg.ai.apps = (0..7).map(|i| AiApp { name: format!("S{i}"), target: format!("https://s{i}.example.com/") }).collect();
+        cfg.ai.apps = (0..crate::ai::MAX_TILES).map(|i| AiApp { name: format!("S{i}"), target: format!("https://s{i}.example.com/") }).collect();
         assert_eq!(apps_after_adding(&cfg, AiApp { name: "X".into(), target: "https://x.example.com/".into() }), None, "full");
         assert_eq!(apps_after_adding(&Config::default(), AiApp { name: "X".into(), target: "cmd /c x".into() }), None, "not openable");
     }

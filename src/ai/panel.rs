@@ -1,4 +1,4 @@
-//! A tile for every assistant the user keeps (#27).
+//! A tile for every app the user keeps, and + to add more in Settings.
 
 use super::{Face, Tile, tiles};
 use crate::config::Rgba;
@@ -6,7 +6,6 @@ use crate::controls::system;
 use crate::events::AppEvent;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
-use crate::ui::brand::Brands;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
@@ -23,15 +22,12 @@ const SPACE: f32 = 10.0;
 const GLYPH_SITE: char = '\u{E774}';
 const GLYPH_APP: char = '\u{E71D}';
 
-pub struct AiPanel {
-    brands: Brands,
-    tiles: Vec<Tile>,
-}
+/// The + tile's glyph.
+const GLYPH_ADD: char = '\u{E710}';
 
-impl Default for AiPanel {
-    fn default() -> Self {
-        Self { brands: Brands::default(), tiles: tiles(&Default::default()) }
-    }
+#[derive(Default)]
+pub struct AiPanel {
+    tiles: Vec<Tile>,
 }
 
 /// Tile number `i` of `n`: up to seven a row, fewer share the width.
@@ -60,14 +56,23 @@ impl Panel for AiPanel {
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
         let name = TextStyle { size: 11.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
-        let n = self.tiles.len();
+        // The + comes last, while there is room for one more.
+        let add = self.tiles.len() < super::MAX_TILES;
+        let n = self.tiles.len() + usize::from(add);
+        if add {
+            let r = tile(self.tiles.len(), n, area);
+            p.round_rect(r, RADIUS, Rgba(theme.text.0, theme.text.1, theme.text.2, TILE_ALPHA / 2));
+            let y = r.y + (r.h - LOGO - SPACE - LABEL_H) / 2.0;
+            p.icon(GLYPH_ADD, RectF { x: r.x + (r.w - LOGO) / 2.0, y, w: LOGO, h: LOGO }, 20.0, theme.text);
+            p.text(crate::i18n::tr("Add apps"), RectF { y: y + LOGO + SPACE, h: LABEL_H, ..r }, &name);
+            hits.push(HitRegion { rect: r, action: Action::Ai(self.tiles.len()), drag: false });
+        }
         for (i, t) in self.tiles.iter().enumerate() {
             let r = tile(i, n, area);
             p.round_rect(r, RADIUS, Rgba(theme.text.0, theme.text.1, theme.text.2, TILE_ALPHA));
             let y = r.y + (r.h - LOGO - SPACE - LABEL_H) / 2.0;
             let logo = RectF { x: r.x + (r.w - LOGO) / 2.0, y, w: LOGO, h: LOGO };
             match &t.face {
-                Face::Brand(b) => self.brands.draw(p, *b, logo),
                 Face::App(source) => match crate::ui::app_icons::get(source) {
                     Some(bmp) => p.scaled_image(&bmp, logo),
                     None => p.icon(GLYPH_APP, logo, 22.0, theme.subtext),
@@ -80,6 +85,12 @@ impl Panel for AiPanel {
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
+        if let Action::Ai(i) = a
+            && *i == self.tiles.len()
+        {
+            ctx.tx.send(AppEvent::OpenSettings);
+            return false;
+        }
         if let Action::Ai(i) = a
             && let Some(t) = self.tiles.get(*i)
         {
@@ -103,20 +114,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_assistant_has_a_tile_of_its_own_with_room_for_its_name() {
+    fn every_app_has_a_tile_and_the_plus_comes_last() {
         let area = RectF { x: 0.0, y: 0.0, w: 528.0, h: 202.0 };
+        let mut panel = AiPanel::default();
         let mut hits = Vec::new();
-        crate::ui::painter::shot::take("ai", 528, 202, |p| {
-            AiPanel::default().draw(p, area, &mut hits);
-            let st = TextStyle { size: 11.0, weight: 600, ..TextStyle::default() };
-            for l in &super::super::LINKS {
-                assert!(p.text_width(l.name, &st) <= tile(0, super::super::LINKS.len(), area).w, "{}", l.name);
-                assert!(l.url.starts_with("https://"));
-            }
-        });
-        assert_eq!(hits.len(), super::super::LINKS.len());
-        let last = hits.last().unwrap().rect;
-        assert!(last.x + last.w <= area.w + 0.01 && last.y + last.h <= area.h + 0.01);
+        crate::ui::painter::shot::take("apps-empty", 528, 202, |p| panel.draw(p, area, &mut hits));
+        assert_eq!(hits.len(), 1, "an empty tab still offers +");
+        panel.tiles = (0..3).map(|i| Tile { name: format!("App {i}"), target: format!("https://s{i}.example.com/"), face: Face::Site }).collect();
+        hits.clear();
+        crate::ui::painter::shot::take("apps", 528, 202, |p| panel.draw(p, area, &mut hits));
+        assert_eq!(hits.len(), 4);
+        assert!(hits.iter().all(|h| h.rect.x + h.rect.w <= area.w + 0.01 && h.rect.y + h.rect.h <= area.h + 0.01));
     }
 
     #[test]

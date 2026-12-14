@@ -17,6 +17,7 @@ mod config;
 mod events;
 mod kept;
 mod layout;
+mod livewall;
 mod log;
 mod monitors;
 mod music;

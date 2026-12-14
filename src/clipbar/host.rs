@@ -6,16 +6,15 @@
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, TRACKMOUSEEVENT, TME_LEAVE, TrackMouseEvent, VK_CONTROL};
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, DestroyMenu, GetCursorPos, GetForegroundWindow, KillTimer, MF_POPUP, MF_SEPARATOR, MF_STRING, SetForegroundWindow, SetTimer, TPM_NONOTIFY,
-    TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu,
+    GetCursorPos, GetForegroundWindow, KillTimer, SetForegroundWindow, SetTimer,
 };
-use windows::core::HSTRING;
+use crate::layout::RectI;
 
 use super::{App, Ctx};
 use crate::clipbar::clocks::Clocks;
 use crate::clipbar::meters::{Meters, Sample};
 use crate::clipbar::transform::{self, Transform};
-use crate::clipbar::{Hit, Scene, ShelfBar};
+use crate::clipbar::{Hit, Scene, ShelfBar, menu};
 use crate::clipboard::panel::ClipAction;
 use crate::clipboard::store::ClipKind;
 use crate::clipboard::watch::{self, Payload};
@@ -30,6 +29,9 @@ pub const TIMER_SHELF: usize = 40;
 pub const TIMER_PEEK: usize = 41;
 /// While a preview shows: is the pointer still on its card?
 pub const TIMER_PEEK_WATCH: usize = 42;
+/// Looks whether the drop zone can go: the drag has left it, the button is up.
+pub const TIMER_ZONE: usize = 43;
+const ZONE_WATCH_MS: u32 = 300;
 const PEEK_WATCH_MS: u32 = 80;
 /// Pictures decoded for previews, kept for the next look.
 const PEEK_KEEP: usize = 12;
@@ -46,6 +48,9 @@ const WM_MBUTTONUP: u32 = 0x0208;
 const WM_MOUSEWHEEL: u32 = 0x020A;
 const WM_MOUSEHWHEEL: u32 = 0x020E;
 const WM_MOUSELEAVE: u32 = 0x02A3;
+const WM_CHAR: u32 = 0x0102;
+const WM_KEYDOWN: u32 = 0x0100;
+const WM_ACTIVATE: u32 = 0x0006;
 /// The app bar's news (`ABN_*`).
 const ABN_POSCHANGED: usize = 1;
 const ABN_FULLSCREENAPP: usize = 2;
@@ -57,6 +62,8 @@ const ID_TRANSFORM: usize = 100;
 const ID_PANEL: usize = 4;
 const ID_CLEAR: usize = 5;
 const ID_SETTINGS: usize = 6;
+const ID_EXIT: usize = 7;
+const ID_TRANSFORM_MENU: usize = 8;
 
 #[derive(Default)]
 pub struct ShelfState {
@@ -68,6 +75,16 @@ pub struct ShelfState {
     /// A card pressed: where (screen px) and which; set to `None` once dragged.
     press: Option<(i32, i32, u64)>,
     peek: Option<crate::clipbar::peek::Peek>,
+    /// The drop zone, while something is dragged.
+    zone: Option<crate::clipbar::zone::Zone>,
+    shake: crate::clipbar::zone::Shake,
+    /// The network speed on Windows' taskbar, when it is kept there.
+    speed: Option<crate::clipbar::taskspeed::TaskSpeed>,
+    /// The speed being dragged: from the taskbar (true) or the bar, and
+    /// whether it has moved yet.
+    net_drag: Option<(bool, (i32, i32), bool)>,
+    /// The clipboard window, while open.
+    board: Option<crate::clipbar::board::Board>,
     /// Decoded preview pictures by card, newest last.
     peek_pics: Vec<(u64, windows::Win32::Graphics::Direct2D::ID2D1Bitmap1)>,
 }
@@ -108,6 +125,7 @@ impl App {
             }
             self.shelf.meters = None;
             self.shelf.sample = None;
+            self.shelf.speed = None;
             return;
         }
         let theme = self.cfg.current.active_theme().clone();
@@ -127,6 +145,7 @@ impl App {
                 Err(e) => log::debug(&format!("shelf bar failed: {e}")),
             },
         }
+        self.sync_task_speed();
         let metered = cfg.meters || cfg.network;
         if metered && self.shelf.meters.is_none() {
             self.shelf.meters = Some(Meters::start(&self.tx));
@@ -151,12 +170,13 @@ impl App {
         let dev = self.dev.clone();
         let cards = self.panels.iter_mut().find_map(|p| p.shelf_cards(&dev, max)).unwrap_or_default();
         // The dock shows the network speed: it has moved there, not doubled.
-        let on_dock = crate::taskbar::enabled() && self.cfg.current.taskbar.net_speed && self.cfg.current.taskbar.network;
+        let on_dock = cfg.speed_on == crate::config::SpeedOn::Taskbar;
         let scene = Scene { cards, meters: self.shelf.sample, show_meters: cfg.meters, show_net: cfg.network && !on_dock, clocks: self.shelf.clocks.faces() };
         let theme = self.cfg.current.active_theme().clone();
         if let Some(b) = &mut self.shelf.bar {
             b.draw(&self.dev, &self.text, &theme, Some(scene));
         }
+        self.draw_board();
     }
 
     pub(super) fn on_meters(&mut self, s: Sample) {
@@ -164,6 +184,111 @@ impl App {
             self.shelf.sample = Some(s);
             self.redraw_shelf_bar();
         }
+        self.draw_task_speed();
+    }
+
+    /// The taskbar's speed meter: there while it is wanted, on top of the
+    /// taskbar and showing the newest numbers.
+    pub(super) fn sync_task_speed(&mut self) {
+        let cfg = &self.cfg.current.shelf_bar;
+        let want = self.shelf.bar.is_some() && cfg.network && cfg.speed_on == crate::config::SpeedOn::Taskbar;
+        if !want {
+            self.shelf.speed = None;
+            return;
+        }
+        if self.shelf.speed.is_none()
+            && let Some(rect) = self.task_speed_rect()
+        {
+            let scale = self.shelf.bar.as_ref().map_or(1.0, |b| b.screen().1);
+            match crate::clipbar::taskspeed::TaskSpeed::open(&self.dev, self.hwnd(), rect, scale) {
+                Ok(t) => self.shelf.speed = Some(t),
+                Err(e) => log::debug(&format!("taskbar speed failed: {e}")),
+            }
+        }
+        self.draw_task_speed();
+    }
+
+    fn task_speed_rect(&self) -> Option<RectI> {
+        let (screen, scale) = self.shelf.bar.as_ref()?.screen();
+        let (bar, tray) = crate::clipbar::taskspeed::taskbar()?;
+        crate::clipbar::taskspeed::place(bar, tray, screen, scale)
+    }
+
+    fn draw_task_speed(&mut self) {
+        let rect = self.task_speed_rect();
+        let Some(t) = &mut self.shelf.speed else { return };
+        t.keep_on_top(&self.dev, rect);
+        let (up, down) = match self.shelf.sample {
+            Some(m) => crate::clipbar::meters::format_pair(m.up, m.down),
+            None => ("0.0 KB/s".into(), "0.0 KB/s".into()),
+        };
+        t.draw(&self.dev, &self.text, &up, &down);
+    }
+
+    /// Puts the speed on the taskbar (true) or the shelf bar.
+    fn move_speed(&mut self, to_taskbar: bool) {
+        let value = if to_taskbar { "\"taskbar\"" } else { "\"shelf\"" };
+        match crate::settings::edit::save_key("shelf_bar", "speed_on", value) {
+            Ok(cfg) => {
+                self.cfg.current = cfg;
+                self.sync_task_speed();
+                self.redraw_shelf_bar();
+            }
+            Err(e) => log::debug(&format!("speed not moved: {e}")),
+        }
+    }
+
+    /// A drag of the speed ends at the pointer: on the other place, it moves.
+    fn end_net_drag(&mut self) {
+        let Some((from_taskbar, _, moved)) = self.shelf.net_drag.take() else { return };
+        unsafe {
+            let _ = windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture();
+        }
+        if !moved {
+            return;
+        }
+        let (x, y) = cursor();
+        if from_taskbar {
+            let on_bar = self.shelf.bar.as_ref().is_some_and(|b| b.rect.contains(x, y));
+            if on_bar {
+                self.move_speed(false);
+            }
+        } else if crate::clipbar::taskspeed::taskbar().is_some_and(|(bar, _)| bar.contains(x, y)) {
+            self.move_speed(true);
+        }
+    }
+
+    fn net_drag_move(&mut self) {
+        let (x, y) = cursor();
+        if let Some((_, from, moved)) = &mut self.shelf.net_drag
+            && !*moved
+            && ((x - from.0).pow(2) + (y - from.1).pow(2)) > 64
+        {
+            *moved = true;
+        }
+        if self.shelf.net_drag.is_some_and(|d| d.2) {
+            unsafe {
+                let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(windows::Win32::UI::WindowsAndMessaging::LoadCursorW(None, windows::Win32::UI::WindowsAndMessaging::IDC_SIZEALL).ok());
+            }
+        }
+    }
+
+    /// A mouse message from the taskbar's speed meter.
+    pub(super) fn on_speed_message(&mut self, wp: WPARAM) -> LRESULT {
+        match wp.0 as u32 {
+            WM_LBUTTONDOWN => {
+                if let Some(t) = &self.shelf.speed {
+                    self.shelf.net_drag = Some((true, cursor(), false));
+                    unsafe {
+                        windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(t.hwnd);
+                    }
+                }
+            }
+            WM_MOUSEMOVE => self.net_drag_move(),
+            WM_LBUTTONUP => self.end_net_drag(),
+            _ => {}
+        }
+        LRESULT(0)
     }
 
     /// The screen's layout changed: the bar asks for its strip again.
@@ -198,6 +323,252 @@ impl App {
         }
         self.redraw();
         self.redraw_shelf_bar();
+    }
+
+    /// Shows the drop zone above the bar near `pointer` (screen px).
+    fn open_drop_zone(&mut self, pointer: (i32, i32)) {
+        if self.shelf.zone.is_some() || !self.cfg.current.shelf_bar.drop_zone {
+            return;
+        }
+        let Some(bar) = &self.shelf.bar else { return };
+        let (screen, scale) = bar.screen();
+        let rect = crate::clipbar::zone::place(Some(bar.rect), pointer, screen, scale);
+        let theme = self.cfg.current.active_theme().clone();
+        match crate::clipbar::zone::Zone::open(&self.dev, &self.text, &theme, self.tx.clone(), rect, scale) {
+            Ok(z) => {
+                self.shelf.zone = Some(z);
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_ZONE, ZONE_WATCH_MS, None);
+                }
+            }
+            Err(e) => log::debug(&format!("drop zone failed: {e}")),
+        }
+    }
+
+    fn close_drop_zone(&mut self) {
+        self.shelf.zone = None;
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_ZONE);
+        }
+    }
+
+    pub(super) fn on_zone_news(&mut self, news: crate::events::ZoneNews) {
+        use crate::events::ZoneNews;
+        match news {
+            ZoneNews::Touched => self.open_drop_zone(cursor()),
+            ZoneNews::Over(on) => {
+                let theme = self.cfg.current.active_theme().clone();
+                if let Some(z) = &mut self.shelf.zone {
+                    z.over = on;
+                    z.draw(&self.dev, &self.text, &theme);
+                }
+            }
+            ZoneNews::Dropped => self.close_drop_zone(),
+        }
+    }
+
+    /// The zone goes once nothing is dragged over it and the button is up.
+    pub(super) fn watch_drop_zone(&mut self) {
+        let held = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x01) } as u16 & 0x8000 != 0;
+        if self.shelf.zone.as_ref().is_none_or(|z| !z.over && !held) {
+            self.close_drop_zone();
+        }
+    }
+
+    /// Shaking the mouse with its button held brings the drop zone.
+    pub(super) fn feel_for_shake(&mut self, pt: POINT) {
+        if !self.cfg.current.shelf_bar.drop_zone || self.shelf.bar.is_none() {
+            return;
+        }
+        let held = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x01) } as u16 & 0x8000 != 0;
+        let scale = self.shelf.bar.as_ref().map_or(1.0, |b| b.screen().1);
+        if self.shelf.shake.feed(pt.x as f32, held, Self::now_ms(), scale) {
+            self.open_drop_zone((pt.x, pt.y));
+        }
+    }
+
+    /// Opens the clipboard window above the grid button, or closes it.
+    pub(super) fn open_clip_window(&mut self) {
+        if self.shelf.board.is_some() {
+            self.close_clip_window();
+            return;
+        }
+        let Some(bar) = &self.shelf.bar else { return };
+        let (screen, scale) = bar.screen();
+        let anchor = bar.part_on_screen(Hit::Panel).unwrap_or(RectI { left: screen.right - 40, top: bar.rect.top, right: screen.right, bottom: bar.rect.bottom });
+        let work = crate::monitors::work_area(screen).unwrap_or(screen);
+        let rect = crate::clipbar::board::place(anchor, RectI { bottom: work.bottom.min(bar.rect.top), ..work }, scale);
+        let theme = self.cfg.current.active_theme().clone();
+        match crate::clipbar::board::Board::open(&self.dev, &theme, self.hwnd(), rect, scale) {
+            Ok(b) => {
+                self.shelf.board = Some(b);
+                let hwnd = self.tx.hwnd();
+                for p in self.panels.iter_mut().filter(|p| p.id() == PanelId::Clipboard) {
+                    let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+                    p.on_open(&mut ctx);
+                }
+                self.draw_board();
+            }
+            Err(e) => log::debug(&format!("clipboard window failed: {e}")),
+        }
+    }
+
+    pub(super) fn close_clip_window(&mut self) {
+        let Some(b) = self.shelf.board.take() else { return };
+        if let Some(h) = b.before {
+            unsafe {
+                let _ = SetForegroundWindow(h);
+            }
+        }
+        drop(b);
+        // The island may show the same tab: it keeps its state then.
+        let island_has_it = self.size == crate::layout::SizeClass::Expanded && self.panels.get(self.active).is_some_and(|p| p.id() == PanelId::Clipboard);
+        if !island_has_it {
+            let hwnd = self.tx.hwnd();
+            for p in self.panels.iter_mut().filter(|p| p.id() == PanelId::Clipboard) {
+                let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+                p.on_close(&mut ctx);
+            }
+        }
+    }
+
+    /// Draws the clipboard window, if open: its title and the clipboard tab.
+    pub(super) fn draw_board(&mut self) {
+        let Some(b) = &mut self.shelf.board else { return };
+        let theme = self.cfg.current.active_theme().clone();
+        let (w, h) = b.size_dip();
+        let over = b.over_close;
+        let panels = &mut self.panels;
+        let mut hits = Vec::new();
+        let res = crate::ui::painter::draw_on(b.surface(), &self.dev.dwrite, &self.text, &theme, b.scale, |p| {
+            crate::clipbar::board::draw_head(p, w, &theme, tr("Clipboard"), over);
+            if let Some(cp) = panels.iter_mut().find(|p| p.id() == PanelId::Clipboard) {
+                cp.draw(p, crate::clipbar::board::body(w, h), &mut hits);
+            }
+        });
+        if let Err(e) = res {
+            log::debug(&format!("clipboard window draw failed: {e}"));
+        }
+        b.hits = hits;
+    }
+
+    /// Runs `f` on the clipboard tab; whether it wants a redraw.
+    fn with_clip_panel(&mut self, f: impl FnOnce(&mut dyn crate::panels::Panel, &mut Ctx) -> bool) -> bool {
+        let hwnd = self.tx.hwnd();
+        let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+        match self.panels.iter_mut().find(|p| p.id() == PanelId::Clipboard) {
+            Some(p) => f(p.as_mut(), &mut ctx),
+            None => false,
+        }
+    }
+
+    /// The clipboard window takes the keyboard while a search is typed,
+    /// and gives it back to the app from before once it is done.
+    fn board_keyboard(&mut self) {
+        let wants = self.panels.iter().find(|p| p.id() == PanelId::Clipboard).is_some_and(|p| p.holds_open());
+        let Some(b) = &mut self.shelf.board else { return };
+        unsafe {
+            if wants && b.before.is_none() {
+                b.before = Some(GetForegroundWindow());
+                let _ = SetForegroundWindow(b.hwnd);
+            } else if !wants && let Some(h) = b.before.take() {
+                let _ = SetForegroundWindow(h);
+            }
+        }
+    }
+
+    /// A message from the clipboard window.
+    pub(super) fn on_board_message(&mut self, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        let msg = (wp.0 & 0xFFFF) as u32;
+        let high = (wp.0 >> 16) & 0xFFFF;
+        let Some(b) = &mut self.shelf.board else { return LRESULT(0) };
+        let (x, y) = b.dip(lp);
+        let (w, _) = b.size_dip();
+        let on_close = crate::clipbar::board::close_rect(w).contains(x, y);
+        match msg {
+            WM_MOUSEMOVE => {
+                if !b.tracking_leave() {
+                    let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: b.hwnd, dwHoverTime: 0 };
+                    unsafe {
+                        let _ = TrackMouseEvent(&mut t);
+                    }
+                }
+                let mut redraw = on_close != b.over_close;
+                b.over_close = on_close;
+                // Pressed on an item and moved: it is dragged out.
+                if let Some((px, py, a)) = b.press.clone()
+                    && ((x - px).powi(2) + (y - py).powi(2)).sqrt() > DRAG_DIP
+                {
+                    b.press = None;
+                    self.with_clip_panel(|p, ctx| p.on_action(&a, ctx));
+                    redraw = true;
+                }
+                self.with_clip_panel(|p, _| {
+                    p.on_hover(x, y);
+                    false
+                });
+                if redraw {
+                    self.draw_board();
+                }
+            }
+            WM_MOUSELEAVE => {
+                b.left();
+                b.over_close = false;
+                b.press = None;
+                self.draw_board();
+            }
+            WM_LBUTTONDOWN => {
+                b.press = (!on_close).then(|| crate::ui::hit::hit_test(&b.hits, x, y).and_then(|h| crate::ui::hit::drag_out(&h.action)).map(|a| (x, y, a))).flatten();
+                if !on_close && self.with_clip_panel(|p, ctx| p.on_press(x, y, ctx)) {
+                    self.draw_board();
+                }
+            }
+            WM_LBUTTONUP => {
+                if on_close {
+                    self.close_clip_window();
+                    return LRESULT(0);
+                }
+                b.press = None;
+                let Some(hit) = crate::ui::hit::hit_test(&b.hits, x, y).cloned() else { return LRESULT(0) };
+                // Pasting goes to the app worked in, not to this window.
+                if matches!(hit.action, Action::Clip(ClipAction::Copy(_)))
+                    && let Some(h) = b.before.take()
+                {
+                    unsafe {
+                        let _ = SetForegroundWindow(h);
+                    }
+                }
+                self.with_clip_panel(|p, ctx| p.on_action(&hit.action, ctx));
+                self.board_keyboard();
+                self.redraw();
+                self.redraw_shelf_bar();
+            }
+            WM_MOUSEWHEEL => {
+                let delta = high as u16 as i16 as i32;
+                if self.with_clip_panel(|p, _| p.on_wheel(delta)) {
+                    self.draw_board();
+                }
+            }
+            WM_CHAR => {
+                if let Some(c) = char::from_u32(high as u32)
+                    && self.with_clip_panel(|p, ctx| p.on_char(c, ctx))
+                {
+                    self.board_keyboard();
+                    self.draw_board();
+                }
+            }
+            WM_KEYDOWN => {
+                let key = windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY(high as u16);
+                if self.with_clip_panel(|p, ctx| p.on_key(key, ctx)) {
+                    self.board_keyboard();
+                    self.draw_board();
+                }
+            }
+            // Another window came to the front: the keyboard is not ours.
+            WM_ACTIVATE if high == 0 => b.before = None,
+            _ => {}
+        }
+        LRESULT(0)
     }
 
     /// A message from the bar's window.
@@ -239,6 +610,9 @@ impl App {
                         }
                     }
                 }
+                if self.shelf.net_drag.is_some() {
+                    self.net_drag_move();
+                }
                 if let Some((px, py, id)) = self.shelf.press {
                     let s = self.monitor.scale.max(1.0);
                     if (((x - px).pow(2) + (y - py).pow(2)) as f32).sqrt() > DRAG_DIP * s {
@@ -260,7 +634,16 @@ impl App {
                     Some(Hit::Card(id)) => Some((x, y, id)),
                     _ => None,
                 };
+                if hit == Some(Hit::Net)
+                    && let Some(b) = &self.shelf.bar
+                {
+                    self.shelf.net_drag = Some((false, (x, y), false));
+                    unsafe {
+                        windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(b.hwnd);
+                    }
+                }
             }
+            WM_LBUTTONUP if self.shelf.net_drag.is_some() => self.end_net_drag(),
             WM_LBUTTONUP => {
                 let pressed = self.shelf.press.take();
                 match hit {
@@ -276,12 +659,7 @@ impl App {
                         }
                         self.redraw_shelf_bar();
                     }
-                    Some(Hit::Panel) => {
-                        // Opened from afar, as from the dock: it waits for the pointer.
-                        if self.show_tab(PanelId::Clipboard) {
-                            self.held_until = Some(Self::now_ms() + super::DOCK_HOLD_MS);
-                        }
-                    }
+                    Some(Hit::Panel) => self.open_clip_window(),
                     Some(Hit::Settings) => self.open_settings(),
                     _ => {}
                 }
@@ -384,41 +762,38 @@ impl App {
     }
 
     /// Shows a menu built by `fill` at the pointer; the chosen id (0: none).
-    fn shelf_menu(&mut self, fill: impl FnOnce(windows::Win32::UI::WindowsAndMessaging::HMENU)) -> usize {
-        let dark = crate::window::tray::wants_dark_menu(self.cfg.current.active_theme());
-        crate::window::tray::theme_menus(dark);
+    /// The shelf's own menu at the pointer; the chosen line's id, or 0.
+    fn shelf_menu(&mut self, lines: &[menu::Line]) -> usize {
+        let theme = self.cfg.current.active_theme().clone();
+        let Some((screen, scale)) = self.shelf.bar.as_ref().map(|b| b.screen()) else { return 0 };
+        // The menu takes the foreground; the app being typed in gets it back.
+        let before = unsafe { GetForegroundWindow() };
+        let id = menu::pick(&self.dev, &self.text, &theme, lines, cursor(), screen, scale);
         unsafe {
-            let Ok(menu) = CreatePopupMenu() else { return 0 };
-            fill(menu);
-            let (x, y) = cursor();
-            // The menu needs the foreground; the app being typed in gets it back.
-            let before = GetForegroundWindow();
-            let _ = SetForegroundWindow(self.hwnd());
-            let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, None, self.hwnd(), None);
-            let _ = DestroyMenu(menu);
             if !before.is_invalid() && before != self.hwnd() {
                 let _ = SetForegroundWindow(before);
             }
-            cmd.0 as usize
         }
+        id
     }
 
-    /// Right-click on the bar but not a card: the panel, clearing, Settings.
+    /// Right-click on the bar but not a card: the clipboard window, clearing,
+    /// Settings and Exit.
     fn bar_menu(&mut self) {
-        let chosen = self.shelf_menu(|menu| unsafe {
-            let _ = AppendMenuW(menu, MF_STRING, ID_PANEL, &HSTRING::from(tr("Open clipboard")));
-            let _ = AppendMenuW(menu, MF_STRING, ID_CLEAR, &HSTRING::from(tr("Clear history (keeps pinned)")));
-            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-            let _ = AppendMenuW(menu, MF_STRING, ID_SETTINGS, &HSTRING::from(tr("Settings")));
-        });
+        let chosen = self.shelf_menu(&[
+            menu::item('\u{E77F}', tr("Open clipboard"), ID_PANEL),
+            menu::item('\u{E74D}', tr("Clear history (keeps pinned)"), ID_CLEAR),
+            menu::Line::Rule,
+            menu::item('\u{E713}', tr("Settings"), ID_SETTINGS),
+            menu::item('\u{E8BB}', tr("Exit"), ID_EXIT),
+        ]);
         match chosen {
-            ID_PANEL => {
-                if self.show_tab(PanelId::Clipboard) {
-                    self.held_until = Some(Self::now_ms() + super::DOCK_HOLD_MS);
-                }
-            }
+            ID_PANEL => self.open_clip_window(),
             ID_CLEAR => self.clip_action(ClipAction::ClearNow),
             ID_SETTINGS => self.open_settings(),
+            ID_EXIT => unsafe {
+                let _ = windows::Win32::UI::WindowsAndMessaging::PostMessageW(Some(self.hwnd()), crate::events::WM_APP_QUIT, WPARAM(0), LPARAM(0));
+            },
             _ => {}
         }
     }
@@ -426,23 +801,25 @@ impl App {
     /// Right-click on a card: pin, copy, transform, delete.
     fn card_menu(&mut self, id: u64) {
         let Some(card) = self.shelf.bar.as_ref().and_then(|b| b.card(id)).cloned() else { return };
-        let chosen = self.shelf_menu(|menu| unsafe {
-            let _ = AppendMenuW(menu, MF_STRING, ID_PIN, &HSTRING::from(if card.pinned { tr("Unpin") } else { tr("Pin") }));
-            let _ = AppendMenuW(menu, MF_STRING, ID_COPY, &HSTRING::from(tr("Copy without pasting")));
-            if card.text.is_some()
-                && let Ok(sub) = CreatePopupMenu()
-            {
-                for (i, (_, name)) in transform::ALL.iter().enumerate() {
-                    let _ = AppendMenuW(sub, MF_STRING, ID_TRANSFORM + i, &HSTRING::from(tr(name)));
-                }
-                let _ = AppendMenuW(menu, MF_POPUP, sub.0 as usize, &HSTRING::from(tr("Transform and paste")));
-            }
-            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-            let _ = AppendMenuW(menu, MF_STRING, ID_DELETE, &HSTRING::from(tr("Delete")));
-        });
+        let mut lines = vec![
+            menu::item(if card.pinned { '\u{E77A}' } else { '\u{E718}' }, if card.pinned { tr("Unpin") } else { tr("Pin") }, ID_PIN),
+            menu::item('\u{E8C8}', tr("Copy without pasting"), ID_COPY),
+        ];
+        if card.text.is_some() {
+            lines.push(menu::item('\u{E8AB}', tr("Transform and paste"), ID_TRANSFORM_MENU));
+        }
+        lines.push(menu::Line::Rule);
+        lines.push(menu::item('\u{E74D}', tr("Delete"), ID_DELETE));
+        lines.push(menu::item('\u{E894}', tr("Clear history (keeps pinned)"), ID_CLEAR));
+        let mut chosen = self.shelf_menu(&lines);
+        if chosen == ID_TRANSFORM_MENU {
+            let subs: Vec<menu::Line> = transform::ALL.iter().enumerate().map(|(i, (_, name))| menu::item('\u{E8AB}', tr(name), ID_TRANSFORM + i)).collect();
+            chosen = self.shelf_menu(&subs);
+        }
         match chosen {
             ID_PIN => self.clip_action(ClipAction::Pin(id, !card.pinned)),
             ID_DELETE => self.clip_action(ClipAction::Delete(id)),
+            ID_CLEAR => self.clip_action(ClipAction::ClearNow),
             ID_COPY => {
                 // Copy back without the paste: put it on the clipboard only.
                 if let Some(t) = &card.text {

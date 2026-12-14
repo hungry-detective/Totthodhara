@@ -70,9 +70,9 @@ renders one frame off-screen and saves it, without registering the shelf. The
 HTML pages in `docs/source/` lay those frames out and are rendered to PNG with
 headless Edge at 1366 px wide.
 
-## Credits
+## Licences
 
-The clipboard panel's design follows [PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Code under other licences is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Tech
 

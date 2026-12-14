@@ -387,11 +387,56 @@ pub struct ShelfBarCfg {
     pub cards: usize,
     /// Height of the bar (DIP).
     pub height: f32,
+    /// Where the network speed shows: on the bar, or on Windows' taskbar.
+    pub speed_on: SpeedOn,
+    /// A place to drop things shows above the bar while something is dragged.
+    pub drop_zone: bool,
+}
+
+/// A video or picture behind the desktop icons (`src/livewall`).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LiveWallCfg {
+    pub enabled: bool,
+    /// The video (MP4, MOV, WebM…) or picture to show.
+    pub file: String,
+    pub fit: LiveFit,
+    pub mute: bool,
+    /// Percent, while not muted.
+    pub volume: f32,
+    /// Held still while a fullscreen or maximised window is in front.
+    pub pause_fullscreen: bool,
+    pub pause_battery_saver: bool,
+}
+
+impl Default for LiveWallCfg {
+    fn default() -> Self {
+        Self { enabled: false, file: String::new(), fit: LiveFit::Fill, mute: true, volume: 30.0, pause_fullscreen: true, pause_battery_saver: true }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LiveFit {
+    /// Covers the screen, cut at the edges.
+    #[default]
+    Fill,
+    /// All of it shows, with bars.
+    Fit,
+    Stretch,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpeedOn {
+    #[default]
+    Shelf,
+    Taskbar,
 }
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 36.0 }
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 36.0, speed_on: SpeedOn::Shelf, drop_zone: true }
     }
 }
 
@@ -809,6 +854,7 @@ pub struct Config {
     pub calendar: CalendarCfg,
     pub clipboard: ClipboardCfg,
     pub shelf_bar: ShelfBarCfg,
+    pub live_wallpaper: LiveWallCfg,
     pub notifications: NotificationsCfg,
     pub taskmgr: TaskMgrCfg,
     pub taskbar: TaskbarCfg,
@@ -834,6 +880,7 @@ impl Default for Config {
             calendar: CalendarCfg::default(),
             clipboard: ClipboardCfg::default(),
             shelf_bar: ShelfBarCfg::default(),
+            live_wallpaper: LiveWallCfg::default(),
             notifications: NotificationsCfg::default(),
             taskmgr: TaskMgrCfg::default(),
             taskbar: TaskbarCfg::default(),
@@ -909,6 +956,10 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
     })?;
     cfg.add_builtin_themes();
     cfg.add_later_panels();
+    // The dock was taken out: Windows' own taskbar is used, with the shelf
+    // bar above it. A copy that had it on gives Windows' taskbar back.
+    cfg.taskbar.enabled = false;
+    cfg.taskbar.preview = false;
     Ok(cfg)
 }
 
@@ -1035,7 +1086,8 @@ speed = \"quick\"
     #[test]
     fn taskbar_section_parses() {
         let c = parse("[taskbar]\nenabled = true\nmonitors = \"primary\"\ngap = 4\nheight = 100\npinned = ['C:\\x.exe']\n").unwrap();
-        assert!(c.taskbar.enabled);
+        // The dock is gone: Windows' taskbar stays, whatever the file says.
+        assert!(!c.taskbar.enabled);
         assert_eq!((c.taskbar.monitors, c.taskbar.gap), (BarMonitors::Primary, 4.0));
         assert_eq!(c.taskbar.height_dip(), 72.0);
         assert_eq!(c.taskbar.pinned, Some(vec!["C:\\x.exe".to_string()]));

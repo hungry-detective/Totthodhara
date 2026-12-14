@@ -38,7 +38,7 @@ use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
-use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
+use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, ink, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
@@ -50,7 +50,7 @@ use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("TotthodharaSettings");
 const START_W: f32 = 880.0;
-const START_H: f32 = 600.0;
+const START_H: f32 = 640.0;
 const MIN_W: f32 = 720.0;
 const MIN_H: f32 = 460.0;
 /// Room kept free around the window inside the work area (DIP).
@@ -118,6 +118,8 @@ enum Hit {
     Unskip(String),
     OpenData,
     OpenConfig,
+    LiveChoose,
+    LiveClear,
     Project,
     Support,
     CheckUpdate,
@@ -153,6 +155,8 @@ struct Win {
 
 /// What the window shows, and everything needed to draw it.
 struct View {
+    /// The app's own icon, beside its name at the top of the sidebar.
+    logo: Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>,
     pages: Vec<Page>,
     page: usize,
     cfg: Config,
@@ -279,6 +283,20 @@ const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
 
 /// The window's colour where Windows shows no Mica (transparency off).
 const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
+const SOLID_LIGHT: Rgba = Rgba(0xF3, 0xF3, 0xF3, 0xFF);
+
+/// A theme whose words are dark is a light one: the window follows it.
+fn is_light_theme(text: Rgba) -> bool {
+    (text.0 as u32 * 299 + text.1 as u32 * 587 + text.2 as u32 * 114) / 1000 < 128
+}
+
+/// Windows' title bar and Mica, dark or light.
+fn dark_frame(hwnd: HWND, dark: bool) {
+    unsafe {
+        let dark = BOOL(dark as i32);
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&dark as *const BOOL).cast(), size_of::<BOOL>() as u32);
+    }
+}
 
 /// Dark title bar and Windows 11's Mica behind the whole window.
 pub fn glass(hwnd: HWND) {
@@ -336,6 +354,10 @@ impl Win {
         let content = c.CreateSpriteVisual()?;
         root.Children()?.InsertAtTop(&content)?;
         let surface = dev.create_surface(1.0, 1.0)?;
+        let logo = unsafe {
+            let instance = windows::Win32::System::LibraryLoader::GetModuleHandleW(None).ok();
+            LoadImageW(instance.map(Into::into), PCWSTR(1 as _), IMAGE_ICON, 64, 64, LR_DEFAULTCOLOR).ok().and_then(|h| crate::render::image::icon_bitmap(&dev, HICON(h.0), 64).ok())
+        };
         Ok(Win {
             hwnd,
             dev,
@@ -343,7 +365,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { logo, pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -539,8 +561,13 @@ impl Win {
     }
 
     fn redraw(&mut self) {
-        let accent = self.view.cfg.active_theme().accent;
-        let theme = Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
+        let t = self.view.cfg.active_theme();
+        let (accent, light) = (t.accent, is_light_theme(t.text));
+        if light != widgets::is_light() {
+            widgets::set_light(light);
+            dark_frame(self.hwnd, !light);
+        }
+        let theme = Theme { text: ink(), subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
         let mut hits = Vec::new();
         let surface = self.surface.clone();
         let dwrite = self.dev.dwrite.clone();
@@ -602,10 +629,16 @@ impl Win {
                 let list: Vec<String> = self.view.cfg.clipboard.skip_apps.iter().filter(|a| **a != app).cloned().collect();
                 self.write("clipboard", "skip_apps", &toml_array(&list));
             }
+            Hit::LiveChoose => {
+                if let Some(path) = pick_file(self.hwnd, tr("Videos and pictures"), w!("*.mp4;*.m4v;*.mov;*.avi;*.wmv;*.webm;*.mkv;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"), tr("Choose a live wallpaper")) {
+                    self.write_all("live_wallpaper", &[("file", &toml_string(&path)), ("enabled", "true")]);
+                }
+            }
+            Hit::LiveClear => self.write_all("live_wallpaper", &[("file", "\"\""), ("enabled", "false")]),
             Hit::OpenData => shell_open(&config::data_dir().to_string_lossy()),
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
             Hit::Project => shell_open(crate::update::PAGE),
-            Hit::Support => shell_open(crate::update::SPONSOR),
+            Hit::Support => shell_open(crate::update::PAGE),
             Hit::CheckUpdate => crate::update::check_now(),
             Hit::InstallUpdate => crate::update::ask_install(),
             Hit::Slider(i, track) => {
@@ -632,9 +665,12 @@ impl Win {
             None => w.view.apps_said = Some(k!("It is in the AI tab already.")),
         };
         match h {
-            AppsHit::Show(id, show) => {
-                if let Some(list) = apps::hidden_after(cfg, id, show) {
-                    self.write("ai", "hidden", &toml_array(&list));
+            AppsHit::Browse => {
+                if let Some(path) = pick_program(self.hwnd) {
+                    match crate::ai::from_paste(&path) {
+                        Some(new) => add(self, new),
+                        None => self.view.apps_said = Some(k!("That isn't a program Totthodhara can start.")),
+                    }
                 }
             }
             AppsHit::Remove(i) => {
@@ -724,14 +760,14 @@ impl View {
     fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
         if backdrop {
-            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
+            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, if widgets::is_light() { SOLID_LIGHT } else { SOLID });
         }
         self.draw_sidebar(p, h, hits);
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
     fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
-        draw_brand(p);
+        draw_brand(p, self.logo.as_ref());
         for (i, page) in self.pages.iter().enumerate() {
             let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
@@ -745,7 +781,7 @@ impl View {
 
     /// The sidebar's Support link: a heart and its words, lit on hover.
     fn draw_support(&self, p: &mut Painter, r: RectF) {
-        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{EB52}', tr("Support Totthodhara"));
+        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{E71B}', tr("Totthodhara on GitHub"));
     }
 
     /// One page in the sidebar: its icon in its colour and its name, on a
@@ -905,6 +941,7 @@ impl View {
                 self.draw_chips(p, r, &self.cfg.clipboard.skip_apps, hint, Hit::Unskip, hits);
             }
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
+            Control::LiveFile => draw_live_file(p, &self.ptr, r, &self.cfg.live_wallpaper.file, hits),
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_languages(p, r, hits),
             Control::Calendars => {
@@ -930,7 +967,7 @@ impl View {
         let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
-        let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+        let label = TextStyle { size: 14.0, color: ink(), ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
             let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
@@ -1006,7 +1043,7 @@ impl View {
             p.text(hint, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: 20.0 }, &st);
             return;
         }
-        let st = TextStyle { size: 12.0, color: WHITE, ..TextStyle::default() };
+        let st = TextStyle { size: 12.0, color: ink(), ..TextStyle::default() };
         let mut x = r.x + INSET;
         for app in list {
             let w = p.text_width(app, &st).ceil() + 40.0;
@@ -1054,17 +1091,24 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph
         let bar = RectF { x: r.x, y: r.y + (r.h - NAV_BAR_H) / 2.0, w: NAV_BAR_W, h: NAV_BAR_H };
         p.round_rect(bar, NAV_BAR_W / 2.0, p.theme.accent);
     }
-    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
-    let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+    // In the ink of the words: white on dark, black on light.
+    let _ = colour;
+    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, ink());
+    let st = TextStyle { size: 14.0, color: ink(), ..TextStyle::default() };
     p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
 }
 
-/// The app's name over "Settings", beside its little notch.
-fn draw_brand(p: &mut Painter) {
-    let accent = p.theme.accent;
-    p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
-    p.circle(41.0, 37.0, 2.0, accent);
-    let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
+/// The app's name over "Settings", beside its icon.
+fn draw_brand(p: &mut Painter, logo: Option<&windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>) {
+    match logo {
+        Some(bmp) => p.image(bmp, RectF { x: 18.0, y: 22.0, w: 30.0, h: 30.0 }, 0.0),
+        None => {
+            let accent = p.theme.accent;
+            p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
+            p.circle(41.0, 37.0, 2.0, accent);
+        }
+    }
+    let title = TextStyle { size: 14.0, weight: 600, color: ink(), ..TextStyle::default() };
     p.text("Totthodhara", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
     let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
     p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
@@ -1072,7 +1116,7 @@ fn draw_brand(p: &mut Painter) {
 
 /// The page's title, large as Windows' Settings has it, with its one line under it.
 fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
-    let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 28.0, weight: 600, color: ink(), ..TextStyle::default() };
     p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
     let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
     p.text(tr(page.subtitle), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
@@ -1131,6 +1175,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
+        Control::LiveFile => 124.0,
         Control::Updates => 112.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
         Control::Language => language_height(w),
@@ -1168,6 +1213,17 @@ fn draw_data(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hi
     p.text(ident, RectF { x: r.x + INSET, y: r.y + 124.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
 }
 
+fn draw_live_file(p: &mut Painter, ptr: &Pointer, r: RectF, file: &str, hits: &mut Vec<(RectF, Hit)>) {
+    let mono = TextStyle { size: 12.0, color: faint(0xD8), mono: true, ..TextStyle::default() };
+    let name = if file.is_empty() { tr("None chosen") } else { file };
+    p.text(name, RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &mono);
+    if file.is_empty() {
+        draw_buttons(p, ptr, r.x + INSET, r.y + 84.0, [(tr("Choose…"), Hit::LiveChoose)], hits);
+    } else {
+        draw_buttons(p, ptr, r.x + INSET, r.y + 84.0, [(tr("Choose…"), Hit::LiveChoose), (tr("Take it away"), Hit::LiveClear)], hits);
+    }
+}
+
 fn draw_buttons<const N: usize>(p: &mut Painter, ptr: &Pointer, mut x: f32, y: f32, all: [(&str, Hit); N], hits: &mut Vec<(RectF, Hit)>) {
     for (label, hit) in all {
         let b = widgets::button(p, ptr, x, y, label);
@@ -1194,12 +1250,13 @@ fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits:
     let (words, label, hit) = update_words(status);
     let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
     let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
+    let version = format!("{version} · {}", trf("by {}", &[&crate::update::MAKER]));
     let line = match words {
         Some(w) => format!("{version} · {w}"),
         None => version,
     };
     p.text(&line, RectF { x: r.x + INSET, y: r.y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
-    draw_buttons(p, ptr, r.x + INSET, r.y + 68.0, [(label, hit), (tr("Project page"), Hit::Project), (tr("Support Totthodhara"), Hit::Support)], hits);
+    draw_buttons(p, ptr, r.x + INSET, r.y + 68.0, [(label, hit), (tr("Project page"), Hit::Project)], hits);
 }
 
 /// What a theme card says: the built-in ones in the current language,
@@ -1232,10 +1289,42 @@ fn read_config() -> Config {
     config::parse(&text).unwrap_or_default()
 }
 
-fn shell_open(path: &str) {
+/// Windows' Open dialog for a program or shortcut; its path, or None.
+fn pick_program(owner: HWND) -> Option<String> {
+    pick_file(owner, tr("Programs"), w!("*.exe;*.lnk"), tr("Add an app"))
+}
+
+fn pick_file(owner: HWND, kind: &str, spec: windows::core::PCWSTR, title: &str) -> Option<String> {
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+    use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+    use windows::Win32::UI::Shell::{FileOpenDialog, IFileOpenDialog, SIGDN_FILESYSPATH};
     unsafe {
-        ShellExecuteW(None, w!("open"), &HSTRING::from(path), None, None, SW_SHOWNORMAL);
+        let dlg: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        let name = HSTRING::from(kind);
+        let spec = [COMDLG_FILTERSPEC { pszName: windows::core::PCWSTR(name.as_ptr()), pszSpec: spec }];
+        let _ = dlg.SetFileTypes(&spec);
+        let _ = dlg.SetTitle(&HSTRING::from(title));
+        dlg.Show(Some(owner)).ok()?;
+        let item = dlg.GetResult().ok()?;
+        let p = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+        let s = p.to_string().ok();
+        windows::Win32::System::Com::CoTaskMemFree(Some(p.0 as *const _));
+        s
     }
+}
+
+/// Opens a folder or web page. On a thread of its own with COM set up for
+/// the shell: on the window's thread, a web link silently did nothing.
+fn shell_open(path: &str) {
+    let path = path.to_string();
+    std::thread::spawn(move || unsafe {
+        let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
+        let done = ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_str()), None, None, SW_SHOWNORMAL);
+        // Anything above 32 is success.
+        if done.0 as isize <= 32 {
+            crate::log::debug(&format!("settings: couldn't open a link ({})", done.0 as isize));
+        }
+    });
 }
 
 /// Where each row starts below the top of the page's content, and how tall
@@ -1281,7 +1370,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { logo: None, pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }

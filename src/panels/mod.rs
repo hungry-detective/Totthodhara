@@ -75,7 +75,7 @@ impl PanelId {
     pub fn title(self) -> &'static str {
         match self {
             PanelId::Music => k!("Music"),
-            PanelId::Ai => k!("AI"),
+            PanelId::Ai => k!("Apps"),
             PanelId::Calendar => k!("Calendar"),
             PanelId::Todo => k!("Todo"),
             PanelId::Notes => k!("Notes"),
@@ -96,7 +96,7 @@ impl PanelId {
     pub fn glyph(self) -> char {
         match self {
             PanelId::Music => '\u{E8D6}',
-            PanelId::Ai => '\u{E99A}',
+            PanelId::Ai => '\u{E71D}',
             PanelId::Calendar => '\u{E787}',
             PanelId::Todo => '\u{E73A}',
             PanelId::Notes => '\u{E70B}',

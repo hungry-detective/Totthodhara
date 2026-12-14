@@ -1,42 +1,12 @@
-//! The AI tab: the well-known assistants a click away, and the user's own
-//! (#27), apps on this PC or websites. A tile only opens the page or starts
-//! the app; Totthodhara itself sends them nothing.
+//! The Apps tab (it was the AI tab, and keeps its config name `ai`): the
+//! programs and websites the user added, a click away. A tile only starts
+//! the app or opens the page; Totthodhara itself sends them nothing.
 
 pub mod panel;
 
 use crate::config::{AiApp, AiCfg};
 use crate::settings::edit::toml_string;
 use crate::taskbar::pins::valid_app_id;
-use crate::ui::brand::Brand;
-
-pub struct Link {
-    /// How `ai.hidden` names it.
-    pub id: &'static str,
-    pub name: &'static str,
-    pub url: &'static str,
-    pub brand: Brand,
-}
-
-const fn link(id: &'static str, name: &'static str, brand: Brand, url: &'static str) -> Link {
-    Link { id, name, url, brand }
-}
-
-pub const LINKS: [Link; 14] = [
-    link("chatgpt", "ChatGPT", Brand::ChatGpt, "https://chatgpt.com/"),
-    link("claude", "Claude", Brand::Claude, "https://claude.ai/"),
-    link("gemini", "Gemini", Brand::Gemini, "https://gemini.google.com/"),
-    link("perplexity", "Perplexity", Brand::Perplexity, "https://www.perplexity.ai/"),
-    link("copilot", "Copilot", Brand::Copilot, "https://copilot.microsoft.com/"),
-    link("grok", "Grok", Brand::Grok, "https://grok.com/"),
-    link("deepseek", "DeepSeek", Brand::DeepSeek, "https://chat.deepseek.com/"),
-    link("meta", "Meta AI", Brand::MetaAi, "https://www.meta.ai/"),
-    link("mistral", "Mistral", Brand::Mistral, "https://chat.mistral.ai/"),
-    link("qwen", "Qwen", Brand::Qwen, "https://chat.qwen.ai/"),
-    link("kimi", "Kimi", Brand::Kimi, "https://www.kimi.com/"),
-    link("notebooklm", "NotebookLM", Brand::NotebookLm, "https://notebooklm.google.com/"),
-    link("poe", "Poe", Brand::Poe, "https://poe.com/"),
-    link("huggingchat", "HuggingChat", Brand::HuggingFace, "https://huggingface.co/chat/"),
-];
 
 /// The most tiles the tab has room for: three rows of seven.
 pub const MAX_TILES: usize = 21;
@@ -47,7 +17,6 @@ const MAX_NAME: usize = 24;
 /// What a tile shows above its name.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Face {
-    Brand(Brand),
     /// The app's own icon, read from this.
     App(String),
     /// A website the user added.
@@ -61,23 +30,15 @@ pub struct Tile {
     pub face: Face,
 }
 
-/// The tiles the AI tab shows: the built-in ones not hidden, then the
-/// user's own that can be opened, as many as there is room for.
+/// The tiles the Apps tab shows: the user's own that can be opened, as
+/// many as there is room for.
 pub fn tiles(cfg: &AiCfg) -> Vec<Tile> {
-    let built = LINKS
-        .iter()
-        .filter(|l| !is_hidden(cfg, l.id))
-        .map(|l| Tile { name: l.name.into(), target: l.url.into(), face: Face::Brand(l.brand) });
     let own = cfg.apps.iter().filter(|a| opens(&a.target)).map(|a| Tile {
         name: a.name.chars().take(MAX_NAME).collect(),
         target: a.target.clone(),
         face: if is_site(&a.target) { Face::Site } else { Face::App(a.target.clone()) },
     });
-    built.chain(own).take(MAX_TILES).collect()
-}
-
-pub fn is_hidden(cfg: &AiCfg, id: &str) -> bool {
-    cfg.hidden.iter().any(|h| h == id)
+    own.take(MAX_TILES).collect()
 }
 
 /// Whether the tab has room for one more.
@@ -145,26 +106,12 @@ pub fn from_paste(text: &str) -> Option<AiApp> {
     Some(AiApp { name, target: t.to_string() })
 }
 
-/// Names that tell an AI assistant among the apps on this PC, as whole words.
-const ASSISTANTS: [&str; 22] = [
-    "chatgpt", "claude", "copilot", "gemini", "perplexity", "deepseek", "grok", "mistral", "le chat", "qwen", "kimi", "poe",
-    "lm studio", "ollama", "jan", "msty", "opencode", "gpt4all", "anythingllm", "chatbox", "cherry studio", "meta ai",
-];
-
-pub fn looks_like_assistant(name: &str) -> bool {
-    let n = name.to_lowercase();
-    let edge = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
-    ASSISTANTS.iter().any(|w| {
-        n.match_indices(w).any(|(i, _)| edge(n[..i].chars().next_back()) && edge(n[i + w.len()..].chars().next()))
-    })
-}
-
-/// The assistants among the apps (name, AppUserModelID) Windows lists that
-/// the tab doesn't have yet, by name.
+/// The apps Windows lists (name, AppUserModelID) that the tab doesn't
+/// have yet, by name.
 pub fn found(apps: &[(String, String)], cfg: &AiCfg) -> Vec<AiApp> {
     let mut out: Vec<AiApp> = apps
         .iter()
-        .filter(|(name, id)| looks_like_assistant(name) && valid_app_id(id))
+        .filter(|(_, id)| valid_app_id(id))
         .map(|(name, id)| AiApp { name: name.chars().take(MAX_NAME).collect(), target: format!("{APPS_FOLDER}{id}") })
         .filter(|a| !cfg.apps.iter().any(|b| b.target.eq_ignore_ascii_case(&a.target)))
         .collect();
@@ -188,24 +135,12 @@ mod tests {
     }
 
     #[test]
-    fn by_default_the_tab_shows_the_fourteen_assistants_in_order() {
-        let t = tiles(&AiCfg::default());
-        assert_eq!(t.len(), LINKS.len());
-        assert_eq!(t[0].name, "ChatGPT");
-        assert!(t.iter().all(|t| matches!(t.face, Face::Brand(_))));
-    }
-
-    #[test]
-    fn hidden_ones_go_and_added_ones_come_after_the_rest() {
-        let cfg = AiCfg {
-            hidden: vec!["poe".into(), "grok".into()],
-            apps: vec![app("Claude", r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude"), app("Phind", "https://www.phind.com/")],
-        };
+    fn by_default_the_tab_is_empty_and_added_ones_show_in_order() {
+        assert!(tiles(&AiCfg::default()).is_empty());
+        let cfg = AiCfg { hidden: vec![], apps: vec![app("Claude", r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude"), app("Phind", "https://www.phind.com/")] };
         let t = tiles(&cfg);
-        assert_eq!(t.len(), 14);
-        assert!(!t.iter().any(|t| t.name == "Poe" || t.name == "Grok"));
-        assert_eq!(t[12].face, Face::App(r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude".into()));
-        assert_eq!(t[13].face, Face::Site);
+        assert_eq!(t[0].face, Face::App(r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude".into()));
+        assert_eq!(t[1].face, Face::Site);
     }
 
     #[test]
@@ -220,7 +155,7 @@ mod tests {
 
     #[test]
     fn the_tab_never_has_more_tiles_than_it_has_room_for() {
-        let cfg = AiCfg { hidden: vec![], apps: (0..20).map(|i| app(&format!("S{i}"), &format!("https://s{i}.example.com/"))).collect() };
+        let cfg = AiCfg { hidden: vec![], apps: (0..30).map(|i| app(&format!("S{i}"), &format!("https://s{i}.example.com/"))).collect() };
         assert_eq!(tiles(&cfg).len(), MAX_TILES);
         assert!(!has_room(&cfg));
         assert!(has_room(&AiCfg::default()));
@@ -246,17 +181,7 @@ mod tests {
     }
 
     #[test]
-    fn assistants_are_told_by_whole_words_in_their_names() {
-        for yes in ["Claude", "ChatGPT", "LM Studio", "Jan", "Perplexity - Ask Anything", "Microsoft Copilot"] {
-            assert!(looks_like_assistant(yes), "{yes}");
-        }
-        for no in ["Microsoft Edge", "Janitor", "Notepad", "Poetry", "Calculator"] {
-            assert!(!looks_like_assistant(no), "{no}");
-        }
-    }
-
-    #[test]
-    fn found_lists_assistants_not_added_yet_once_each() {
+    fn found_lists_apps_not_added_yet_once_each() {
         let apps = vec![
             ("Notepad".to_string(), "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App".to_string()),
             ("Claude".to_string(), "Claude_pzs8sxrjxfjjc!Claude".to_string()),
@@ -265,8 +190,8 @@ mod tests {
         ];
         let cfg = AiCfg { hidden: vec![], apps: vec![app("Claude", r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude")] };
         let f = found(&apps, &cfg);
-        assert_eq!(f.len(), 1);
-        assert_eq!(f[0].name, "ChatGPT");
+        assert_eq!(f.len(), 2);
+        assert_eq!((f[0].name.as_str(), f[1].name.as_str()), ("ChatGPT", "Notepad"));
         assert!(f[0].target.starts_with(APPS_FOLDER));
     }
 

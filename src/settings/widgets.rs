@@ -9,9 +9,28 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 
 pub const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
 
-/// White at `a`: on dark glass, the higher the brighter.
+thread_local! {
+    /// The window follows a light theme: dark words and icons on light glass.
+    static LIGHT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub fn set_light(on: bool) {
+    LIGHT.set(on);
+}
+
+pub fn is_light() -> bool {
+    LIGHT.get()
+}
+
+/// Words and icons: white on dark, nearly black on light.
+pub fn ink() -> Rgba {
+    if LIGHT.get() { Rgba(0x1B, 0x1B, 0x1B, 0xFF) } else { WHITE }
+}
+
+/// The ink at `a`: the higher the stronger.
 pub fn faint(a: u8) -> Rgba {
-    Rgba(0xFF, 0xFF, 0xFF, a)
+    let i = ink();
+    Rgba(i.0, i.1, i.2, a)
 }
 
 /// How a control looks: as it is, under the pointer, or pressed.
@@ -167,7 +186,7 @@ pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> R
 
 /// The words beside a switch, "On" or "Off", as Windows' Settings shows them.
 pub fn switch_words(p: &mut Painter, right: f32, cy: f32, words: &str) {
-    let st = TextStyle { size: 14.0, color: WHITE, align: Align::Right, ..TextStyle::default() };
+    let st = TextStyle { size: 14.0, color: ink(), align: Align::Right, ..TextStyle::default() };
     let w = 60.0;
     p.text(words, RectF { x: right - SWITCH_W - SWITCH_WORDS_GAP - w, y: cy - 10.0, w, h: 20.0 }, &st);
 }
@@ -195,7 +214,7 @@ const SEG_PAD: f32 = 3.0;
 const SEG_ROOM: f32 = 14.0;
 
 fn seg_style(on: bool) -> TextStyle {
-    TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { WHITE } else { faint(0xC8) }, align: Align::Center, ..TextStyle::default() }
+    TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { ink() } else { faint(0xC8) }, align: Align::Center, ..TextStyle::default() }
 }
 
 fn segment_widths(p: &Painter, labels: &[&str]) -> Vec<f32> {
@@ -281,7 +300,7 @@ const BUTTON_ROOM: f32 = 16.0;
 
 /// A button at (`x`, `y`); returns where it is.
 pub fn button(p: &mut Painter, ptr: &Pointer, x: f32, y: f32, label: &str) -> RectF {
-    let st = TextStyle { size: 13.0, color: WHITE, align: Align::Center, ..TextStyle::default() };
+    let st = TextStyle { size: 13.0, color: ink(), align: Align::Center, ..TextStyle::default() };
     let b = RectF { x, y, w: p.text_width(label, &st).ceil() + 2.0 * BUTTON_ROOM, h: BUTTON_H };
     let look = ptr.look(b);
     let fill = match look {
@@ -329,7 +348,7 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
     let check = if tick { 22.0 } else { 0.0 };
     let words = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
     let short = RectF { w: words.w - check, ..words };
-    let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { WHITE } else { faint(0xDC) }, ..TextStyle::default() };
+    let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { ink() } else { faint(0xDC) }, ..TextStyle::default() };
     match sub {
         Some(sub) => {
             p.text(name, RectF { y: r.y + r.h / 2.0 - 16.0, h: 17.0, ..short }, &st);

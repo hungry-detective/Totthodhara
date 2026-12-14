@@ -11,7 +11,7 @@ use windows::Win32::System::SystemServices::MODIFIERKEYS_FLAGS;
 use windows::core::{Ref, Result, implement};
 
 use crate::clipboard::dragout;
-use crate::events::{AppEvent, EventSender};
+use crate::events::{AppEvent, EventSender, ZoneNews};
 use crate::log;
 use crate::taskbar::drop::dropped_files;
 
@@ -19,6 +19,8 @@ use crate::taskbar::drop::dropped_files;
 struct Target {
     tx: EventSender,
     good: AtomicBool,
+    /// The drop zone's, not the bar's.
+    zone: bool,
 }
 
 fn text_format() -> FORMATETC {
@@ -63,6 +65,9 @@ impl IDropTarget_Impl for Target_Impl {
         let good = !dragout::running() && data.as_ref().is_some_and(|d| !dropped_files(d).is_empty() || dropped_text(d).is_some());
         self.good.store(good, Ordering::Relaxed);
         self.set(effect);
+        if good {
+            self.tx.send(AppEvent::DropZone(if self.zone { ZoneNews::Over(true) } else { ZoneNews::Touched }));
+        }
         Ok(())
     }
 
@@ -72,6 +77,9 @@ impl IDropTarget_Impl for Target_Impl {
     }
 
     fn DragLeave(&self) -> Result<()> {
+        if self.zone {
+            self.tx.send(AppEvent::DropZone(ZoneNews::Over(false)));
+        }
         Ok(())
     }
 
@@ -84,14 +92,26 @@ impl IDropTarget_Impl for Target_Impl {
         let files = dropped_files(d);
         let text = if files.is_empty() { dropped_text(d) } else { None };
         self.tx.send(AppEvent::ShelfBarDrop(files, text));
+        if self.zone {
+            self.tx.send(AppEvent::DropZone(ZoneNews::Dropped));
+        }
         Ok(())
     }
 }
 
 /// Lets the bar's window take drops.
 pub fn accept(hwnd: HWND, tx: EventSender) {
-    let target: IDropTarget = Target { tx, good: AtomicBool::new(false) }.into();
+    register(hwnd, tx, false);
+}
+
+/// Lets the drop zone's window take drops.
+pub fn accept_zone(hwnd: HWND, tx: EventSender) {
+    register(hwnd, tx, true);
+}
+
+fn register(hwnd: HWND, tx: EventSender, zone: bool) {
+    let target: IDropTarget = Target { tx, good: AtomicBool::new(false), zone }.into();
     if let Err(e) = unsafe { RegisterDragDrop(hwnd, &target) } {
-        log::debug(&format!("shelf bar: no drops: {e}"));
+        log::debug(&format!("shelf: no drops: {e}"));
     }
 }

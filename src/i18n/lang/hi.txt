@@ -11,49 +11,44 @@
 1 event	1 इवेंट
 7 days	7 दिन
 A note before events	इवेंट से पहले रिमाइंडर
-A thin strip at the end of the dock	डॉक के अंत में एक पतली पट्टी
-AI	AI
-AI apps on this PC, a website, or any program	इस पीसी पर AI ऐप, कोई वेबसाइट या कोई भी प्रोग्राम
+A video or picture behind the desktop icons	डेस्कटॉप आइकनों के पीछे एक वीडियो या तस्वीर
+A video's sound	वीडियो की आवाज़
 About this PC	इस PC के बारे में
-Accent colour	एक्सेंट रंग
+Above Windows' taskbar; maximised windows stop at it	Windows टास्कबार के ऊपर; बड़ी की गई विंडो इस पर रुकती हैं
 Accessibility	पहुँच-योग्यता
 Activation	सक्रियण
 Add a reminder, e.g. Meeting 15:30	रिमाइंडर जोड़ें, जैसे मीटिंग 15:30
 Add a task, e.g. Pay rent friday	कार्य जोड़ें, जैसे किराया भरना 18:00
 Add a time, like 6pm or tomorrow	समय जोड़ें, जैसे 6pm या tomorrow
-Add your own	अपने जोड़ें
+Add an app	एक ऐप जोड़ें
+Add apps	ऐप्स जोड़ें
 Airplane mode	हवाई जहाज़ मोड
 All	सभी
-All apps	सभी ऐप्स
 All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
-Always	हमेशा
-Animation speed	एनिमेशन गति
 Anime	एनीमे
+Any app on this PC, a program you pick, or a website	इस PC का कोई भी ऐप, चुना हुआ प्रोग्राम या वेबसाइट
 App	ऐप
 Appearance	रूप
+Apps	ऐप्स
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
 Apps not kept	जो ऐप सहेजे नहीं जाते
-Apps on each screen	हर स्क्रीन पर ऐप्स
 Apps show up here once they play something.	कुछ चलाते ही ऐप यहाँ दिखते हैं।
 Apps, Windows settings and your files, by name	ऐप्स, Windows सेटिंग्स और आपकी फ़ाइलें, नाम से
 Area	क्षेत्र
-Assistants	असिस्टेंट
 Auto	स्वतः
-Auto-hide	स्वतः छिपाएँ
 Automatic	अपने-आप
 Background	पृष्ठभूमि
-Battery opens	बैटरी क्लिक पर खुले
 Behaviour	व्यवहार
 Black	काला
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth और डिवाइस
 Bluetooth devices	Bluetooth डिवाइस
 Bluetooth is off	Bluetooth बंद है
-Bottom	नीचे
 Brightness	चमक
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
+Browse…	ब्राउज़ करें…
 Built-in screen	बिल्ट-इन स्क्रीन
 Busy	व्यस्त
 CPU	CPU
@@ -68,7 +63,9 @@ Change	बदलें
 Changing…	बदला जा रहा है…
 Check for updates	अपडेट की जाँच करें
 Checking the link…	लिंक जाँचा जा रहा है…
+Choose a live wallpaper	लाइव वॉलपेपर चुनें
 Choose files	फ़ाइलें चुनें
+Choose…	चुनें…
 City	शहर
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
@@ -77,7 +74,6 @@ Clear history (keeps pinned)	इतिहास साफ़ करें (प�
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
-Click one to show or hide it in the AI tab	AI टैब में दिखाने या छिपाने के लिए किसी पर क्लिक करें
 Click to add	जोड़ने के लिए क्लिक करें
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
 Clipboard	क्लिपबोर्ड
@@ -85,7 +81,6 @@ Clipboard history	क्लिपबोर्ड इतिहास
 Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
 Clipboard settings	क्लिपबोर्ड सेटिंग्स
 Clock	घड़ी
-Clock on the dock	डॉक पर घड़ी
 Close	बंद करें
 Close after leaving	हटने के बाद बंद करें
 Close all windows	सभी विंडो बंद करें
@@ -117,7 +112,6 @@ Couldn't be opened	खोला नहीं जा सका
 Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके अपने वॉलपेपर की कॉपी नहीं रखी जा सकी, इसलिए कुछ नहीं बदला गया
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
 Couldn't save the picture: {}	चित्र सहेजा नहीं जा सका: {}
-Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -131,17 +125,19 @@ Default apps	डिफ़ॉल्ट ऐप्स
 Delete	हटाएँ
 Delete it?	हटाएँ?
 Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
-Desktop PCs only	सिर्फ़ डेस्कटॉप PC
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
-Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
+Download and upload, every second	डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
+Drag files, pictures or text and a place to drop them shows above the bar	फ़ाइलें, तस्वीरें या टेक्स्ट खींचें, बार के ऊपर उन्हें छोड़ने की जगह दिखेगी
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
 Drop files here	फ़ाइलें यहाँ छोड़ें
+Drop here	यहाँ छोड़ें
 Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
+Drop zone while dragging	खींचते समय ड्रॉप ज़ोन
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
 Empty pill	खाली कैप्सूल
@@ -150,15 +146,15 @@ End task	कार्य समाप्त करें
 Energy saver	ऊर्जा बचतकर्ता
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोलें  ·  Ctrl+Enter: फ़ोल्डर दिखाएँ  ·  Esc: बंद करें
 Events from the calendars you use	आपके कैलेंडर के इवेंट
-Every screen	हर स्क्रीन
+Exit	बाहर निकलें
 Extend	विस्तारित करें
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
 File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
+Fill	भरें
 Find an app	ऐप ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
 Fit	फ़िट
-Fitted to its apps, or along the whole edge like Windows' taskbar	ऐप्स जितना, या Windows टास्कबार की तरह पूरे किनारे पर
 Floating	तैरता हुआ
 Floating shape only	केवल तैरते आकार के लिए
 Fog	कोहरा
@@ -175,12 +171,9 @@ Format JSON	JSON फ़ॉर्मेट करें
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
-Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
-Full width	पूरी चौड़ाई
 GPU	GPU
 Game Mode	गेम मोड
 Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
-Gap from edge	किनारे से दूरी
 Gap from top	ऊपर से दूरी
 General	सामान्य
 Get LibreOffice	LibreOffice पाएँ
@@ -190,26 +183,20 @@ GitHub couldn't be asked	GitHub से पूछा नहीं जा सक�
 Glass	ग्लास
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
 Graphite	ग्रेफ़ाइट
-Hang from the edge like the notch, or float above it	नॉच की तरह किनारे से लटकाएँ या उसके ऊपर तैराएँ
 Hanging	लटका हुआ
 Hanging joins the top edge like a laptop notch	लटका हुआ आकार लैपटॉप नॉच की तरह ऊपरी किनारे से जुड़ता है
 Heavy rain	भारी बारिश
+Height	ऊँचाई
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
-Hide the dock	डॉक छिपाएँ
-Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	चालू होने पर Windows का टास्कबार छिपाता है। Windows टास्कबार दिखाएँ के लिए डॉक पर राइट-क्लिक करें।
 Hold it down and drag	दबाए रखें और खींचें
-How fast the dock moves	डॉक कितनी तेज़ी से चलता है
-How large the app icons are	ऐप आइकन कितने बड़े हों
+How busy the PC is, at the left	PC कितना व्यस्त है, बाईं ओर
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
 How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
 How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
-How thick the dock is	डॉक कितना मोटा हो
+How tall the bar is	बार कितना ऊँचा है
 How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
-Icon size	आइकन का आकार
-Icon zoom	आइकन ज़ूम
-Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
 Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
@@ -221,7 +208,6 @@ Installing. Windows asks for your permission for notifications…	इंस्�
 Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
 Into another format	दूसरे फ़ॉर्मेट में
-Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
 It couldn't be saved	सहेजा नहीं जा सका
@@ -229,9 +215,10 @@ It couldn't be started: {}	प्रारंभ नहीं किया ज�
 It is in the AI tab already.	यह पहले से AI टैब में है।
 It is in {}	यह {} में है
 It starts with Windows, for this account only.	यह केवल इस खाते के लिए Windows के साथ शुरू होता है।
+It stays on the shelf until you drag it out	जब तक आप इसे बाहर न खींचें, यह शेल्फ़ पर रहता है
 It stays on your PC. Off in Settings, Tabs.	यह आपके PC पर ही रहता है। सेटिंग्स, टैब में बंद करें।
+Items on the bar	बार पर आइटम
 Items to keep	रखे जाने वाले आइटम
-Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
 Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
 Join lines	पंक्तियाँ जोड़ें
@@ -246,15 +233,13 @@ Language	भाषा
 Language and region	भाषा और क्षेत्र
 Last: {}	पिछला: {}
 Last: {} · {}	पिछला: {} · {}
-Left	बाएँ
-Length	लंबाई
 LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन्वर्ट नहीं कर सका
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
 Light	हल्का
-Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
 Links	लिंक
 Live captions	लाइव कैप्शन
+Live wallpaper	लाइव वॉलपेपर
 Loading controls…	नियंत्रण लोड हो रहे हैं…
 Location	स्थान
 Lock screen	लॉक स्क्रीन
@@ -264,6 +249,7 @@ Looking outside…	बाहर का मौसम देखा जा रह�
 Looking…	खोजा जा रहा है…
 Looking… Windows may ask for your location first	खोजा जा रहा है… Windows पहले आपका स्थान पूछ सकता है
 Lyrics and colours while something plays	कुछ चलने पर बोल और रंग
+MP4, MOV, WebM, AVI, WMV, or a picture or GIF	MP4, MOV, WebM, AVI, WMV, या कोई तस्वीर या GIF
 Magnifier	आवर्धक
 Main screen	मुख्य स्क्रीन
 Make it…	इसे बनाएँ…
@@ -275,7 +261,6 @@ Microphone	माइक्रोफ़ोन
 Microphone in use	माइक्रोफ़ोन उपयोग में है
 Microphone is muted	माइक्रोफ़ोन म्यूट है
 Microphone mute	माइक्रोफ़ोन म्यूट
-Microphone on the dock	डॉक पर माइक्रोफ़ोन
 Minimal	न्यूनतम
 Mirror Windows notifications in the island	आइलैंड में Windows सूचनाएँ दिखाएँ
 Mobile hotspot	मोबाइल हॉटस्पॉट
@@ -294,6 +279,7 @@ Move	ले जाएँ
 Multitasking	मल्टीटास्किंग
 Music	संगीत
 Music buttons on the closed island	बंद आइलैंड पर संगीत बटन
+Mute	म्यूट
 Muted	म्यूट
 Muted apps	म्यूट किए गए ऐप्स
 NET	नेटवर्क
@@ -303,9 +289,8 @@ Nearby sharing	आस-पास साझाकरण
 Needs Office or LibreOffice (free)	Office या LibreOffice (निःशुल्क) चाहिए
 Needs a password: opening Windows' Wi-Fi list	पासवर्ड चाहिए: Windows की Wi-Fi सूची खोली जा रही है
 Network and internet	नेटवर्क और इंटरनेट
-Network on the dock	डॉक पर नेटवर्क
-Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
-Never	कभी नहीं
+Network speed	नेटवर्क स्पीड
+Network speed shows on	नेटवर्क स्पीड यहाँ दिखे
 New note	नया नोट
 New notifications drop down from the island	नई सूचनाएँ आइलैंड से नीचे आती हैं
 New notifications from your apps show up here	आपके ऐप्स की नई सूचनाएँ यहाँ दिखती हैं
@@ -314,12 +299,12 @@ Next to the original, which is unchanged	मूल फ़ाइल के बग
 Next: {}	अगला: {}
 Night light	रात्रि प्रकाश
 Night light can't be changed on this Windows build	इस Windows बिल्ड पर रात्रि प्रकाश नहीं बदला जा सकता
-No AI apps found on this PC.	इस पीसी पर कोई AI ऐप नहीं मिला।
 No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
+No more apps found on this PC.	इस PC पर और ऐप्स नहीं मिले।
 No more fit	और जगह नहीं
 No networks found	कोई नेटवर्क नहीं मिला
 No output device	कोई आउटपुट डिवाइस नहीं
@@ -328,9 +313,10 @@ No place by that name	इस नाम की कोई जगह नहीं
 No screenshot	कोई स्क्रीनशॉट नहीं
 No sound device	कोई ध्वनि डिवाइस नहीं
 No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
+None chosen	कुछ नहीं चुना
+None yet: add some below.	अभी कोई नहीं: नीचे जोड़ें।
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
 None. Use the button on a clipboard item to skip its app.	कोई नहीं। क्लिपबोर्ड आइटम के बटन से उसका ऐप छोड़ें।
-Normal	सामान्य
 Not adjustable on this screen	इस स्क्रीन पर समायोजित नहीं किया जा सकता
 Not all converted	सभी कन्वर्ट नहीं हुए
 Not available	उपलब्ध नहीं
@@ -342,7 +328,6 @@ Not read yet	अभी पढ़ा नहीं गया
 Not set up	सेट अप नहीं है
 Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
 Not there now	अब यहाँ नहीं है
-Notch	नॉच
 Notes	नोट्स
 Nothing came out of that file	उस फ़ाइल से कुछ नहीं निकला
 Nothing copied yet	अभी तक कुछ कॉपी नहीं किया गया
@@ -362,7 +347,6 @@ Ocean	समुद्र
 Of the words in the island, the dock and Settings	आइलैंड, डॉक और सेटिंग्स में दिखने वाले शब्दों की
 Off	बंद
 Off: nothing is counted. It never leaves your PC.	बंद: कुछ नहीं गिना जाता। यह कभी आपके PC से बाहर नहीं जाता।
-Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 Office couldn't be started	Office प्रारंभ नहीं हो सका
 Office couldn't convert that file	Office वह फ़ाइल कन्वर्ट नहीं कर सका
 Office took too long	Office ने बहुत समय लिया
@@ -373,7 +357,6 @@ On the left, under “Settings for my calendars”, pick a calendar.	बाई�
 One moment	एक क्षण
 Only icons on the buttons	बटनों पर केवल आइकन
 Only read: Totthodhara never changes your calendar.	केवल पढ़ता है: Totthodhara आपका कैलेंडर कभी नहीं बदलता।
-Only that screen's	केवल उस स्क्रीन के
 Open	खोलें
 Open Google Calendar's settings with the button below.	नीचे दिए बटन से Google Calendar की सेटिंग्स खोलें।
 Open Outlook's shared calendar settings with the button below.	नीचे दिए बटन से Outlook की साझा कैलेंडर सेटिंग्स खोलें।
@@ -388,16 +371,18 @@ Open height	खुलने पर ऊँचाई
 Open network	खुला नेटवर्क
 Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
-Opens Windows' search	Windows खोज खोलता है
 Opens the Search tab from any app	किसी भी ऐप से खोज टैब खोलता है
-Or copy a website's link or a program's path, then press Paste link.	या किसी वेबसाइट का लिंक या किसी प्रोग्राम का पाथ कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
+Or drag it from one to the other	या इसे एक से दूसरे पर खींचें
+Or pick a program, or copy a website's link and press Paste link.	या कोई प्रोग्राम चुनें, या किसी वेबसाइट का लिंक कॉपी करके लिंक चिपकाएँ दबाएँ।
 Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
 Paired	युग्मित
 Partly cloudy	आंशिक बादल
 Paste link	लिंक पेस्ट करें
 Paste on click	क्लिक पर पेस्ट करें
+Pause behind full windows	पूरी विंडो के पीछे रोकें
 Pause notch	नॉच रोकें
+Pause on battery saver	बैटरी सेवर पर रोकें
 Paused	रुका हुआ
 Permission wasn't given	अनुमति नहीं दी गई
 Photos	फ़ोटो
@@ -407,6 +392,7 @@ Pin	पिन करें
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
 Player to follow	किस प्लेयर को दिखाएँ
+Plays behind the icons; quitting brings your wallpaper back	आइकनों के पीछे चलता है; बंद करने पर आपका वॉलपेपर वापस आता है
 Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी दिखाएँ
 Popup time	पॉपअप समय
 Popups	पॉपअप
@@ -416,13 +402,12 @@ Preview files with Space	Space से फ़ाइलों का पूर्�
 Previous, play or pause, and next while music plays	संगीत चलते समय पिछला, चलाएँ या रोकें, और अगला
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
+Processor and memory	प्रोसेसर और मेमोरी
+Programs	प्रोग्राम
 Project	प्रोजेक्ट
 Project page	प्रोजेक्ट पेज
-Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
-Quick	तेज़
 Quick Controls	त्वरित नियंत्रण
 Quick settings	त्वरित सेटिंग्स
-Quick settings button	त्वरित सेटिंग्स बटन
 Quit	बाहर निकलें
 RAM	RAM
 Rain	बारिश
@@ -438,7 +423,6 @@ Remove duplicate lines	दोहराई पंक्तियाँ हटा�
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
-Right	दाएँ
 Rose	गुलाबी
 Same as Windows	Windows के समान
 Saved as {}	{} के रूप में सहेजा गया
@@ -448,14 +432,11 @@ Say Yes when Windows asks	Windows पूछे तो हाँ चुनें
 Screen	स्क्रीन
 Screen time	स्क्रीन टाइम
 Screen {}	स्क्रीन {}
-Screens	स्क्रीन
 Screenshot	स्क्रीनशॉट
 Screenshot key	स्क्रीनशॉट कुंजी
 Screenshot taken	स्क्रीनशॉट लिया गया
-Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
 Search	खोज
 Search key	खोज कुंजी
-Search on the dock	डॉक पर खोज
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
@@ -465,6 +446,7 @@ Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
 Settings error	सेटिंग्स त्रुटि
 Shape	आकृति
+Shelf bar	शेल्फ़ बार
 Show Windows taskbar	Windows टास्कबार दिखाएँ
 Show Windows' taskbar	Windows का टास्कबार दिखाएँ
 Show desktop	डेस्कटॉप दिखाएँ
@@ -472,46 +454,37 @@ Show hidden icons	छिपे हुए आइकन दिखाएँ
 Show it	फ़ोल्डर में दिखाएँ
 Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
+Show the shelf bar	शेल्फ़ बार दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
-Shown when you have more than one; a click switches	एक से अधिक होने पर दिखती है; क्लिक से बदलती है
-Shows when it's muted or in use; a click opens its settings	म्यूट या उपयोग में होने पर दिखता है; क्लिक करने पर इसकी सेटिंग्स खुलती हैं
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
-Side	किनारा
 Sign-in options	साइन-इन विकल्प
-Size	आकार
 Snow	बर्फ़
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
 Song title on the closed island	बंद आइलैंड पर गाने का नाम
 Sort lines	पंक्तियाँ क्रमबद्ध करें
 Sound	ध्वनि
-Sound on the dock	डॉक पर ध्वनि
 Sound output	ध्वनि आउटपुट
 Space	अंतरिक्ष
-Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
-Split into sections	हिस्सों में बाँटें
 Start	प्रारंभ
-Start button	स्टार्ट बटन
-Start on the dock	डॉक पर Start
 Start settings	प्रारंभ सेटिंग्स
 Start with Windows	Windows के साथ प्रारंभ करें
-Start, apps, tray and clock each on a background of their own	स्टार्ट, ऐप्स, ट्रे और घड़ी हर एक अपनी अलग पृष्ठभूमि पर
 Startup apps	स्टार्टअप ऐप्स
 Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
 Sticky keys	स्टिकी कुंजियाँ
 Sticky keys aren't available	स्टिकी कुंजियाँ उपलब्ध नहीं हैं
 Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
 Storage	संग्रहण
+Stretch	खींचें
 Sunset	सूर्यास्त
-Support Totthodhara	Totthodhara का समर्थन करें
 Synced lyrics	सिंक किए गए बोल
 Tabs	टैब
+Take it away	हटाएँ
 Task Manager	कार्य प्रबंधक
 Task Manager order	कार्य प्रबंधक क्रम
 Task Manager rows	कार्य प्रबंधक पंक्तियाँ
-Taskbar	टास्कबार
 Taskbar settings	टास्कबार सेटिंग्स
 Tasks	कार्य
 Temperature	तापमान
@@ -526,20 +499,22 @@ That file has a password	उस फ़ाइल पर पासवर्ड ह
 That file has no name	उस फ़ाइल का कोई नाम नहीं है
 That folder can't be written to	उस फ़ोल्डर में लिखा नहीं जा सकता
 That isn't a calendar link: copy the link first, then press Paste link.	यह कैलेंडर लिंक नहीं है: पहले लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
+That isn't a program Totthodhara can start.	यह ऐसा प्रोग्राम नहीं है जिसे Totthodhara चला सके।
 That kind of file can't be converted	इस प्रकार की फ़ाइल कन्वर्ट नहीं की जा सकती
 That link gives a web page, not a calendar: copy the secret (iCal) address.	वह लिंक कैलेंडर नहीं, वेब पेज देता है: गुप्त (iCal) पता कॉपी करें।
 That picture couldn't be written	वह चित्र लिखा नहीं जा सका
 That time is over	वह समय बीत चुका है
-The AI tab is full: hide one to add another.	AI टैब भरा है: दूसरा जोड़ने के लिए एक छिपाएँ।
-The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
+The Apps tab is full: take one away to add another.	ऐप्स टैब भरा है: दूसरा जोड़ने के लिए एक हटाएँ।
+The apps the island's Apps tab starts	आइलैंड का ऐप्स टैब जिन ऐप्स को चलाता है
+The bar above Windows' taskbar: what you copied, meters and clocks	टास्कबार के ऊपर का बार: जो आपने कॉपी किया, मीटर और घड़ियाँ
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
-The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The last ones show here	हाल की फ़ाइलें यहाँ दिखती हैं
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
-The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
+The newest copies; the clipboard window has them all	नई कॉपियाँ; क्लिपबोर्ड विंडो में सब हैं
 The one playing	जो चल रहा है
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
+The shelf bar	शेल्फ़ बार
 The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The update is being fetched again	अपडेट फिर से लाया जा रहा है
@@ -577,7 +552,6 @@ Today's	आज का
 Todo	कार्य सूची
 Tomorrow	कल
 Tools	टूल्स
-Top	ऊपर
 Totthodhara Settings	Totthodhara सेटिंग्स
 Totthodhara Setup	Totthodhara सेटअप
 Totthodhara is removed	Totthodhara हटा दिया गया
@@ -586,8 +560,7 @@ Totthodhara is still in use: {}	Totthodhara अभी भी उपयोग म
 Totthodhara is still running and couldn't be closed: {}	Totthodhara अभी भी चल रहा है और बंद नहीं हो सका: {}
 Totthodhara isn't in that folder any more	Totthodhara अब उस फ़ोल्डर में नहीं है
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara को Windows 10 संस्करण 2004 या उसके बाद का चाहिए।
-Totthodhara's controls on the island, or Windows' quick settings	आइलैंड पर Totthodhara के नियंत्रण या Windows की त्वरित सेटिंग्स
-Totthodhara's own dock	Totthodhara का अपना डॉक
+Totthodhara on GitHub	GitHub पर Totthodhara
 Touchpad	टचपैड
 Town or city	कस्बा या शहर
 Transform and paste	बदलें और पेस्ट करें
@@ -610,7 +583,6 @@ Under “Publish a calendar”, pick a calendar and “Can view all details”, 
 Unknown title	अज्ञात शीर्षक
 Unpin	पिन हटाएँ
 Unpin from taskbar	टास्कबार से अनपिन करें
-Unread badges	अपठित बैज
 Until {}	{} तक
 Untitled window	बिना शीर्षक की विंडो
 Up to 8 calendars can be followed.	अधिकतम 8 कैलेंडर फ़ॉलो किए जा सकते हैं।
@@ -620,16 +592,15 @@ Updated	अपडेट हो गया
 Updates	अपडेट
 Updates are off: this copy is built on this PC	अपडेट बंद हैं: यह कॉपी इसी PC पर बनी है
 Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
-Use Totthodhara's taskbar	Totthodhara का टास्कबार उपयोग करें
 VPN	VPN
 Version {}	संस्करण {}
+Video or picture	वीडियो या तस्वीर
+Videos and pictures	वीडियो और तस्वीरें
 Violet	बैंगनी
 Voice access	वॉइस एक्सेस
 Volume	वॉल्यूम
 Volume mixer	वॉल्यूम मिक्सर
 Volume per app	हर ऐप का वॉल्यूम
-Volume with the wheel	व्हील से वॉल्यूम
-Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
 Wallpaper	वॉलपेपर
 Wallpapers	वॉलपेपर
@@ -643,22 +614,19 @@ When nothing is playing	जब कुछ नहीं चल रहा हो
 When several apps have music, the island shows this one	जब कई ऐप में संगीत हो, तो आइलैंड यह दिखाता है
 Where Totthodhara goes	Totthodhara कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
-Which assistants the AI tab shows	AI टैब कौन से असिस्टेंट दिखाता है
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
+While a fullscreen or maximised window covers it	जब कोई फ़ुलस्क्रीन या बड़ी विंडो इसे ढक दे
 While something plays	कुछ चलने के दौरान
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल; क्लिक करने पर उसकी स्पीड दिखती है
 Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
 Widgets	विजेट
-Windows	Windows
 Windows Security	Windows सुरक्षा
 Windows Update	Windows अपडेट
 Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है
 Windows asks once; Totthodhara then restarts	Windows एक बार पूछता है; फिर Totthodhara पुनः प्रारंभ होता है
 Windows behind don't show through; music colours still do	पीछे की विंडो नहीं झलकतीं; संगीत के रंग फिर भी दिखते हैं
-Windows blue	Windows नीला
 Windows can't read that picture	Windows वह चित्र नहीं पढ़ सकता
 Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
@@ -668,7 +636,6 @@ Windows didn't change the mobile hotspot	Windows ने मोबाइल ह�
 Windows didn't take the certificate	Windows ने प्रमाणपत्र स्वीकार नहीं किया
 Windows didn't take the picture	Windows ने चित्र स्वीकार नहीं किया
 Windows didn't turn {} on	Windows ने {} चालू नहीं किया
-Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
 Windows has no support for this file's format	Windows इस फ़ाइल के फ़ॉर्मेट का समर्थन नहीं करता
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows को आपके Bluetooth डिवाइस नहीं मिले। अगर उसका अपना Bluetooth पेज भी खोजता रहता है, तो Windows समस्या का पता लगा सकता है।
 Windows kept {} on	Windows ने {} चालू रखा
@@ -678,22 +645,21 @@ Windows refused the change ({})	Windows ने बदलाव अस्वी�
 Windows' folder wasn't found	Windows का फ़ोल्डर नहीं मिला
 Windows' picture support is missing	Windows में चित्र समर्थन नहीं है
 Windows' search isn't running, so files are left out	Windows खोज नहीं चल रही, इसलिए फ़ाइलें छोड़ दी गई हैं
+Windows' taskbar	Windows टास्कबार
 Wired	केबल
-With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
-With Auto-hide on	स्वतः छिपाएँ चालू होने पर
-With more than one screen	एक से अधिक स्क्रीन होने पर
 Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
-Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
 Working on it…	काम चल रहा है…
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
 Yesterday	बीता कल
 You're all caught up	आपने सब देख लिया
+Your apps	आपके ऐप्स
 Your calendars	आपके कैलेंडर
 Your info	आपकी जानकारी
 Your {} minute timer	आपका {} मिनट का टाइमर
 Yours	आपका
 admin	व्यवस्थापक
+by {}	{} द्वारा
 lower case	छोटे अक्षर (lower)
 min	मिनट
 not on this PC yet	अभी इस PC पर नहीं
@@ -730,3 +696,4 @@ under 1 min	1 मिनट से कम
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
+× takes one away	× एक हटाता है
