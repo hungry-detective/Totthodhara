@@ -545,7 +545,9 @@ The one playing	जो चल रहा है
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
 The shelf bar	शेल्फ़ बार
 The shelf is full	शेल्फ़ भर गया है
+The update could not be unpacked	अपडेट खोला नहीं जा सका
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
+The update has no Totthodhara in it	अपडेट में Totthodhara नहीं है
 The update is being fetched again	अपडेट फिर से लाया जा रहा है
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।

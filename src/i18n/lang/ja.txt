@@ -545,7 +545,9 @@ The one playing	再生中のもの
 The picture service didn't answer	画像サービスから応答がありません
 The shelf bar	シェルフバー
 The shelf is full	シェルフがいっぱいです
+The update could not be unpacked	更新を展開できませんでした
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
+The update has no Totthodhara in it	更新に Totthodhara が含まれていません
 The update is being fetched again	更新を再取得しています
 The weather service didn't answer	天気サービスから応答がありません
 The window couldn't be opened.	ウィンドウを開けませんでした。

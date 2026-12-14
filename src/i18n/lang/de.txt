@@ -545,7 +545,9 @@ The one playing	Der gerade spielt
 The picture service didn't answer	Der Bilderdienst antwortet nicht
 The shelf bar	Die Regalleiste
 The shelf is full	Die Ablage ist voll
+The update could not be unpacked	Das Update konnte nicht entpackt werden
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
+The update has no Totthodhara in it	Im Update ist kein Totthodhara
 The update is being fetched again	Das Update wird erneut geladen
 The weather service didn't answer	Der Wetterdienst antwortet nicht
 The window couldn't be opened.	Das Fenster konnte nicht geöffnet werden.

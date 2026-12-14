@@ -538,7 +538,9 @@ The one playing
 The picture service didn't answer
 The shelf bar
 The shelf is full
+The update could not be unpacked
 The update couldn't be put in place. Nothing has changed.
+The update has no Totthodhara in it
 The update is being fetched again
 The weather service didn't answer
 The window couldn't be opened.

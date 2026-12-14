@@ -545,7 +545,9 @@ The one playing	O que está tocando
 The picture service didn't answer	O serviço de imagens não respondeu
 The shelf bar	A barra de prateleira
 The shelf is full	A prateleira está cheia
+The update could not be unpacked	Não foi possível descompactar a atualização
 The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
+The update has no Totthodhara in it	A atualização não contém o Totthodhara
 The update is being fetched again	A atualização está sendo baixada de novo
 The weather service didn't answer	O serviço de clima não respondeu
 The window couldn't be opened.	Não foi possível abrir a janela.

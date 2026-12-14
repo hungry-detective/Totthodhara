@@ -545,7 +545,9 @@ The one playing	재생 중인 것
 The picture service didn't answer	사진 서비스가 응답하지 않습니다
 The shelf bar	선반 바
 The shelf is full	선반이 가득 찼습니다
+The update could not be unpacked	업데이트의 압축을 풀 수 없습니다
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
+The update has no Totthodhara in it	업데이트에 Totthodhara가 없습니다
 The update is being fetched again	업데이트를 다시 받는 중입니다
 The weather service didn't answer	날씨 서비스가 응답하지 않습니다
 The window couldn't be opened.	창을 열 수 없습니다.

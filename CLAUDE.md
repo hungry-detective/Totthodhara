@@ -14,7 +14,7 @@ cargo build --release                   # 1 to 4 minutes (LTO)
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1    # build, then install to .\app and start
 python scripts\pictures.py              # draws docs\pictures again (needs Pillow)
 python scripts\film.py                  # the README's film, link.png and dist\film.mp4 (needs ffmpeg too)
-powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.3 -Notes "..." -Publish
+# a release: see "Making a release" below
 powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft Store's package, into dist
 ```
 
@@ -24,7 +24,7 @@ powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft 
   LibreOffice, play with the tray). Read one before running it. Those called
   `picture_...` only draw pictures and are safe.
 - On the owner's PC, Rust is in `E:\Rust` and everything the build writes
-  belongs on `E:`, never on `C:`. `install.ps1` and `release.ps1` set this up.
+  belongs on `E:`, never on `C:`. `install.ps1` sets this up.
   For cargo by hand, set:
   `RUSTUP_HOME=E:\Rust\rustup`, `CARGO_HOME=E:\Rust\cargo`,
   `TEMP` and `TMP` = `<repo>\.tmp`, and put `E:\Rust\cargo\bin` on `PATH`.
@@ -182,31 +182,23 @@ gives it to the exe in its folder.
   loads DLLs only from System32 (`build.rs`, `setup::run`). Keep that.
 
 **Updates** (`src/update/`). 20 seconds after the start and then every ten
-minutes, the app reads `update.json` from the newest GitHub release. It holds
-the version, size, SHA-256 and an ECDSA P-256 signature over all three, checked
-with `res\update-key.txt`. A newer version is fetched, checked, and offered; it
-is installed only on a click.
-
-- `signed_text` in `update/offer.rs` and the text in `scripts\sign-update.ps1`
-  must stay the same.
-- To try updates without GitHub, build with `TOTTHODHARA_FEED` set to an address
-  such as `http://127.0.0.1:8765/` and serve the two files there. `release.ps1`
-  clears that variable.
+minutes, the app asks GitHub's API for the latest release. A newer one must
+carry `Totthodhara-windows-portable.zip` and `<zip>.sha256`, both under this
+repository's releases; the zip is fetched, checked against that hash and its
+size, and offered. It is installed only on a click: Windows' own `tar.exe`
+unpacks `totthodhara.exe` into the temp folder, which runs as `--update <dir>`.
+Totthodhara 2 (up to 2.0.4) looks for exactly the same two files, so its
+copies are offered 3.x as well.
 
 ## Making a release
 
-1. Everything committed, tests green, on the branch that is pushed.
-2. The update key is in `..\Totthodhara-Keys\update-key.txt`, next to the
-   repository, never inside it. **Never print, commit or upload it.** If it is
-   lost, installed copies can't be updated any more. Don't run `make-keys.ps1`
-   on a PC without it: that would make a different key.
-3. `scripts\release.ps1 -Version X.Y.Z -Notes "..." -Publish` (with `-Gh <path>`
-   if the GitHub CLI isn't on `PATH`). It sets the version in `Cargo.toml`,
-   tests, builds, signs, commits, tags, pushes, and creates the release with
-   both files. Without `-Publish` it only fills `dist\`.
-4. If it stops after the tag was pushed, create the release by hand with the
-   files in `dist\`:
-   `gh release create vX.Y.Z dist\Totthodhara-Setup.exe dist\update.json --latest`.
+1. Everything committed, tests green, pushed to `main`.
+2. Raise `version` in `Cargo.toml`; the tag is `v<version>`.
+3. `cargo build --release`, then a zip with `Totthodhara.exe` and a short
+   `README.txt` at its root, named exactly `Totthodhara-windows-portable.zip`,
+   and `<zip>.sha256` holding `<lower-case hash>  Totthodhara-windows-portable.zip`
+   (as `package.ps1` in v2.0.4 made them).
+4. `gh release create vX.Y.Z <zip> <zip>.sha256 --repo hungry-detective/Totthodhara --latest`.
 5. A release must always have both files, under exactly these names.
 
 ## The Microsoft Store's copy
@@ -265,7 +257,7 @@ it.
 - **Screen time** knows apps by name and minutes only: no titles, no addresses.
   Background time counts only apps that were in front in the kept days (most of
   what runs is no app), never Windows' own, and only while someone is there.
-- **Updates are never silent** and always signed.
+- **Updates are never silent**, and always checked against the release's SHA-256.
 - **Files are never overwritten** by the converter, and originals only read.
   Office is used in its own hidden process with macros off; an Office the user
   works in is left alone.

@@ -545,7 +545,9 @@ The one playing	Тот, что играет
 The picture service didn't answer	Сервис изображений не ответил
 The shelf bar	Панель-полка
 The shelf is full	Полка заполнена
+The update could not be unpacked	Не удалось распаковать обновление
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
+The update has no Totthodhara in it	В обновлении нет Totthodhara
 The update is being fetched again	Обновление загружается повторно
 The weather service didn't answer	Сервис погоды не ответил
 The window couldn't be opened.	Не удалось открыть окно.

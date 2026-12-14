@@ -545,7 +545,9 @@ The one playing	Çalan
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The shelf bar	Raf çubuğu
 The shelf is full	Raf dolu
+The update could not be unpacked	Güncelleme açılamadı
 The update couldn't be put in place. Nothing has changed.	Güncelleme yerleştirilemedi. Hiçbir şey değişmedi.
+The update has no Totthodhara in it	Güncellemede Totthodhara yok
 The update is being fetched again	Güncelleme yeniden indiriliyor
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.

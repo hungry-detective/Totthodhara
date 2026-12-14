@@ -545,7 +545,9 @@ The one playing	Cái đang phát
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The shelf bar	Thanh kệ
 The shelf is full	Ngăn tệp đã đầy
+The update could not be unpacked	Không thể giải nén bản cập nhật
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
+The update has no Totthodhara in it	Bản cập nhật không có Totthodhara
 The update is being fetched again	Bản cập nhật đang được tải lại
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 The window couldn't be opened.	Không thể mở cửa sổ.

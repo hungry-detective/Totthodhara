@@ -545,7 +545,9 @@ The one playing	Celui qui joue
 The picture service didn't answer	Le service d'images ne répond pas
 The shelf bar	La barre d'étagère
 The shelf is full	L'étagère est pleine
+The update could not be unpacked	La mise à jour n’a pas pu être décompressée
 The update couldn't be put in place. Nothing has changed.	Impossible d'installer la mise à jour. Rien n'a changé.
+The update has no Totthodhara in it	La mise à jour ne contient pas Totthodhara
 The update is being fetched again	La mise à jour est à nouveau téléchargée
 The weather service didn't answer	Le service météo ne répond pas
 The window couldn't be opened.	Impossible d'ouvrir la fenêtre.

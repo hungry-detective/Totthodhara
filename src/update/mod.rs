@@ -1,7 +1,8 @@
 //! Updates from the project's releases on GitHub: looked for every ten
-//! minutes, fetched, and put in place when the user says so. Nothing is run
-//! that isn't signed with the project's own key. The copy from the Microsoft
-//! Store does none of this: the Store updates it.
+//! minutes, fetched, and put in place when the user says so. A release
+//! carries the portable zip and its SHA-256, as Totthodhara 2's always did;
+//! nothing is run that doesn't match it. The copy from the Microsoft Store
+//! does none of this: the Store updates it.
 
 pub mod offer;
 
@@ -20,20 +21,17 @@ use crate::store::STORE;
 use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
-/// This copy lives only on its owner's PC: it never looks online for
-/// updates.
-pub const OFF: bool = true;
+/// Kept for builds that must never look online.
+pub const OFF: bool = false;
 
 pub const PAGE: &str = "https://github.com/hungry-detective/Totthodhara";
 /// Who makes it, as shown in About and Windows' list of apps.
 pub const MAKER: &str = "hungry-detective";
-/// Where the newest release keeps its files. Set while building to try
-/// updates without GitHub.
-const FEED: &str = match option_env!("TOTTHODHARA_FEED") {
-    Some(f) => f,
-    None => "https://github.com/hungry-detective/Totthodhara/releases/latest/download/",
-};
-const SETUP: &str = "Totthodhara-Setup.exe";
+/// What GitHub says about the newest release.
+const LATEST: &str = "https://api.github.com/repos/hungry-detective/Totthodhara/releases/latest";
+/// The fetched zip, and the exe taken out of it to put in place.
+const ZIP: &str = offer::ZIP;
+const UNPACKED: &str = "totthodhara-update";
 const EVERY: Duration = Duration::from_secs(10 * 60);
 /// After signing in, the network takes a moment.
 const FIRST: Duration = Duration::from_secs(20);
@@ -140,29 +138,60 @@ fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool) {
     }
 }
 
-/// The setup that lies there, if it is still the one of `offer`.
+/// The zip that lies there, if it is still the one of `offer`.
 fn fetched(offer: &Offer) -> Option<Vec<u8>> {
-    std::fs::read(folder().join(SETUP)).ok().filter(|f| offer.matches(f))
+    std::fs::read(folder().join(ZIP)).ok().filter(|f| offer.matches(f))
 }
 
-/// Looks at the newest release, and fetches its setup if it is newer.
+/// Looks at the newest release, and fetches its zip if it is newer.
 fn look(ready: &Option<Offer>) -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
-    let offer = match offer::read(json, offer::current()) {
+    let json = net.json(LATEST).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
+    let mut offer = match offer::read(&json, offer::current()) {
         Found::Latest => return Ok(Status::Latest),
-        Found::Refused => return Err("the release isn't signed by the project".into()),
+        Found::Refused => return Err("the release has no portable zip with its hash".into()),
         Found::Newer(o) => o,
     };
-    if ready.as_ref() == Some(&offer) && fetched(&offer).is_some() {
-        return Ok(Status::Ready(offer));
+    if let Some(r) = ready
+        && r.version == offer.version
+        && fetched(r).is_some()
+    {
+        return Ok(Status::Ready(r.clone()));
     }
-    let file = net.bytes(&format!("{FEED}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
+    let text = net.bytes_up_to(&offer.sha_url, 4096).map_err(|e| e.to_string())?.ok_or("the release has no hash")?;
+    offer.sha256 = offer::hash_in(&String::from_utf8_lossy(&text)).ok_or("the release's hash can't be read")?;
+    let file = net.bytes(&offer.zip_url).map_err(|e| e.to_string())?.ok_or("the release has no zip")?;
     if !offer.matches(&file) {
-        return Err("the setup isn't the one the release speaks of".into());
+        return Err("the zip isn't the one the release's hash names".into());
     }
-    std::fs::create_dir_all(folder()).and_then(|_| std::fs::write(folder().join(SETUP), file)).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(folder()).and_then(|_| std::fs::write(folder().join(ZIP), file)).map_err(|e| e.to_string())?;
     Ok(Status::Ready(offer))
+}
+
+/// Takes the program out of the zip, with Windows' own tar; where it is.
+fn unpack(zip: &std::path::Path) -> Result<PathBuf, String> {
+    use std::os::windows::process::CommandExt;
+    let dir = std::env::temp_dir().join(UNPACKED);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let windows = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+    let tar = windows.join("System32").join("tar.exe");
+    // No console window flashing up.
+    let done = std::process::Command::new(tar).arg("-xf").arg(zip).arg("-C").arg(&dir).creation_flags(0x0800_0000).status().map_err(|e| e.to_string())?;
+    if !done.success() {
+        return Err(tr("The update could not be unpacked").into());
+    }
+    // At the zip's root, or one folder down.
+    let at = |d: &std::path::Path| d.join(install::EXE);
+    if at(&dir).is_file() {
+        return Ok(at(&dir));
+    }
+    std::fs::read_dir(&dir)
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .map(|e| at(&e.path()))
+        .find(|p| p.is_file())
+        .ok_or_else(|| tr("The update has no Totthodhara in it").into())
 }
 
 /// Starts the fetched setup; it waits for this program to end, takes its
@@ -170,13 +199,12 @@ fn look(ready: &Option<Offer>) -> Result<Status, String> {
 pub fn install() -> Result<(), String> {
     let Status::Ready(offer) = status() else { return Err(tr("There is no update").into()) };
     // Once more: it has been lying there.
-    let Some(file) = fetched(&offer) else {
+    if fetched(&offer).is_none() {
         check_now();
         return Err(tr("The update is being fetched again").into());
-    };
+    }
     // Outside our folder, which it works on.
-    let setup = std::env::temp_dir().join(SETUP);
-    std::fs::write(&setup, file).map_err(|e| e.to_string())?;
+    let setup = unpack(&folder().join(ZIP))?;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = exe.parent().ok_or("no folder")?;
     let from = folder().join("from.txt");
@@ -212,8 +240,8 @@ pub fn finish() -> Option<Finished> {
     net::spawn("update-tidy", move || {
         // The setup that started us is about to end.
         for _ in 0..20 {
-            let setup = std::env::temp_dir().join(SETUP);
-            if (!setup.exists() || std::fs::remove_file(&setup).is_ok()) && std::fs::remove_dir_all(&dir).is_ok() {
+            let setup = std::env::temp_dir().join(UNPACKED);
+            if (!setup.exists() || std::fs::remove_dir_all(&setup).is_ok()) && std::fs::remove_dir_all(&dir).is_ok() {
                 return;
             }
             std::thread::sleep(Duration::from_millis(500));
@@ -228,8 +256,7 @@ mod tests {
     use super::*;
 
     fn offer() -> Offer {
-        let json = serde_json::from_str(offer::SIGNED).unwrap();
-        let Found::Newer(o) = offer::read(json, [0, 0, 0]) else { panic!() };
+        let Found::Newer(o) = offer::read(&offer::release("v9.0.0", 13), [0, 0, 0]) else { panic!() };
         o
     }
 
