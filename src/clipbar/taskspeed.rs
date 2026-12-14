@@ -1,7 +1,8 @@
-//! The network speed on Windows' own taskbar, left of its tray icons:
-//! upload over download, in the taskbar's own colours, with nothing behind.
-//! It is our window laid over the taskbar, put back on top each second;
-//! dragged up onto the shelf bar it goes back there (and from there down).
+//! Meters or the network speed on Windows' own taskbar, at its left end or
+//! just left of its tray icons: two lines in the taskbar's own colours,
+//! with nothing behind. Each is our window laid over the taskbar, put back
+//! on top each second; dragged along the taskbar it changes ends, dragged up
+//! onto the shelf bar it goes back there.
 
 use std::sync::Once;
 use std::sync::atomic::{AtomicIsize, Ordering::SeqCst};
@@ -16,7 +17,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{PCWSTR, Result, w};
 
-use crate::config::{Rgba, Theme};
+use crate::clipbar::Group;
+use crate::config::{Rgba, Side, Theme};
 use crate::layout::{RectF, RectI};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
@@ -25,7 +27,7 @@ use crate::ui::painter::{Align, TextCache, TextStyle, draw_on};
 const CLASS: PCWSTR = w!("TotthodharaTaskbarSpeed");
 
 /// Width on the taskbar (DIP), and the room left before the tray icons.
-const W: f32 = 82.0;
+const W: f32 = 90.0;
 const GAP: f32 = 4.0;
 const TEXT: f32 = 11.0;
 
@@ -52,13 +54,23 @@ pub fn taskbar() -> Option<(RectI, Option<RectI>)> {
 /// Where the meter goes on a bottom or top taskbar: just left of the tray
 /// icons, or, without them, a little in from the right end. None for a
 /// taskbar at the side, or one moved off the screen (auto-hide).
-pub fn place(bar: RectI, tray: Option<RectI>, screen: RectI, scale: f32) -> Option<RectI> {
+pub fn place(bar: RectI, tray: Option<RectI>, screen: RectI, scale: f32, side: Side, slot: usize) -> Option<RectI> {
     if bar.width() < bar.height() || bar.top >= screen.bottom - 2 || bar.bottom <= screen.top + 2 {
         return None;
     }
     let w = (W * scale).round() as i32;
-    let right = tray.filter(|t| t.left > bar.left + w).map_or(bar.right - (300.0 * scale) as i32, |t| t.left) - (GAP * scale) as i32;
-    Some(RectI { left: right - w, top: bar.top, right, bottom: bar.bottom })
+    let gap = (GAP * scale) as i32;
+    let step = slot as i32 * (w + gap);
+    match side {
+        Side::Left => {
+            let left = bar.left + (12.0 * scale) as i32 + step;
+            Some(RectI { left, top: bar.top, right: left + w, bottom: bar.bottom })
+        }
+        Side::Right => {
+            let right = tray.filter(|t| t.left > bar.left + w).map_or(bar.right - (300.0 * scale) as i32, |t| t.left) - gap - step;
+            Some(RectI { left: right - w, top: bar.top, right, bottom: bar.bottom })
+        }
+    }
 }
 
 /// Whether Windows draws its taskbar light (dark words then).
@@ -81,6 +93,7 @@ pub fn light_taskbar() -> bool {
 }
 
 pub struct TaskSpeed {
+    pub group: Group,
     pub hwnd: HWND,
     visual: IslandVisual,
     pub rect: RectI,
@@ -109,18 +122,24 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     }
     let owner = OWNER.load(SeqCst);
     if owner != 0 && (0x0200..=0x0205).contains(&msg) {
-        return unsafe { SendMessageW(HWND(owner as *mut _), crate::events::WM_APP_SPEED, Some(WPARAM(msg as usize)), Some(lp)) };
+        // Which group's window it is, above the message.
+        let which = unsafe { windows::Win32::UI::WindowsAndMessaging::GetWindowLongPtrW(hwnd, windows::Win32::UI::WindowsAndMessaging::GWLP_USERDATA) } as usize;
+        return unsafe { SendMessageW(HWND(owner as *mut _), crate::events::WM_APP_SPEED, Some(WPARAM(msg as usize | (which << 16))), Some(lp)) };
     }
     unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
 }
 
 impl TaskSpeed {
-    pub fn open(dev: &RenderDevice, owner: HWND, rect: RectI, scale: f32) -> Result<TaskSpeed> {
+    pub fn open(dev: &RenderDevice, owner: HWND, group: Group, rect: RectI, scale: f32) -> Result<TaskSpeed> {
         register_class();
         OWNER.store(owner.0 as isize, SeqCst);
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let (w, h) = (rect.width(), rect.height());
         let hwnd = unsafe { CreateWindowExW(ex, CLASS, w!("Totthodhara speed"), WS_POPUP, rect.left, rect.top, w, h, None, None, Some(GetModuleHandleW(None)?.into()), None)? };
+        let which = Group::ALL.iter().position(|g| *g == group).unwrap_or(0);
+        unsafe {
+            windows::Win32::UI::WindowsAndMessaging::SetWindowLongPtrW(hwnd, windows::Win32::UI::WindowsAndMessaging::GWLP_USERDATA, which as isize);
+        }
         let built = (|| {
             let mut visual = IslandVisual::new(dev, hwnd)?;
             // Nothing behind the words: the taskbar shows through.
@@ -132,7 +151,7 @@ impl TaskSpeed {
             Ok(visual)
         })();
         match built {
-            Ok(visual) => Ok(TaskSpeed { hwnd, visual, rect, scale }),
+            Ok(visual) => Ok(TaskSpeed { group, hwnd, visual, rect, scale }),
             Err(e) => {
                 unsafe {
                     let _ = DestroyWindow(hwnd);
@@ -161,8 +180,8 @@ impl TaskSpeed {
         }
     }
 
-    /// Upload over download, right-aligned, at a fixed width so nothing moves.
-    pub fn draw(&mut self, dev: &RenderDevice, cache: &TextCache, up: &str, down: &str) {
+    /// Two lines, right-aligned, at a fixed width so nothing moves.
+    pub fn draw(&mut self, dev: &RenderDevice, cache: &TextCache, top_line: &str, bottom_line: &str) {
         let (w, h) = (self.rect.width() as f32 / self.scale, self.rect.height() as f32 / self.scale);
         let ink = if light_taskbar() { Rgba(0x1A, 0x1A, 0x1A, 0xFF) } else { Rgba(0xFF, 0xFF, 0xFF, 0xFF) };
         let theme = Theme { text: ink, ..Theme::default() };
@@ -170,8 +189,8 @@ impl TaskSpeed {
             let st = TextStyle { size: TEXT, weight: 600, color: ink, mono: true, align: Align::Right, ..TextStyle::default() };
             let line = TEXT + 4.0;
             let top = (h - 2.0 * line) / 2.0;
-            p.text(&format!("\u{2191} {up}"), RectF { x: 0.0, y: top, w: w - 4.0, h: line }, &st);
-            p.text(&format!("\u{2193} {down}"), RectF { x: 0.0, y: top + line, w: w - 4.0, h: line }, &st);
+            p.text(top_line, RectF { x: 0.0, y: top, w: w - 4.0, h: line }, &st);
+            p.text(bottom_line, RectF { x: 0.0, y: top + line, w: w - 4.0, h: line }, &st);
         });
         if let Err(e) = res {
             crate::log::debug(&format!("taskbar speed draw failed: {e}"));
@@ -197,14 +216,18 @@ mod tests {
     fn the_meter_sits_just_left_of_the_tray_icons() {
         let bar = RectI { left: 0, top: 720, right: 1366, bottom: 768 };
         let tray = RectI { left: 1100, top: 720, right: 1366, bottom: 768 };
-        let r = place(bar, Some(tray), SCREEN, 1.0).expect("placed");
+        let r = place(bar, Some(tray), SCREEN, 1.0, Side::Right, 0).expect("placed");
         assert!(r.right <= tray.left && r.right >= tray.left - 10);
         assert_eq!((r.top, r.bottom), (bar.top, bar.bottom));
+        let second = place(bar, Some(tray), SCREEN, 1.0, Side::Right, 1).expect("placed");
+        assert!(second.right <= r.left, "a second one stands left of the first");
+        let l = place(bar, Some(tray), SCREEN, 1.0, Side::Left, 0).expect("placed");
+        assert!(l.left >= bar.left && l.left < bar.left + 20);
     }
 
     #[test]
     fn a_side_or_hidden_taskbar_gets_no_meter() {
-        assert_eq!(place(RectI { left: 0, top: 0, right: 48, bottom: 768 }, None, SCREEN, 1.0), None);
-        assert_eq!(place(RectI { left: 0, top: 766, right: 1366, bottom: 814 }, None, SCREEN, 1.0), None);
+        assert_eq!(place(RectI { left: 0, top: 0, right: 48, bottom: 768 }, None, SCREEN, 1.0, Side::Right, 0), None);
+        assert_eq!(place(RectI { left: 0, top: 766, right: 1366, bottom: 814 }, None, SCREEN, 1.0, Side::Right, 0), None);
     }
 }

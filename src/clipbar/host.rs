@@ -14,7 +14,8 @@ use super::{App, Ctx};
 use crate::clipbar::clocks::Clocks;
 use crate::clipbar::meters::{Meters, Sample};
 use crate::clipbar::transform::{self, Transform};
-use crate::clipbar::{Hit, Scene, ShelfBar, menu};
+use crate::clipbar::{Ghost, Group, Hit, Scene, ShelfBar, menu};
+use crate::config::{Side, SpeedOn};
 use crate::clipboard::panel::ClipAction;
 use crate::clipboard::store::ClipKind;
 use crate::clipboard::watch::{self, Payload};
@@ -65,6 +66,17 @@ const ID_SETTINGS: usize = 6;
 const ID_EXIT: usize = 7;
 const ID_TRANSFORM_MENU: usize = 8;
 
+/// Meters, clocks or speed being dragged: from the bar or Windows' taskbar.
+#[derive(Clone, Copy)]
+struct GroupDrag {
+    group: Group,
+    from_taskbar: bool,
+    start: (i32, i32),
+    moved: bool,
+    /// How far into the group the pointer took hold (DIP).
+    grab: f32,
+}
+
 #[derive(Default)]
 pub struct ShelfState {
     bar: Option<ShelfBar>,
@@ -78,11 +90,10 @@ pub struct ShelfState {
     /// The drop zone, while something is dragged.
     zone: Option<crate::clipbar::zone::Zone>,
     shake: crate::clipbar::zone::Shake,
-    /// The network speed on Windows' taskbar, when it is kept there.
-    speed: Option<crate::clipbar::taskspeed::TaskSpeed>,
-    /// The speed being dragged: from the taskbar (true) or the bar, and
-    /// whether it has moved yet.
-    net_drag: Option<(bool, (i32, i32), bool)>,
+    /// Meters and speed on Windows' taskbar, when they are kept there.
+    task: Vec<crate::clipbar::taskspeed::TaskSpeed>,
+    /// Meters, clocks or speed being dragged.
+    drag: Option<GroupDrag>,
     /// The clipboard window, while open.
     board: Option<crate::clipbar::board::Board>,
     /// Decoded preview pictures by card, newest last.
@@ -125,7 +136,7 @@ impl App {
             }
             self.shelf.meters = None;
             self.shelf.sample = None;
-            self.shelf.speed = None;
+            self.shelf.task.clear();
             return;
         }
         let theme = self.cfg.current.active_theme().clone();
@@ -133,6 +144,8 @@ impl App {
             Some(b) => {
                 b.set_theme(&theme);
                 b.set_height(&self.dev, cfg.height_dip());
+                b.set_rounded(cfg.rounded);
+                b.align = cfg.align;
             }
             None => match ShelfBar::new(&self.dev, self.hwnd(), &cfg, &theme) {
                 Ok(b) => {
@@ -169,9 +182,21 @@ impl App {
         let max = cfg.cards.clamp(1, 200);
         let dev = self.dev.clone();
         let cards = self.panels.iter_mut().find_map(|p| p.shelf_cards(&dev, max)).unwrap_or_default();
-        // The dock shows the network speed: it has moved there, not doubled.
-        let on_dock = cfg.speed_on == crate::config::SpeedOn::Taskbar;
-        let scene = Scene { cards, meters: self.shelf.sample, show_meters: cfg.meters, show_net: cfg.network && !on_dock, clocks: self.shelf.clocks.faces() };
+        // What is on Windows' taskbar has moved there, not doubled.
+        let shown = |g: &Group| match g {
+            Group::Meters => cfg.meters && cfg.meters_on == SpeedOn::Shelf,
+            Group::Net => cfg.network && cfg.speed_on == SpeedOn::Shelf,
+            Group::Clocks => true,
+        };
+        let (left, right) = crate::clipbar::ends(&cfg.left, &cfg.right);
+        let scene = Scene {
+            cards,
+            meters: self.shelf.sample,
+            clocks: self.shelf.clocks.faces(),
+            left: left.into_iter().filter(shown).collect(),
+            right: right.into_iter().filter(shown).collect(),
+            pills: cfg.pills,
+        };
         let theme = self.cfg.current.active_theme().clone();
         if let Some(b) = &mut self.shelf.bar {
             b.draw(&self.dev, &self.text, &theme, Some(scene));
@@ -187,105 +212,164 @@ impl App {
         self.draw_task_speed();
     }
 
-    /// The taskbar's speed meter: there while it is wanted, on top of the
-    /// taskbar and showing the newest numbers.
+    /// Meters and speed on Windows' taskbar: there while they are wanted,
+    /// on top of the taskbar and showing the newest numbers.
     pub(super) fn sync_task_speed(&mut self) {
         let cfg = &self.cfg.current.shelf_bar;
-        let want = self.shelf.bar.is_some() && cfg.network && cfg.speed_on == crate::config::SpeedOn::Taskbar;
-        if !want {
-            self.shelf.speed = None;
-            return;
-        }
-        if self.shelf.speed.is_none()
-            && let Some(rect) = self.task_speed_rect()
-        {
+        let on_bar = self.shelf.bar.is_some();
+        let want: Vec<Group> = [(Group::Meters, cfg.meters && cfg.meters_on == SpeedOn::Taskbar), (Group::Net, cfg.network && cfg.speed_on == SpeedOn::Taskbar)]
+            .into_iter()
+            .filter(|(_, on)| *on && on_bar)
+            .map(|(g, _)| g)
+            .collect();
+        self.shelf.task.retain(|t| want.contains(&t.group));
+        for g in want {
+            if self.shelf.task.iter().any(|t| t.group == g) {
+                continue;
+            }
+            let Some(rect) = self.task_rect(g) else { continue };
             let scale = self.shelf.bar.as_ref().map_or(1.0, |b| b.screen().1);
-            match crate::clipbar::taskspeed::TaskSpeed::open(&self.dev, self.hwnd(), rect, scale) {
-                Ok(t) => self.shelf.speed = Some(t),
-                Err(e) => log::debug(&format!("taskbar speed failed: {e}")),
+            match crate::clipbar::taskspeed::TaskSpeed::open(&self.dev, self.hwnd(), g, rect, scale) {
+                Ok(t) => self.shelf.task.push(t),
+                Err(e) => log::debug(&format!("taskbar meter failed: {e}")),
             }
         }
         self.draw_task_speed();
     }
 
-    fn task_speed_rect(&self) -> Option<RectI> {
+    /// Where a group's window goes on Windows' taskbar: its end, and after
+    /// the meters when both are at the same end.
+    fn task_rect(&self, g: Group) -> Option<RectI> {
+        let cfg = &self.cfg.current.shelf_bar;
         let (screen, scale) = self.shelf.bar.as_ref()?.screen();
         let (bar, tray) = crate::clipbar::taskspeed::taskbar()?;
-        crate::clipbar::taskspeed::place(bar, tray, screen, scale)
+        let side = if g == Group::Meters { cfg.meters_side } else { cfg.speed_side };
+        let both = cfg.meters && cfg.meters_on == SpeedOn::Taskbar && cfg.network && cfg.speed_on == SpeedOn::Taskbar && cfg.meters_side == cfg.speed_side;
+        // Meters first from the end, then the speed beside them.
+        let slot = usize::from(both && ((g == Group::Net) == (side == Side::Left)));
+        crate::clipbar::taskspeed::place(bar, tray, screen, scale, side, slot)
     }
 
     fn draw_task_speed(&mut self) {
-        let rect = self.task_speed_rect();
-        let Some(t) = &mut self.shelf.speed else { return };
-        t.keep_on_top(&self.dev, rect);
-        let (up, down) = match self.shelf.sample {
-            Some(m) => crate::clipbar::meters::format_pair(m.up, m.down),
-            None => ("0.0 KB/s".into(), "0.0 KB/s".into()),
-        };
-        t.draw(&self.dev, &self.text, &up, &down);
+        let rects: Vec<Option<RectI>> = self.shelf.task.iter().map(|t| self.task_rect(t.group)).collect();
+        let m = self.shelf.sample.unwrap_or_default();
+        for (t, rect) in self.shelf.task.iter_mut().zip(rects) {
+            t.keep_on_top(&self.dev, rect);
+            let (a, b) = match t.group {
+                Group::Meters => (format!("CPU {}%", m.cpu), format!("RAM {}%", m.ram)),
+                _ => {
+                    let (up, down) = crate::clipbar::meters::format_pair(m.up, m.down);
+                    (format!("\u{2191} {up}"), format!("\u{2193} {down}"))
+                }
+            };
+            t.draw(&self.dev, &self.text, &a, &b);
+        }
     }
 
-    /// Puts the speed on the taskbar (true) or the shelf bar.
-    fn move_speed(&mut self, to_taskbar: bool) {
-        let value = if to_taskbar { "\"taskbar\"" } else { "\"shelf\"" };
-        match crate::settings::edit::save_key("shelf_bar", "speed_on", value) {
+    /// Saves where things stand after a drag, and shows it.
+    fn save_shelf_keys(&mut self, keys: &[(&str, String)]) {
+        let pairs: Vec<(&str, &str)> = keys.iter().map(|(k, v)| (*k, v.as_str())).collect();
+        match crate::settings::edit::save_keys("shelf_bar", &pairs) {
             Ok(cfg) => {
                 self.cfg.current = cfg;
                 self.sync_task_speed();
                 self.redraw_shelf_bar();
             }
-            Err(e) => log::debug(&format!("speed not moved: {e}")),
+            Err(e) => log::debug(&format!("shelf bar: not moved: {e}")),
         }
     }
 
-    /// A drag of the speed ends at the pointer: on the other place, it moves.
-    fn end_net_drag(&mut self) {
-        let Some((from_taskbar, _, moved)) = self.shelf.net_drag.take() else { return };
+    fn start_group_drag(&mut self, group: Group, from_taskbar: bool, capture: windows::Win32::Foundation::HWND) {
+        let at = cursor();
+        // How far into the group the pointer took hold, so it doesn't jump.
+        let grab = match &self.shelf.bar {
+            Some(b) if !from_taskbar => {
+                let (left, s) = b.origin();
+                b.group_start(group).map_or(10.0, |gx| (at.0 - left) as f32 / s - gx)
+            }
+            _ => 20.0,
+        };
+        self.shelf.drag = Some(GroupDrag { group, from_taskbar, start: at, moved: false, grab });
+        unsafe {
+            windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(capture);
+        }
+    }
+
+    /// The pointer moved during a drag: the ghost follows it, and the bar
+    /// opens a gap where it would land.
+    fn group_drag_move(&mut self) {
+        let (x, y) = cursor();
+        let Some(d) = &mut self.shelf.drag else { return };
+        if !d.moved && ((x - d.start.0).pow(2) + (y - d.start.1).pow(2)) > 36 {
+            d.moved = true;
+        }
+        if !d.moved {
+            return;
+        }
+        let d = *d;
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(windows::Win32::UI::WindowsAndMessaging::LoadCursorW(None, windows::Win32::UI::WindowsAndMessaging::IDC_SIZEALL).ok());
+        }
+        let Some(b) = &mut self.shelf.bar else { return };
+        // Over the bar, or a little above it: it lands on the bar.
+        let r = b.rect;
+        let near = x >= r.left && x < r.right && y >= r.top - r.height() && y < r.bottom;
+        let (spot, xd) = b.spot_at(x, d.group);
+        let ghost = Ghost { group: d.group, x: xd, grab: d.grab, spot: near.then_some(spot) };
+        if b.ghost != Some(ghost) {
+            b.ghost = Some(ghost);
+            self.redraw_shelf_bar();
+        }
+    }
+
+    /// A drag ends at the pointer: on the bar the group takes its new place;
+    /// on Windows' taskbar meters and speed go to the end nearer the pointer.
+    fn end_group_drag(&mut self) {
+        let Some(d) = self.shelf.drag.take() else { return };
         unsafe {
             let _ = windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture();
         }
-        if !moved {
+        let spot = self.shelf.bar.as_mut().and_then(|b| b.ghost.take()).and_then(|g| g.spot);
+        if !d.moved {
+            self.redraw_shelf_bar();
             return;
         }
         let (x, y) = cursor();
-        if from_taskbar {
-            let on_bar = self.shelf.bar.as_ref().is_some_and(|b| b.rect.contains(x, y));
-            if on_bar {
-                self.move_speed(false);
+        let cfg = self.cfg.current.shelf_bar.clone();
+        let on_key = if d.group == Group::Meters { "meters_on" } else { "speed_on" };
+        let side_key = if d.group == Group::Meters { "meters_side" } else { "speed_side" };
+        if let Some((side, at)) = spot {
+            let (l, r) = crate::clipbar::ends(&cfg.left, &cfg.right);
+            let (l, r) = crate::clipbar::moved(&l, &r, d.group, side, at);
+            let names = |v: Vec<Group>| crate::settings::edit::toml_array(&v.into_iter().map(|g| g.name().to_string()).collect::<Vec<_>>());
+            let mut keys = vec![("left", names(l)), ("right", names(r))];
+            if d.group.travels() {
+                keys.push((on_key, "\"shelf\"".into()));
             }
-        } else if crate::clipbar::taskspeed::taskbar().is_some_and(|(bar, _)| bar.contains(x, y)) {
-            self.move_speed(true);
-        }
-    }
-
-    fn net_drag_move(&mut self) {
-        let (x, y) = cursor();
-        if let Some((_, from, moved)) = &mut self.shelf.net_drag
-            && !*moved
-            && ((x - from.0).pow(2) + (y - from.1).pow(2)) > 64
+            self.save_shelf_keys(&keys);
+        } else if d.group.travels()
+            && let Some((bar, _)) = crate::clipbar::taskspeed::taskbar()
+            && bar.contains(x, y)
         {
-            *moved = true;
-        }
-        if self.shelf.net_drag.is_some_and(|d| d.2) {
-            unsafe {
-                let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(windows::Win32::UI::WindowsAndMessaging::LoadCursorW(None, windows::Win32::UI::WindowsAndMessaging::IDC_SIZEALL).ok());
-            }
+            let side = if x < bar.left + bar.width() / 2 { "\"left\"" } else { "\"right\"" };
+            self.save_shelf_keys(&[(on_key, "\"taskbar\"".into()), (side_key, side.into())]);
+        } else {
+            self.redraw_shelf_bar();
         }
     }
 
-    /// A mouse message from the taskbar's speed meter.
+    /// A mouse message from a meter on Windows' taskbar.
     pub(super) fn on_speed_message(&mut self, wp: WPARAM) -> LRESULT {
-        match wp.0 as u32 {
+        let which = Group::ALL.get((wp.0 >> 16) & 0xFF).copied().unwrap_or(Group::Net);
+        match (wp.0 & 0xFFFF) as u32 {
             WM_LBUTTONDOWN => {
-                if let Some(t) = &self.shelf.speed {
-                    self.shelf.net_drag = Some((true, cursor(), false));
-                    unsafe {
-                        windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(t.hwnd);
-                    }
+                if let Some(t) = self.shelf.task.iter().find(|t| t.group == which) {
+                    let h = t.hwnd;
+                    self.start_group_drag(which, true, h);
                 }
             }
-            WM_MOUSEMOVE => self.net_drag_move(),
-            WM_LBUTTONUP => self.end_net_drag(),
+            WM_MOUSEMOVE => self.group_drag_move(),
+            WM_LBUTTONUP => self.end_group_drag(),
             _ => {}
         }
         LRESULT(0)
@@ -610,8 +694,8 @@ impl App {
                         }
                     }
                 }
-                if self.shelf.net_drag.is_some() {
-                    self.net_drag_move();
+                if self.shelf.drag.is_some() {
+                    self.group_drag_move();
                 }
                 if let Some((px, py, id)) = self.shelf.press {
                     let s = self.monitor.scale.max(1.0);
@@ -634,16 +718,13 @@ impl App {
                     Some(Hit::Card(id)) => Some((x, y, id)),
                     _ => None,
                 };
-                if hit == Some(Hit::Net)
-                    && let Some(b) = &self.shelf.bar
+                if let Some(Hit::Group(g)) = hit
+                    && let Some(h) = self.shelf.bar.as_ref().map(|b| b.hwnd)
                 {
-                    self.shelf.net_drag = Some((false, (x, y), false));
-                    unsafe {
-                        windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(b.hwnd);
-                    }
+                    self.start_group_drag(g, false, h);
                 }
             }
-            WM_LBUTTONUP if self.shelf.net_drag.is_some() => self.end_net_drag(),
+            WM_LBUTTONUP if self.shelf.drag.is_some() => self.end_group_drag(),
             WM_LBUTTONUP => {
                 let pressed = self.shelf.press.take();
                 match hit {

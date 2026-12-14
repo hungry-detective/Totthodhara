@@ -93,6 +93,11 @@ rect (`ShelfBar::floor`), never from `ABM_QUERYPOS`: that answer sometimes
 counts the bar's old strip as taken, and maximised windows then jumped up
 and down. The `ai` tab is now "Apps": only programs and sites the user adds.
 
+Meters, clocks and speed are `Group`s. `shelf_bar.left`/`right` keep their
+order (`clipbar::ends`), and they are dragged along the bar with a lifted ghost
+and a gap where they land (`Ghost`, `drop_spot`). Meters and speed can also go
+to either end of Windows' taskbar (`taskspeed.rs`, one window per group).
+
 ## The dock
 
 `src/taskbar/`. A thread-local `Host` on the UI thread owns a `Bar` per screen.

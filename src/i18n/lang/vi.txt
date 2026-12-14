@@ -59,6 +59,7 @@ Can't be read	Không đọc được
 Cancel	Hủy
 Caps Lock	Caps Lock
 Cast	Truyền
+Centre	Giữa
 Change	Đổi
 Changing…	Đang đổi…
 Check for updates	Kiểm tra cập nhật
@@ -100,6 +101,7 @@ Convert	Chuyển đổi
 Convert files	Chuyển đổi tệp
 Converted	Đã chuyển đổi
 Copied, and kept in the Tools tab	Đã sao chép và lưu trong tab Công cụ
+Copies line up	Căn các bản sao
 Copy	Sao chép
 Copy screenshots	Sao chép ảnh chụp màn hình
 Copy something and it shows up here	Sao chép thứ gì đó và nó sẽ hiện ở đây
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp đ�
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
 Hide in fullscreen	Ẩn khi toàn màn hình
 Hold it down and drag	Giữ và kéo
-How busy the PC is, at the left	Mức bận của PC, ở bên trái
+How busy the PC is; drag it anywhere on the bar	Mức bận của PC; kéo đến bất kỳ đâu trên thanh
 How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
 How long volume, caps lock… popups stay	Thời gian hiện các popup âm lượng, caps lock…
 How quickly the island opens and closes	Tốc độ island mở và đóng
@@ -233,6 +235,7 @@ Language	Ngôn ngữ
 Language and region	Ngôn ngữ & vùng
 Last: {}	Gần nhất: {}
 Last: {} · {}	Gần nhất: {} · {}
+Left	Trái
 LibreOffice couldn't convert that file	LibreOffice không thể chuyển đổi tệp đó
 LibreOffice isn't there any more	LibreOffice không còn ở đó nữa
 LibreOffice took too long	LibreOffice mất quá nhiều thời gian
@@ -373,7 +376,6 @@ Open width	Chiều rộng khi mở
 Open {}	Mở {}
 Opens the Search tab from any app	Mở tab Tìm kiếm từ mọi ứng dụng
 Or drag it from one to the other	Hoặc kéo từ chỗ này sang chỗ kia
-Or pick a program, or copy a website's link and press Paste link.	Hoặc chọn một chương trình, hoặc sao chép liên kết trang web rồi bấm Dán liên kết.
 Over maximised windows	Trên cửa sổ phóng to
 PC screen only	Chỉ màn hình PC
 Paired	Đã ghép nối
@@ -386,8 +388,10 @@ Pause on battery saver	Tạm dừng khi tiết kiệm pin
 Paused	Đã tạm dừng
 Permission wasn't given	Chưa được cấp quyền
 Photos	Ảnh
+Pick a program, or copy a website's link and press Paste link.	Chọn một chương trình, hoặc sao chép liên kết trang web rồi bấm Dán liên kết.
 Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
 Picture	Hình ảnh
+Pills behind meters, clocks and speed	Nền viên thuốc sau đồng hồ đo, đồng hồ và tốc độ
 Pin	Ghim
 Pin to taskbar	Ghim vào thanh tác vụ
 Pinned items are always kept	Các mục đã ghim luôn được giữ lại
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	Trước, phát hoặc tạm
 Printers and scanners	Máy in & máy quét
 Privacy and security	Quyền riêng tư & bảo mật
 Processor and memory	Bộ xử lý và bộ nhớ
+Processor and memory show on	Bộ xử lý và bộ nhớ hiện trên
 Programs	Chương trình
 Project	Chiếu
 Project page	Trang Chiếu
@@ -423,7 +428,9 @@ Remove duplicate lines	Xóa dòng trùng lặp
 Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể xin phép bạn…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
 Restart	Khởi động lại
+Right	Phải
 Rose	Hồng
+Rounded ends	Bo tròn hai đầu
 Same as Windows	Giống Windows
 Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	Các ứng dụng mà thẻ Ứng dụng c
 The bar above Windows' taskbar: what you copied, meters and clocks	Thanh phía trên thanh tác vụ: những gì bạn đã sao chép, đồng hồ đo và đồng hồ
 The clipboard has no link or program path.	Bộ nhớ tạm không có liên kết hay đường dẫn chương trình.
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
+The copied items always have one	Các mục đã sao chép luôn có
 The last ones show here	Những mục gần nhất hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The newest copies; the clipboard window has them all	Các bản sao mới nhất; cửa sổ bảng tạm có tất cả
@@ -618,6 +626,7 @@ Which monitor shows the island	Màn hình nào hiển thị island
 Which tabs the open island has, and their keys	Các tab của island khi mở và phím tắt của chúng
 While a fullscreen or maximised window covers it	Khi bị cửa sổ toàn màn hình hoặc phóng to che
 While something plays	Khi đang phát nhạc
+While they don't fill the bar	Khi chúng chưa lấp đầy thanh
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi đang tắt
 Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa

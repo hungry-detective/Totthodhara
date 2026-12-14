@@ -28,7 +28,7 @@ const CLASS: PCWSTR = w!("TotthodharaClipboardWindow");
 
 /// Sizes (DIP).
 pub const W: f32 = 440.0;
-pub const H: f32 = 560.0;
+pub const H: f32 = 430.0;
 const RADIUS: f32 = 14.0;
 pub const HEAD_H: f32 = 40.0;
 const PAD: f32 = 10.0;

@@ -391,6 +391,38 @@ pub struct ShelfBarCfg {
     pub speed_on: SpeedOn,
     /// A place to drop things shows above the bar while something is dragged.
     pub drop_zone: bool,
+    /// What sits at the bar's left and right ends, in order: "meters",
+    /// "clocks", "network". Dragged there on the bar itself.
+    pub left: Vec<String>,
+    pub right: Vec<String>,
+    /// Where processor and memory show: on the bar, or on Windows' taskbar.
+    pub meters_on: SpeedOn,
+    /// Which end of Windows' taskbar each takes when it is there.
+    pub meters_side: Side,
+    pub speed_side: Side,
+    /// Pill backgrounds behind meters, clocks and speed (cards always have one).
+    pub pills: bool,
+    /// Where the copied cards gather while they don't fill the bar.
+    pub align: CardsAlign,
+    /// Rounded ends on the bar.
+    pub rounded: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CardsAlign {
+    #[default]
+    Left,
+    Center,
+    Right,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    Left,
+    #[default]
+    Right,
 }
 
 /// A video or picture behind the desktop icons (`src/livewall`).
@@ -436,7 +468,20 @@ pub enum SpeedOn {
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), cards: 30, height: 36.0, speed_on: SpeedOn::Shelf, drop_zone: true }
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(),
+            cards: 30,
+            height: 32.0,
+            speed_on: SpeedOn::Shelf,
+            drop_zone: true,
+            left: vec!["meters".into(), "clocks".into()],
+            right: vec!["network".into()],
+            meters_on: SpeedOn::Shelf,
+            meters_side: Side::Right,
+            speed_side: Side::Right,
+            pills: true,
+            align: CardsAlign::Left,
+            rounded: true,
+        }
     }
 }
 

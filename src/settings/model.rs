@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{LiveFit, SpeedOn, Backdrop, Rgba, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{CardsAlign, LiveFit, SpeedOn, Backdrop, Rgba, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -269,9 +269,37 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Show the shelf bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
                 row(k!("Height"), k!("How tall the bar is"), slider("shelf_bar", "height", 32.0, 64.0, 2.0, "", |c| c.shelf_bar.height_dip())),
-                row(k!("Items on the bar"), k!("The newest copies; the clipboard window has them all"), slider("shelf_bar", "cards", 5.0, 100.0, 5.0, "", |c| c.shelf_bar.cards.clamp(5, 100) as f32)),
+                row(k!("Rounded ends"), "", toggle("shelf_bar", "rounded", |c| c.shelf_bar.rounded)),
+                row(k!("Items on the bar"), k!("The newest copies; the clipboard window has them all"), slider("shelf_bar", "cards", 5.0, 100.0, 5.0, "", |c| c.shelf_bar.cards.clamp(5, 100) as f32)).apart(),
+                row(
+                    k!("Copies line up"),
+                    k!("While they don't fill the bar"),
+                    Control::Choice {
+                        table: "shelf_bar",
+                        key: "align",
+                        options: &[("left", k!("Left")), ("center", k!("Centre")), ("right", k!("Right"))],
+                        get: |c| match c.shelf_bar.align {
+                            CardsAlign::Left => "left",
+                            CardsAlign::Center => "center",
+                            CardsAlign::Right => "right",
+                        },
+                    },
+                ),
                 row(k!("Drop zone while dragging"), k!("Drag files, pictures or text and a place to drop them shows above the bar"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
-                row(k!("Processor and memory"), k!("How busy the PC is, at the left"), toggle("shelf_bar", "meters", |c| c.shelf_bar.meters)).apart(),
+                row(k!("Processor and memory"), k!("How busy the PC is; drag it anywhere on the bar"), toggle("shelf_bar", "meters", |c| c.shelf_bar.meters)).apart(),
+                row(
+                    k!("Processor and memory show on"),
+                    k!("Or drag it from one to the other"),
+                    Control::Choice {
+                        table: "shelf_bar",
+                        key: "meters_on",
+                        options: &[("shelf", k!("The shelf bar")), ("taskbar", k!("Windows' taskbar"))],
+                        get: |c| match c.shelf_bar.meters_on {
+                            SpeedOn::Shelf => "shelf",
+                            SpeedOn::Taskbar => "taskbar",
+                        },
+                    },
+                ),
                 row(k!("Network speed"), k!("Download and upload, every second"), toggle("shelf_bar", "network", |c| c.shelf_bar.network)),
                 row(
                     k!("Network speed shows on"),
@@ -286,6 +314,7 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
+                row(k!("Pills behind meters, clocks and speed"), k!("The copied items always have one"), toggle("shelf_bar", "pills", |c| c.shelf_bar.pills)).apart(),
             ],
         },
         Page {
@@ -511,7 +540,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(keys, ["enabled", "height", "cards", "drop_zone", "meters", "network", "speed_on"]);
+        assert_eq!(keys, ["enabled", "height", "rounded", "cards", "align", "drop_zone", "meters", "meters_on", "network", "speed_on", "pills"]);
         assert!(pages().iter().all(|p| p.title != "Taskbar"), "the dock was taken out");
     }
 

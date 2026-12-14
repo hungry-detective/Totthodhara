@@ -186,9 +186,14 @@ impl IslandVisual {
         kids.InsertAtTop(&tint)?;
         kids.InsertAtTop(&hl_layer)?;
         kids.InsertAtTop(&content)?;
+        // The music bars stand where the content is, as the buttons beside
+        // them do: placed from the island's edge instead, they could end up
+        // over the Next button while the two were in different places.
+        let bars_layer = c.CreateContainerVisual()?;
         let bars = c.CreateContainerVisual()?;
         bars.SetIsVisible(false)?;
-        kids.InsertAtTop(&bars)?;
+        bars_layer.Children()?.InsertAtTop(&bars)?;
+        kids.InsertAtTop(&bars_layer)?;
 
         let surface = dev.create_surface(1.0, 1.0)?;
         let brush = c.CreateSurfaceBrushWithSurface(&surface)?;
@@ -207,6 +212,7 @@ impl IslandVisual {
         pin.SetReferenceParameter(&HSTRING::from("anchor"), &anchor)?;
         content.StartAnimation(&HSTRING::from("Offset"), &pin)?;
         hl_layer.StartAnimation(&HSTRING::from("Offset"), &pin)?;
+        bars_layer.StartAnimation(&HSTRING::from("Offset"), &pin)?;
 
         Ok(Self {
             _target: target,

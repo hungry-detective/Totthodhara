@@ -147,24 +147,9 @@ pub fn add_height(cfg: &Config, w: f32) -> f32 {
 /// The assistants found on this PC, then Paste link; `said` is what the
 /// last paste found wrong.
 pub fn draw_add(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, said: Option<&str>, hits: &mut Vec<(RectF, AppsHit)>) {
-    let top = r.y + TOP;
-    let mut y = top;
-    match found_part(cfg) {
-        Found::Apps(list) => {
-            for (i, a) in list.iter().enumerate() {
-                let chip = chip_at(r, top, i);
-                widgets::chip(p, ptr, chip, &a.name, Some(tr("Click to add")), false);
-                hits.push((chip, AppsHit::Add(a.clone())));
-            }
-            y += grid_h(list.len(), r.w);
-        }
-        Found::Words(w) => {
-            note(p, r, y, tr(w));
-            y += LINE_H;
-        }
-    }
-    y += GAP;
-    note(p, r, y, tr("Or pick a program, or copy a website's link and press Paste link."));
+    // Picking or pasting first, at the top; what was found on this PC under it.
+    let mut y = r.y + TOP;
+    note(p, r, y, tr("Pick a program, or copy a website's link and press Paste link."));
     y += LINE_H + 8.0;
     if ai::has_room(&cfg.ai) {
         let browse = widgets::button(p, ptr, r.x + INSET, y, tr("Browse\u{2026}"));
@@ -175,6 +160,17 @@ pub fn draw_add(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, said: Op
             let st = TextStyle { size: 12.0, color: faint(0xB0), ..TextStyle::default() };
             p.text(said, RectF { x: b.x + b.w + 12.0, y: y + 5.0, w: r.x + r.w - INSET - b.x - b.w - 12.0, h: LINE_H }, &st);
         }
+    }
+    y += BUTTON_H + GAP;
+    match found_part(cfg) {
+        Found::Apps(list) => {
+            for (i, a) in list.iter().enumerate() {
+                let chip = chip_at(r, y, i);
+                widgets::chip(p, ptr, chip, &a.name, Some(tr("Click to add")), false);
+                hits.push((chip, AppsHit::Add(a.clone())));
+            }
+        }
+        Found::Words(w) => note(p, r, y, tr(w)),
     }
 }
 

@@ -250,17 +250,12 @@ fn live_buttons(full: RectF, with_title: bool) -> [RectF; 3] {
     [0.0, 1.0, 2.0].map(|i| RectF { x: x0 + i * LIVE_BUTTON, y, w: LIVE_BUTTON, h: LIVE_BUTTON })
 }
 
-/// The song's title over its artist, each cut short with "…".
+/// The song's title on one row, cut short with "…": the closed island is
+/// too small for the artist (often a channel's name) under it.
 fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme: &crate::config::Theme) {
     let mid = area.y + area.h / 2.0;
     let title = TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() };
-    if l.artist.is_empty() {
-        p.text(&l.title, RectF { y: mid - 8.0, h: 16.0, ..area }, &title);
-        return;
-    }
-    p.text(&l.title, RectF { y: mid - 15.0, h: 15.0, ..area }, &title);
-    let artist = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
-    p.text(&l.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
+    p.text(&l.title, RectF { y: mid - 8.0, h: 16.0, ..area }, &title);
 }
 
 /// The closed island with nothing going on: the time, the day (or what is
@@ -900,6 +895,14 @@ impl App {
         let buttons = self.cfg.current.island.music_buttons;
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
+        // Content drawn for a closed size goes where the island now is at
+        // once: left at the wider size's place while the island shrinks, a
+        // popup over music came out shifted and cut at its start.
+        if size != SizeClass::Expanded
+            && let Err(e) = self.visual.settle_content()
+        {
+            log::debug(&format!("content settle failed: {e}"));
+        }
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {

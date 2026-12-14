@@ -206,6 +206,39 @@ impl Painter<'_> {
         unsafe { self.ctx.PopAxisAlignedClip() }
     }
 
+    /// Clips drawing to `r`, fading it out over `fade` at the left and right
+    /// ends when asked, until `pop_fade`: a row cut there reads as sliding
+    /// on, not chopped off.
+    pub fn push_fade(&mut self, r: RectF, fade: f32, left: bool, right: bool) {
+        use std::mem::ManuallyDrop;
+        use windows::Win32::Graphics::Direct2D::{D2D1_LAYER_OPTIONS1_NONE, D2D1_LAYER_PARAMETERS1, ID2D1Brush};
+        let f = (fade / r.w.max(1.0)).clamp(0.0, 0.5);
+        let stop = |position: f32, a: f32| D2D1_GRADIENT_STOP { position, color: D2D1_COLOR_F { r: 0.0, g: 0.0, b: 0.0, a } };
+        let stops = [stop(0.0, if left { 0.0 } else { 1.0 }), stop(f, 1.0), stop(1.0 - f, 1.0), stop(1.0, if right { 0.0 } else { 1.0 })];
+        let rt: &ID2D1RenderTarget = &self.ctx;
+        let brush: Option<ID2D1Brush> = unsafe {
+            rt.CreateGradientStopCollection(&stops, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP).ok().and_then(|st| {
+                let props = D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES { startPoint: Vector2 { x: r.x, y: 0.0 }, endPoint: Vector2 { x: r.x + r.w, y: 0.0 } };
+                self.ctx.CreateLinearGradientBrush(&props, None, &st).ok().and_then(|b| b.cast().ok())
+            })
+        };
+        let params = D2D1_LAYER_PARAMETERS1 {
+            contentBounds: d2d_rect(r),
+            geometricMask: ManuallyDrop::new(None),
+            maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+            maskTransform: Matrix3x2::identity(),
+            opacity: 1.0,
+            opacityBrush: ManuallyDrop::new(brush),
+            layerOptions: D2D1_LAYER_OPTIONS1_NONE,
+        };
+        unsafe { self.ctx.PushLayer(&params, None) };
+        let _ = ManuallyDrop::into_inner(params.opacityBrush);
+    }
+
+    pub fn pop_fade(&mut self) {
+        unsafe { self.ctx.PopLayer() }
+    }
+
     pub fn circle(&mut self, cx: f32, cy: f32, radius: f32, c: Rgba) {
         self.set(c);
         let e = D2D1_ELLIPSE { point: Vector2 { x: cx, y: cy }, radiusX: radius, radiusY: radius };

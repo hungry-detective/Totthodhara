@@ -59,6 +59,7 @@ Can't be read	読み取れません
 Cancel	キャンセル
 Caps Lock	Caps Lock
 Cast	キャスト
+Centre	中央
 Change	変更
 Changing…	変更中…
 Check for updates	更新の確認
@@ -100,6 +101,7 @@ Convert	変換
 Convert files	ファイルを変換
 Converted	変換しました
 Copied, and kept in the Tools tab	コピーしました。ツール タブにも保存されています
+Copies line up	コピーの並べ方
 Copy	コピー
 Copy screenshots	スクリーンショットをコピー
 Copy something and it shows up here	何かをコピーするとここに表示されます
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	非表示（パスワード）。ク�
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide in fullscreen	全画面表示で隠す
 Hold it down and drag	押したままドラッグ
-How busy the PC is, at the left	PC の負荷、左側に
+How busy the PC is; drag it anywhere on the bar	PC の負荷。バー上の好きな場所へドラッグできます
 How long the pointer rests before it opens	開くまでポインターを置いておく時間
 How long volume, caps lock… popups stay	音量や Caps Lock などのポップアップの表示時間
 How quickly the island opens and closes	アイランドが開閉する速さ
@@ -233,6 +235,7 @@ Language	言語
 Language and region	言語と地域
 Last: {}	前回：{}
 Last: {} · {}	前回：{} · {}
+Left	左
 LibreOffice couldn't convert that file	LibreOffice でそのファイルを変換できませんでした
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
@@ -373,7 +376,6 @@ Open width	開いたときの幅
 Open {}	{} を開く
 Opens the Search tab from any app	どのアプリからでも検索タブを開きます
 Or drag it from one to the other	またはドラッグで移動
-Or pick a program, or copy a website's link and press Paste link.	またはプログラムを選ぶか、Web サイトのリンクをコピーして「リンクを貼り付け」を押します。
 Over maximised windows	ウィンドウ最大化時
 PC screen only	PC 画面のみ
 Paired	ペアリング済み
@@ -386,8 +388,10 @@ Pause on battery saver	バッテリー節約時は一時停止
 Paused	一時停止中
 Permission wasn't given	許可されませんでした
 Photos	写真
+Pick a program, or copy a website's link and press Paste link.	プログラムを選ぶか、Web サイトのリンクをコピーして「リンクを貼り付け」を押します。
 Pick an area or a window, from any app	どのアプリからでも範囲やウィンドウを選択
 Picture	画像
+Pills behind meters, clocks and speed	メーター・時計・速度の背景
 Pin	ピン留め
 Pin to taskbar	タスクバーにピン留めする
 Pinned items are always kept	ピン留めした項目は常に保持されます
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	音楽再生中は前へ・�
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
 Processor and memory	プロセッサとメモリ
+Processor and memory show on	プロセッサとメモリの表示先
 Programs	プログラム
 Project	投影
 Project page	プロジェクト ページ
@@ -423,7 +428,9 @@ Remove duplicate lines	重複行を削除
 Removing. Windows may ask for your permission…	削除しています。Windows から許可を求められる場合があります…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
+Right	右
 Rose	ローズ
+Rounded ends	角を丸める
 Same as Windows	Windows と同じ
 Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	アイランドのアプリタブで起動
 The bar above Windows' taskbar: what you copied, meters and clocks	タスクバーの上のバー：コピーしたもの、メーター、時計
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
+The copied items always have one	コピーした項目には常にあります
 The last ones show here	最近の項目がここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The newest copies; the clipboard window has them all	最新のコピー。クリップボードの窓にすべてあります
@@ -618,6 +626,7 @@ Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
 While a fullscreen or maximised window covers it	全画面または最大化ウィンドウで隠れている間
 While something plays	再生中
+While they don't fill the bar	バーが埋まっていない間
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
 Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示

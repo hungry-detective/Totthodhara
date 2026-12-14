@@ -59,6 +59,7 @@ Can't be read	Okunamıyor
 Cancel	İptal
 Caps Lock	Caps Lock
 Cast	Yayınla
+Centre	Orta
 Change	Değiştir
 Changing…	Değiştiriliyor…
 Check for updates	Güncellemeleri denetle
@@ -100,6 +101,7 @@ Convert	Dönüştür
 Convert files	Dosyaları dönüştür
 Converted	Dönüştürüldü
 Copied, and kept in the Tools tab	Kopyalandı ve Araçlar sekmesinde saklandı
+Copies line up	Kopyaların hizası
 Copy	Kopyala
 Copy screenshots	Ekran görüntülerini kopyala
 Copy something and it shows up here	Bir şey kopyalayın, burada görünür
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	Gizli (parola). Yeniden kopyalamak i�
 Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Windows hesabınız için şifrelenir
 Hide in fullscreen	Tam ekranda gizle
 Hold it down and drag	Basılı tutup sürükleyin
-How busy the PC is, at the left	Bilgisayarın ne kadar meşgul olduğu, solda
+How busy the PC is; drag it anywhere on the bar	Bilgisayarın ne kadar meşgul olduğu; çubukta istediğiniz yere sürükleyin
 How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
 How long volume, caps lock… popups stay	Ses düzeyi, Caps Lock… açılır pencerelerinin ekranda kalma süresi
 How quickly the island opens and closes	Adanın ne kadar hızlı açılıp kapandığı
@@ -233,6 +235,7 @@ Language	Dil
 Language and region	Dil ve bölge
 Last: {}	Son çalan: {}
 Last: {} · {}	Son çalan: {} · {}
+Left	Sol
 LibreOffice couldn't convert that file	LibreOffice bu dosyayı dönüştüremedi
 LibreOffice isn't there any more	LibreOffice artık yüklü değil
 LibreOffice took too long	LibreOffice çok uzun sürdü
@@ -373,7 +376,6 @@ Open width	Genişlik (açık)
 Open {}	{} sayfasını aç
 Opens the Search tab from any app	Arama sekmesini her uygulamadan açar
 Or drag it from one to the other	Ya da birinden diğerine sürükleyin
-Or pick a program, or copy a website's link and press Paste link.	Ya da bir program seçin veya bir web sitesinin bağlantısını kopyalayıp Bağlantıyı yapıştır'a basın.
 Over maximised windows	Ekranı kaplayan pencerelerin üstünde
 PC screen only	Yalnızca bilgisayar ekranı
 Paired	Eşleştirildi
@@ -386,8 +388,10 @@ Pause on battery saver	Pil tasarrufunda duraklat
 Paused	Duraklatıldı
 Permission wasn't given	İzin verilmedi
 Photos	Fotoğraflar
+Pick a program, or copy a website's link and press Paste link.	Bir program seçin veya bir web sitesinin bağlantısını kopyalayıp Bağlantıyı yapıştır'a basın.
 Pick an area or a window, from any app	Herhangi bir uygulamadan bir alan veya pencere seçin
 Picture	Resim
+Pills behind meters, clocks and speed	Gösterge, saat ve hızın arkasında hap şekli
 Pin	Sabitle
 Pin to taskbar	Görev çubuğuna sabitle
 Pinned items are always kept	Sabitlenen öğeler her zaman saklanır
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	Müzik çalarken önceki, oy
 Printers and scanners	Yazıcılar ve tarayıcılar
 Privacy and security	Gizlilik ve güvenlik
 Processor and memory	İşlemci ve bellek
+Processor and memory show on	İşlemci ve bellek nerede görünsün
 Programs	Programlar
 Project	Yansıt
 Project page	Proje sayfası
@@ -423,7 +428,9 @@ Remove duplicate lines	Yinelenen satırları kaldır
 Removing. Windows may ask for your permission…	Kaldırılıyor. Windows izninizi isteyebilir…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Açmak için işaretçiyi ekranın üstündeki adanın üzerinde bekletin. Windows ile başlar; bu ve diğer her şey Ayarlar'dadır.
 Restart	Yeniden başlat
+Right	Sağ
 Rose	Gül
+Rounded ends	Yuvarlak uçlar
 Same as Windows	Windows ile aynı
 Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	Adanın Uygulamalar sekmesinin başlattı�
 The bar above Windows' taskbar: what you copied, meters and clocks	Görev çubuğunun üstündeki çubuk: kopyaladıklarınız, göstergeler ve saatler
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
 The closed island stays a thin line; hover it to see the music	Kapalı ada ince bir çizgi olarak kalır; müziği görmek için üzerine gelin
+The copied items always have one	Kopyalanan öğelerde her zaman vardır
 The last ones show here	Son kullanılanlar burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The newest copies; the clipboard window has them all	En yeni kopyalar; pano penceresinde hepsi var
@@ -618,6 +626,7 @@ Which monitor shows the island	Adanın gösterileceği monitör
 Which tabs the open island has, and their keys	Açık adadaki sekmeler ve tuşları
 While a fullscreen or maximised window covers it	Tam ekran veya büyütülmüş bir pencere onu kapatırken
 While something plays	Bir şey çalarken
+While they don't fill the bar	Çubuğu doldurmadıkları sürece
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı

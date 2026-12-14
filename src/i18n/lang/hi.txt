@@ -59,6 +59,7 @@ Can't be read	पढ़ा नहीं जा सकता
 Cancel	रद्द करें
 Caps Lock	Caps Lock
 Cast	कास्ट करें
+Centre	बीच में
 Change	बदलें
 Changing…	बदला जा रहा है…
 Check for updates	अपडेट की जाँच करें
@@ -100,6 +101,7 @@ Convert	कन्वर्ट करें
 Convert files	फ़ाइलें कन्वर्ट करें
 Converted	कन्वर्ट हो गया
 Copied, and kept in the Tools tab	कॉपी हुआ और टूल्स टैब में रखा गया
+Copies line up	कॉपियाँ कहाँ लगें
 Copy	कॉपी करें
 Copy screenshots	स्क्रीनशॉट कॉपी करें
 Copy something and it shows up here	कुछ कॉपी करें, वह यहाँ दिखेगा
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	छिपा है (पासवर�
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
 Hold it down and drag	दबाए रखें और खींचें
-How busy the PC is, at the left	PC कितना व्यस्त है, बाईं ओर
+How busy the PC is; drag it anywhere on the bar	PC कितना व्यस्त है; इसे बार पर कहीं भी खींचें
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
 How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
 How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
@@ -233,6 +235,7 @@ Language	भाषा
 Language and region	भाषा और क्षेत्र
 Last: {}	पिछला: {}
 Last: {} · {}	पिछला: {} · {}
+Left	बाएँ
 LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन्वर्ट नहीं कर सका
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
@@ -373,7 +376,6 @@ Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
 Opens the Search tab from any app	किसी भी ऐप से खोज टैब खोलता है
 Or drag it from one to the other	या इसे एक से दूसरे पर खींचें
-Or pick a program, or copy a website's link and press Paste link.	या कोई प्रोग्राम चुनें, या किसी वेबसाइट का लिंक कॉपी करके लिंक चिपकाएँ दबाएँ।
 Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
 Paired	युग्मित
@@ -386,8 +388,10 @@ Pause on battery saver	बैटरी सेवर पर रोकें
 Paused	रुका हुआ
 Permission wasn't given	अनुमति नहीं दी गई
 Photos	फ़ोटो
+Pick a program, or copy a website's link and press Paste link.	कोई प्रोग्राम चुनें, या किसी वेबसाइट का लिंक कॉपी करके लिंक चिपकाएँ दबाएँ।
 Pick an area or a window, from any app	किसी भी ऐप से क्षेत्र या विंडो चुनें
 Picture	चित्र
+Pills behind meters, clocks and speed	मीटर, घड़ियों और स्पीड के पीछे पिल
 Pin	पिन करें
 Pin to taskbar	टास्कबार पर पिन करें
 Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	संगीत चलते
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
 Processor and memory	प्रोसेसर और मेमोरी
+Processor and memory show on	प्रोसेसर और मेमोरी यहाँ दिखें
 Programs	प्रोग्राम
 Project	प्रोजेक्ट
 Project page	प्रोजेक्ट पेज
@@ -423,7 +428,9 @@ Remove duplicate lines	दोहराई पंक्तियाँ हटा�
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
+Right	दाएँ
 Rose	गुलाबी
+Rounded ends	गोल किनारे
 Same as Windows	Windows के समान
 Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	आइलैंड का ऐप्स ट
 The bar above Windows' taskbar: what you copied, meters and clocks	टास्कबार के ऊपर का बार: जो आपने कॉपी किया, मीटर और घड़ियाँ
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
+The copied items always have one	कॉपी किए गए आइटम पर हमेशा रहता है
 The last ones show here	हाल की फ़ाइलें यहाँ दिखती हैं
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The newest copies; the clipboard window has them all	नई कॉपियाँ; क्लिपबोर्ड विंडो में सब हैं
@@ -618,6 +626,7 @@ Which monitor shows the island	आइलैंड किस मॉनिटर �
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
 While a fullscreen or maximised window covers it	जब कोई फ़ुलस्क्रीन या बड़ी विंडो इसे ढक दे
 While something plays	कुछ चलने के दौरान
+While they don't fill the bar	जब तक वे बार न भर दें
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
 Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ

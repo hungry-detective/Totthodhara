@@ -59,6 +59,7 @@ Can't be read	No se puede leer
 Cancel	Cancelar
 Caps Lock	Bloq Mayús
 Cast	Transmitir
+Centre	Centro
 Change	Cambiar
 Changing…	Cambiando…
 Check for updates	Buscar actualizaciones
@@ -100,6 +101,7 @@ Convert	Convertir
 Convert files	Convertir archivos
 Converted	Convertido
 Copied, and kept in the Tools tab	Copiado y guardado en la pestaña Herramientas
+Copies line up	Alinear las copias
 Copy	Copiar
 Copy screenshots	Copiar capturas
 Copy something and it shows up here	Copia algo y aparecerá aquí
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	Oculto (contraseña). Haz clic para v
 Hidden on screen and encrypted for your Windows account	Ocultas en pantalla y cifradas para tu cuenta de Windows
 Hide in fullscreen	Ocultar en pantalla completa
 Hold it down and drag	Mantén pulsado y arrastra
-How busy the PC is, at the left	Lo ocupado que está el PC, a la izquierda
+How busy the PC is; drag it anywhere on the bar	Lo ocupado que está el PC; arrástralo a cualquier lugar de la barra
 How long the pointer rests before it opens	Cuánto tiempo descansa el puntero antes de abrirse
 How long volume, caps lock… popups stay	Cuánto duran los avisos de volumen, Bloq Mayús…
 How quickly the island opens and closes	Lo rápido que se abre y se cierra la isla
@@ -233,6 +235,7 @@ Language	Idioma
 Language and region	Idioma y región
 Last: {}	Última: {}
 Last: {} · {}	Última: {} · {}
+Left	Izquierda
 LibreOffice couldn't convert that file	LibreOffice no pudo convertir ese archivo
 LibreOffice isn't there any more	LibreOffice ya no está instalado
 LibreOffice took too long	LibreOffice tardó demasiado
@@ -373,7 +376,6 @@ Open width	Ancho (abierta)
 Open {}	Abrir {}
 Opens the Search tab from any app	Abre la pestaña Buscar desde cualquier aplicación
 Or drag it from one to the other	O arrástrala de uno a otro
-Or pick a program, or copy a website's link and press Paste link.	O elige un programa, o copia el enlace de un sitio web y pulsa Pegar enlace.
 Over maximised windows	Sobre ventanas maximizadas
 PC screen only	Solo pantalla de PC
 Paired	Emparejado
@@ -386,8 +388,10 @@ Pause on battery saver	Pausar con el ahorro de batería
 Paused	En pausa
 Permission wasn't given	No se concedió el permiso
 Photos	Fotos
+Pick a program, or copy a website's link and press Paste link.	Elige un programa, o copia el enlace de un sitio web y pulsa Pegar enlace.
 Pick an area or a window, from any app	Elige un área o una ventana, desde cualquier aplicación
 Picture	Imagen
+Pills behind meters, clocks and speed	Fondos tras medidores, relojes y velocidad
 Pin	Fijar
 Pin to taskbar	Anclar a la barra de tareas
 Pinned items are always kept	Los elementos anclados siempre se guardan
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	Anterior, reproducir o pausa
 Printers and scanners	Impresoras y escáneres
 Privacy and security	Privacidad y seguridad
 Processor and memory	Procesador y memoria
+Processor and memory show on	El procesador y la memoria se muestran en
 Programs	Programas
 Project	Proyectar
 Project page	Página del proyecto
@@ -423,7 +428,9 @@ Remove duplicate lines	Quitar líneas duplicadas
 Removing. Windows may ask for your permission…	Quitando. Windows puede pedirte permiso…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Deja el puntero sobre la isla en la parte superior de la pantalla para abrirla. Se inicia con Windows; eso y todo lo demás está en su Configuración.
 Restart	Reiniciar
+Right	Derecha
 Rose	Rosa
+Rounded ends	Extremos redondeados
 Same as Windows	Igual que Windows
 Saved as {}	Guardado como {}
 Saved just now	Guardado ahora mismo
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	Las aplicaciones que abre la pestaña Apli
 The bar above Windows' taskbar: what you copied, meters and clocks	La barra sobre la barra de tareas: lo que copiaste, medidores y relojes
 The clipboard has no link or program path.	El portapapeles no tiene un enlace ni la ruta de un programa.
 The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
+The copied items always have one	Los elementos copiados siempre tienen uno
 The last ones show here	Las últimas aparecen aquí
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
 The newest copies; the clipboard window has them all	Las copias más recientes; la ventana del portapapeles las tiene todas
@@ -618,6 +626,7 @@ Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has, and their keys	Qué pestañas tiene la isla abierta y sus teclas
 While a fullscreen or maximised window covers it	Mientras una ventana a pantalla completa o maximizada lo cubre
 While something plays	Mientras suena algo
+While they don't fill the bar	Mientras no llenen la barra
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi está desactivado
 Wider while music plays, with the title and artist beside the cover	Más ancha mientras suena música, con el título y el artista junto a la portada

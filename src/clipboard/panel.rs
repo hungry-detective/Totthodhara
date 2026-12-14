@@ -95,6 +95,30 @@ pub fn relative_time(now_ms: i64, at_ms: i64) -> String {
 }
 
 /// Keeps the strip's scroll offset between the first and last card.
+/// Narrower than this, the panel lays its cards out as a grid (DIP).
+const GRID_UNDER: f32 = 600.0;
+
+/// Cards of these (height, spans both) in two columns `w` wide: each goes
+/// under the shorter column, a spanning one under both. Their rectangles
+/// (from the top left), and how tall it all is.
+pub fn grid(cards: &[(f32, bool)], w: f32, gap: f32) -> (Vec<RectF>, f32) {
+    let col = ((w - gap) / 2.0).floor();
+    let mut tops = [0.0f32; 2];
+    let mut out = Vec::with_capacity(cards.len());
+    for &(h, span) in cards {
+        if span {
+            let y = tops[0].max(tops[1]);
+            out.push(RectF { x: 0.0, y, w, h });
+            tops = [y + h + gap; 2];
+        } else {
+            let c = if tops[1] < tops[0] { 1 } else { 0 };
+            out.push(RectF { x: c as f32 * (col + gap), y: tops[c], w: col, h });
+            tops[c] += h + gap;
+        }
+    }
+    (out, (tops[0].max(tops[1]) - gap).max(0.0))
+}
+
 pub fn clamp_scroll(offset: f32, count: usize, card: f32, gap: f32, view: f32) -> f32 {
     let content = count as f32 * (card + gap) - gap;
     offset.clamp(0.0, (content - view).max(0.0))
@@ -402,9 +426,14 @@ impl ClipPanel {
                 p.text(tr("Hidden (password). Click to copy it again."), RectF { y: body.y + 54.0, h: body.h - 54.0, ..body }, &st);
             }
             ClipKind::Text => {
+                // From the top down, so a short text leaves no empty card above it.
                 let st = TextStyle { size: 12.0, color: theme.text, ellipsis: false, ..TextStyle::default() };
                 let t: String = it.text.as_deref().unwrap_or("").chars().take(400).collect();
-                p.text(t.trim(), body, &st);
+                if let Some(l) = p.lines(t.trim(), body.w, &st) {
+                    p.push_clip(body);
+                    p.draw_lines(&l, body.x, body.y, theme.text);
+                    p.pop_clip();
+                }
             }
             ClipKind::Link => {
                 let url = it.text.as_deref().unwrap_or("").trim();
@@ -455,6 +484,57 @@ impl ClipPanel {
         }
     }
 
+    /// How tall a card `w` wide is in the window's grid, and whether it
+    /// spans both columns (pictures, to be seen well).
+    fn grid_card(&self, p: &Painter, it: &ClipItem, col: f32, full: f32) -> (f32, bool) {
+        let text_h = |s: &str, w: f32, size: f32, max_lines: f32| -> f32 {
+            let st = TextStyle { size, ellipsis: false, ..TextStyle::default() };
+            let line = size * 1.34;
+            let h = p
+                .lines(s, w, &st)
+                .and_then(|l| {
+                    let mut m = windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS::default();
+                    unsafe { l.GetMetrics(&mut m) }.ok().map(|_| m.height)
+                })
+                .unwrap_or(line);
+            h.clamp(line, line * max_lines).ceil()
+        };
+        let inner = col - 20.0;
+        let body = match it.kind {
+            ClipKind::Image => {
+                let aspect = self.thumbs.get(&it.id).map(|b| {
+                    let s = unsafe { b.GetPixelSize() };
+                    s.height as f32 / s.width.max(1) as f32
+                });
+                let h = ((full - 8.0) * aspect.unwrap_or(0.56)).clamp(90.0, 260.0);
+                return (h + FOOT_H + 6.0, true);
+            }
+            _ if it.private => 80.0,
+            ClipKind::Text => text_h(it.text.as_deref().unwrap_or("").chars().take(400).collect::<String>().trim(), inner, 12.0, 7.0),
+            ClipKind::Link => 46.0 + text_h(it.text.as_deref().unwrap_or("").trim(), inner, 11.0, 2.0),
+            ClipKind::Files => 74.0 + if it.files.len() > 1 { 18.0 } else { 0.0 },
+        };
+        (body + FOOT_H + 14.0, false)
+    }
+
+    fn draw_grid(&mut self, p: &mut Painter, view: RectF, shown: &[ClipItem], hits: &mut Vec<HitRegion>) {
+        let col = ((view.w - CARD_GAP) / 2.0).floor();
+        let sizes: Vec<(f32, bool)> = shown.iter().map(|it| self.grid_card(p, it, col, view.w)).collect();
+        let (rects, total) = grid(&sizes, view.w, CARD_GAP);
+        self.scroll = self.scroll.clamp(0.0, (total - view.h).max(0.0));
+        let now = now_unix_ms();
+        p.push_clip(view);
+        for (it, r) in shown.iter().zip(&rects) {
+            let r = RectF { x: view.x + r.x, y: view.y + r.y - self.scroll, ..*r };
+            if r.y + r.h < view.y || r.y > view.y + view.h {
+                continue;
+            }
+            self.draw_card(p, r, it, now, hits);
+        }
+        p.pop_clip();
+        hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < view.y || overlaps(h.rect, view));
+    }
+
     fn draw_empty(&self, p: &mut Painter, r: RectF) {
         let theme = p.theme.clone();
         let mid = r.y + r.h / 2.0;
@@ -496,6 +576,12 @@ impl Panel for ClipPanel {
         let shown: Vec<ClipItem> = self.store.search(&self.search.text, self.tab).into_iter().cloned().collect();
         if shown.is_empty() {
             self.draw_empty(p, strip);
+            return;
+        }
+        // In the clipboard window (narrow and tall): cards in two columns,
+        // each as tall as what it shows, scrolled up and down.
+        if area.w < GRID_UNDER {
+            self.draw_grid(p, strip, &shown, hits);
             return;
         }
         self.scroll = clamp_scroll(self.scroll, shown.len(), CARD_W, CARD_GAP, strip.w);
@@ -695,6 +781,17 @@ fn overlaps(a: RectF, b: RectF) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_grid_fills_the_shorter_column_and_pictures_span_both() {
+        let (r, total) = grid(&[(100.0, false), (40.0, false), (30.0, false), (80.0, true), (20.0, false)], 410.0, 10.0);
+        assert_eq!((r[0].x, r[0].y), (0.0, 0.0));
+        assert_eq!((r[1].x, r[1].y), (210.0, 0.0));
+        assert_eq!((r[2].x, r[2].y), (210.0, 50.0), "under the shorter column");
+        assert_eq!((r[3].x, r[3].y, r[3].w), (0.0, 110.0, 410.0), "a picture below both");
+        assert_eq!(r[4].y, 200.0);
+        assert_eq!(total, 220.0);
+    }
 
     #[test]
     fn relative_times_read_naturally() {

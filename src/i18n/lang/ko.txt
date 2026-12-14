@@ -59,6 +59,7 @@ Can't be read	읽을 수 없음
 Cancel	취소
 Caps Lock	Caps Lock
 Cast	캐스트
+Centre	가운데
 Change	변경
 Changing…	변경 중…
 Check for updates	업데이트 확인
@@ -100,6 +101,7 @@ Convert	변환
 Convert files	파일 변환
 Converted	변환됨
 Copied, and kept in the Tools tab	복사됨, 도구 탭에 보관됨
+Copies line up	복사 항목 정렬
 Copy	복사
 Copy screenshots	스크린샷 복사
 Copy something and it shows up here	무언가를 복사하면 여기에 표시됩니다
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	숨김(암호). 클릭하면 다시 �
 Hidden on screen and encrypted for your Windows account	화면에서 숨기고 Windows 계정용으로 암호화합니다
 Hide in fullscreen	전체 화면에서 숨기기
 Hold it down and drag	누른 채로 끌어 놓으세요
-How busy the PC is, at the left	PC가 얼마나 바쁜지, 왼쪽에
+How busy the PC is; drag it anywhere on the bar	PC가 얼마나 바쁜지. 바 어디로든 끌어 옮길 수 있습니다
 How long the pointer rests before it opens	열리기 전 포인터를 올려 둘 시간
 How long volume, caps lock… popups stay	볼륨, Caps Lock… 팝업이 표시되는 시간
 How quickly the island opens and closes	아일랜드가 열리고 닫히는 속도
@@ -233,6 +235,7 @@ Language	언어
 Language and region	언어 및 지역
 Last: {}	마지막: {}
 Last: {} · {}	마지막: {} · {}
+Left	왼쪽
 LibreOffice couldn't convert that file	LibreOffice에서 이 파일을 변환할 수 없습니다
 LibreOffice isn't there any more	LibreOffice를 더 이상 찾을 수 없습니다
 LibreOffice took too long	LibreOffice가 너무 오래 걸렸습니다
@@ -373,7 +376,6 @@ Open width	열림 상태 너비
 Open {}	{} 열기
 Opens the Search tab from any app	어느 앱에서나 검색 탭을 엽니다
 Or drag it from one to the other	또는 한쪽에서 다른 쪽으로 끌어 옮기세요
-Or pick a program, or copy a website's link and press Paste link.	또는 프로그램을 고르거나, 웹사이트 링크를 복사한 뒤 링크 붙여넣기를 누르세요.
 Over maximised windows	최대화된 창 위에서
 PC screen only	PC 화면만
 Paired	페어링됨
@@ -386,8 +388,10 @@ Pause on battery saver	배터리 절약 모드에서 일시정지
 Paused	일시 중지됨
 Permission wasn't given	권한이 부여되지 않았습니다
 Photos	사진
+Pick a program, or copy a website's link and press Paste link.	프로그램을 고르거나, 웹사이트 링크를 복사한 뒤 링크 붙여넣기를 누르세요.
 Pick an area or a window, from any app	어느 앱에서나 영역이나 창을 선택
 Picture	그림
+Pills behind meters, clocks and speed	미터, 시계, 속도 뒤 배경
 Pin	고정
 Pin to taskbar	작업 표시줄에 고정
 Pinned items are always kept	고정된 항목은 항상 보관됩니다
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	음악 재생 중 이전, �
 Printers and scanners	프린터 및 스캐너
 Privacy and security	개인 정보 및 보안
 Processor and memory	프로세서와 메모리
+Processor and memory show on	프로세서와 메모리 표시 위치
 Programs	프로그램
 Project	프로젝트
 Project page	프로젝트 페이지
@@ -423,7 +428,9 @@ Remove duplicate lines	중복 줄 제거
 Removing. Windows may ask for your permission…	제거 중입니다. Windows에서 권한을 요청할 수 있습니다…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	화면 위쪽의 아일랜드에 포인터를 올리면 열립니다. Windows와 함께 시작되며, 이 옵션을 비롯한 모든 항목은 설정에 있습니다.
 Restart	다시 시작
+Right	오른쪽
 Rose	로즈
+Rounded ends	둥근 끝
 Same as Windows	Windows와 동일
 Saved as {}	{}(으)로 저장됨
 Saved just now	방금 저장됨
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	아일랜드의 앱 탭이 실행하는 �
 The bar above Windows' taskbar: what you copied, meters and clocks	작업 표시줄 위의 바: 복사한 것, 미터, 시계
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
 The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
+The copied items always have one	복사한 항목에는 항상 있습니다
 The last ones show here	최근 항목이 여기에 표시됩니다
 The link didn't answer: check the internet connection, or copy it again.	링크가 응답하지 않습니다: 인터넷 연결을 확인하거나 다시 복사하세요.
 The newest copies; the clipboard window has them all	최신 복사 항목. 클립보드 창에 모두 있습니다
@@ -618,6 +626,7 @@ Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
 While a fullscreen or maximised window covers it	전체 화면이나 최대화된 창에 가려진 동안
 While something plays	재생 중일 때
+While they don't fill the bar	바를 다 채우지 않을 때
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi가 꺼져 있음
 Wider while music plays, with the title and artist beside the cover	음악이 재생되는 동안 넓어지며 커버 옆에 제목과 아티스트를 표시

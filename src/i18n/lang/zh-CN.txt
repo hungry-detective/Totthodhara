@@ -59,6 +59,7 @@ Can't be read	无法读取
 Cancel	取消
 Caps Lock	大写锁定
 Cast	投放
+Centre	居中
 Change	更改
 Changing…	正在更改…
 Check for updates	检查更新
@@ -100,6 +101,7 @@ Convert	转换
 Convert files	转换文件
 Converted	已转换
 Copied, and kept in the Tools tab	已复制，并保存在“工具”标签页中
+Copies line up	复制项对齐
 Copy	复制
 Copy screenshots	复制屏幕截图
 Copy something and it shows up here	复制内容后会显示在这里
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再�
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
 Hide in fullscreen	全屏时隐藏
 Hold it down and drag	按住并拖动
-How busy the PC is, at the left	电脑的繁忙程度，显示在左侧
+How busy the PC is; drag it anywhere on the bar	电脑的繁忙程度；可拖到栏上任意位置
 How long the pointer rests before it opens	指针停留多久后打开
 How long volume, caps lock… popups stay	音量、大写锁定等弹窗的显示时长
 How quickly the island opens and closes	灵动岛打开和关闭的速度
@@ -233,6 +235,7 @@ Language	语言
 Language and region	语言和区域
 Last: {}	上次：{}
 Last: {} · {}	上次：{} · {}
+Left	左
 LibreOffice couldn't convert that file	LibreOffice 无法转换该文件
 LibreOffice isn't there any more	LibreOffice 已不存在
 LibreOffice took too long	LibreOffice 耗时过长
@@ -373,7 +376,6 @@ Open width	展开时宽度
 Open {}	打开 {}
 Opens the Search tab from any app	在任何应用中打开“搜索”标签页
 Or drag it from one to the other	或在两处之间拖动
-Or pick a program, or copy a website's link and press Paste link.	或者选择一个程序，或复制网站链接后按“粘贴链接”。
 Over maximised windows	窗口最大化时
 PC screen only	仅电脑屏幕
 Paired	已配对
@@ -386,8 +388,10 @@ Pause on battery saver	省电模式时暂停
 Paused	已暂停
 Permission wasn't given	未获得许可
 Photos	照片
+Pick a program, or copy a website's link and press Paste link.	选择一个程序，或复制网站链接后按“粘贴链接”。
 Pick an area or a window, from any app	在任何应用中选择区域或窗口
 Picture	图片
+Pills behind meters, clocks and speed	仪表、时钟和网速的胶囊背景
 Pin	固定
 Pin to taskbar	固定到任务栏
 Pinned items are always kept	已固定的项目始终保留
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	播放音乐时显示上一�
 Printers and scanners	打印机和扫描仪
 Privacy and security	隐私和安全性
 Processor and memory	处理器和内存
+Processor and memory show on	处理器和内存显示在
 Programs	程序
 Project	投影
 Project page	项目主页
@@ -423,7 +428,9 @@ Remove duplicate lines	删除重复行
 Removing. Windows may ask for your permission…	正在卸载。Windows 可能会请求你的许可…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	将指针停在屏幕顶部的灵动岛上即可打开。它会随 Windows 启动；此项及其他所有选项都在其设置中。
 Restart	重启
+Right	右
 Rose	玫瑰
+Rounded ends	圆角
 Same as Windows	与 Windows 相同
 Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	灵动岛“应用”标签页启动的应
 The bar above Windows' taskbar: what you copied, meters and clocks	任务栏上方的栏：复制的内容、仪表和时钟
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
+The copied items always have one	复制的项目始终有
 The last ones show here	最近的项目会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The newest copies; the clipboard window has them all	最新的复制内容；剪贴板窗口里有全部
@@ -618,6 +626,7 @@ Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
 While a fullscreen or maximised window covers it	全屏或最大化窗口遮住时
 While something plays	播放时
+While they don't fill the bar	未占满栏时
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN 已关闭
 Wider while music plays, with the title and artist beside the cover	播放音乐时变宽，在封面旁显示歌名和歌手

@@ -52,6 +52,7 @@ Can't be read
 Cancel
 Caps Lock
 Cast
+Centre
 Change
 Changing…
 Check for updates
@@ -93,6 +94,7 @@ Convert
 Convert files
 Converted
 Copied, and kept in the Tools tab
+Copies line up
 Copy
 Copy screenshots
 Copy something and it shows up here
@@ -184,7 +186,7 @@ Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
 Hold it down and drag
-How busy the PC is, at the left
+How busy the PC is; drag it anywhere on the bar
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
 How quickly the island opens and closes
@@ -226,6 +228,7 @@ Language
 Language and region
 Last: {}
 Last: {} · {}
+Left
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
@@ -366,7 +369,6 @@ Open width
 Open {}
 Opens the Search tab from any app
 Or drag it from one to the other
-Or pick a program, or copy a website's link and press Paste link.
 Over maximised windows
 PC screen only
 Paired
@@ -379,8 +381,10 @@ Pause on battery saver
 Paused
 Permission wasn't given
 Photos
+Pick a program, or copy a website's link and press Paste link.
 Pick an area or a window, from any app
 Picture
+Pills behind meters, clocks and speed
 Pin
 Pin to taskbar
 Pinned items are always kept
@@ -396,6 +400,7 @@ Previous, play or pause, and next while music plays
 Printers and scanners
 Privacy and security
 Processor and memory
+Processor and memory show on
 Programs
 Project
 Project page
@@ -416,7 +421,9 @@ Remove duplicate lines
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
+Right
 Rose
+Rounded ends
 Same as Windows
 Saved as {}
 Saved just now
@@ -502,6 +509,7 @@ The apps the island's Apps tab starts
 The bar above Windows' taskbar: what you copied, meters and clocks
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
+The copied items always have one
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The newest copies; the clipboard window has them all
@@ -611,6 +619,7 @@ Which monitor shows the island
 Which tabs the open island has, and their keys
 While a fullscreen or maximised window covers it
 While something plays
+While they don't fill the bar
 Wi-Fi
 Wi-Fi is off
 Wider while music plays, with the title and artist beside the cover

@@ -59,6 +59,7 @@ Can't be read	Не удается прочитать
 Cancel	Отмена
 Caps Lock	Caps Lock
 Cast	Трансляция
+Centre	По центру
 Change	Изменить
 Changing…	Изменение…
 Check for updates	Проверить обновления
@@ -100,6 +101,7 @@ Convert	Преобразовать
 Convert files	Преобразовать файлы
 Converted	Преобразовано
 Copied, and kept in the Tools tab	Скопировано и сохранено на вкладке «Инструменты»
+Copies line up	Выравнивание копий
 Copy	Копировать
 Copy screenshots	Копировать снимки экрана
 Copy something and it shows up here	Скопируйте что-нибудь, и оно появится здесь
@@ -191,7 +193,7 @@ Hidden (password). Click to copy it again.	Скрыто (пароль). Щелк
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
 Hide in fullscreen	Скрывать в полноэкранном режиме
 Hold it down and drag	Зажмите и перетащите
-How busy the PC is, at the left	Загрузка ПК, слева
+How busy the PC is; drag it anywhere on the bar	Загрузка ПК; перетащите в любое место панели
 How long the pointer rests before it opens	Сколько держать указатель до открытия
 How long volume, caps lock… popups stay	Сколько видны окна громкости, Caps Lock…
 How quickly the island opens and closes	Как быстро остров открывается и закрывается
@@ -233,6 +235,7 @@ Language	Язык
 Language and region	Язык и регион
 Last: {}	Последнее: {}
 Last: {} · {}	Последнее: {} · {}
+Left	Слева
 LibreOffice couldn't convert that file	LibreOffice не удалось преобразовать этот файл
 LibreOffice isn't there any more	LibreOffice больше не найден
 LibreOffice took too long	LibreOffice слишком долго не отвечал
@@ -373,7 +376,6 @@ Open width	Ширина в открытом виде
 Open {}	Открыть {}
 Opens the Search tab from any app	Открывает вкладку «Поиск» из любого приложения
 Or drag it from one to the other	Или перетащите с одного на другое
-Or pick a program, or copy a website's link and press Paste link.	Или выберите программу, или скопируйте ссылку на сайт и нажмите «Вставить ссылку».
 Over maximised windows	Над развернутыми окнами
 PC screen only	Только экран компьютера
 Paired	Сопряжено
@@ -386,8 +388,10 @@ Pause on battery saver	Пауза в режиме экономии заряда
 Paused	Пауза
 Permission wasn't given	Разрешение не получено
 Photos	Фотографии
+Pick a program, or copy a website's link and press Paste link.	Выберите программу или скопируйте ссылку на сайт и нажмите «Вставить ссылку».
 Pick an area or a window, from any app	Выберите область или окно в любом приложении
 Picture	Изображение
+Pills behind meters, clocks and speed	Подложки под датчиками, часами и скоростью
 Pin	Закрепить
 Pin to taskbar	Закрепить на панели задач
 Pinned items are always kept	Закрепленные элементы сохраняются всегда
@@ -403,6 +407,7 @@ Previous, play or pause, and next while music plays	Назад, воспроиз
 Printers and scanners	Принтеры и сканеры
 Privacy and security	Конфиденциальность и защита
 Processor and memory	Процессор и память
+Processor and memory show on	Процессор и память показываются на
 Programs	Программы
 Project	Проецирование
 Project page	Страница проекта
@@ -423,7 +428,9 @@ Remove duplicate lines	Удалить повторяющиеся строки
 Removing. Windows may ask for your permission…	Удаление. Windows может запросить разрешение…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Наведите указатель на остров вверху экрана, чтобы открыть его. Он запускается вместе с Windows; это и все остальное настраивается в его параметрах.
 Restart	Перезапустить
+Right	Справа
 Rose	Роза
+Rounded ends	Скруглённые края
 Same as Windows	Как в Windows
 Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
@@ -509,6 +516,7 @@ The apps the island's Apps tab starts	Приложения, которые за�
 The bar above Windows' taskbar: what you copied, meters and clocks	Панель над панелью задач: скопированное, датчики и часы
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
+The copied items always have one	У скопированного она есть всегда
 The last ones show here	Здесь показываются последние
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The newest copies; the clipboard window has them all	Последние копии; в окне буфера обмена — все
@@ -618,6 +626,7 @@ Which monitor shows the island	На каком мониторе показыва
 Which tabs the open island has, and their keys	Какие вкладки есть у открытого острова и их клавиши
 While a fullscreen or maximised window covers it	Пока его закрывает полноэкранное или развёрнутое окно
 While something plays	Во время воспроизведения
+While they don't fill the bar	Пока они не заполняют панель
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi выключен
 Wider while music plays, with the title and artist beside the cover	Шире, пока играет музыка: название и исполнитель рядом с обложкой

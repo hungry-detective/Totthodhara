@@ -37,7 +37,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, PCWSTR, Result, w};
 
 use crate::clipboard::store::ClipKind;
-use crate::config::{Rgba, ShelfBarCfg, Theme};
+use crate::config::{CardsAlign, Rgba, ShelfBarCfg, Side, Theme};
 use crate::events::{WM_APP_SHELFBAR, WM_APP_SHELFBAR_APPBAR};
 use crate::layout::{RectF, RectI};
 use crate::log;
@@ -56,6 +56,8 @@ const RADIUS: f32 = 14.0;
 /// Room inside the bar's ends, and between its parts (DIP).
 const PAD: f32 = 8.0;
 const SPACE: f32 = 5.0;
+/// Above and below the chips: little, so they nearly fill the bar.
+const EDGE: f32 = 2.5;
 /// A card's narrowest and widest (DIP); in between it fits its words.
 const CARD_MIN: f32 = 72.0;
 const CARD_MAX: f32 = 300.0;
@@ -101,6 +103,91 @@ pub struct Card {
     pub files: Vec<String>,
 }
 
+/// What can sit at the bar's ends, and be dragged about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    /// Processor and memory.
+    Meters,
+    Clocks,
+    /// Upload and download speed.
+    Net,
+}
+
+impl Group {
+    pub const ALL: [Group; 3] = [Group::Meters, Group::Clocks, Group::Net];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Group::Meters => "meters",
+            Group::Clocks => "clocks",
+            Group::Net => "network",
+        }
+    }
+
+    pub fn from_name(s: &str) -> Option<Group> {
+        Group::ALL.into_iter().find(|g| g.name() == s)
+    }
+
+    /// Whether it can go on Windows' taskbar.
+    pub fn travels(self) -> bool {
+        self != Group::Clocks
+    }
+}
+
+/// The groups at each end, in order, each once: names not known are left
+/// out, and a group in neither list goes to its usual end.
+pub fn ends(left: &[String], right: &[String]) -> (Vec<Group>, Vec<Group>) {
+    let mut seen = Vec::new();
+    let mut take = |names: &[String]| -> Vec<Group> {
+        names
+            .iter()
+            .filter_map(|n| Group::from_name(n))
+            .filter(|g| {
+                let new = !seen.contains(g);
+                seen.push(*g);
+                new
+            })
+            .collect()
+    };
+    let (mut l, mut r) = (take(left), take(right));
+    for g in Group::ALL {
+        if !l.contains(&g) && !r.contains(&g) {
+            if g == Group::Net { r.push(g) } else { l.push(g) }
+        }
+    }
+    (l, r)
+}
+
+/// The ends with `g` taken out and put at `side`, before the `at`th of
+/// those left there.
+pub fn moved(left: &[Group], right: &[Group], g: Group, side: Side, at: usize) -> (Vec<Group>, Vec<Group>) {
+    let mut l: Vec<Group> = left.iter().copied().filter(|x| *x != g).collect();
+    let mut r: Vec<Group> = right.iter().copied().filter(|x| *x != g).collect();
+    let list = if side == Side::Left { &mut l } else { &mut r };
+    list.insert(at.min(list.len()), g);
+    (l, r)
+}
+
+/// Where a group dragged to `x` (DIP, bar) lands: the end of the bar's half
+/// it is over, before the first of the others there whose middle is right of it.
+pub fn drop_spot(x: f32, w: f32, others: &[(Group, Side, f32)]) -> (Side, usize) {
+    let side = if x < w / 2.0 { Side::Left } else { Side::Right };
+    let at = others.iter().filter(|(_, s, mid)| *s == side && *mid < x).count();
+    (side, at)
+}
+
+/// A group being dragged along the bar: drawn lifted under the pointer, with
+/// a gap where it will land.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ghost {
+    pub group: Group,
+    /// The pointer (DIP, bar), and how far right of the group's start it took hold.
+    pub x: f32,
+    pub grab: f32,
+    /// Where it lands; None while it is off the bar.
+    pub spot: Option<(Side, usize)>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Hit {
     Card(u64),
@@ -108,8 +195,9 @@ pub enum Hit {
     Next,
     Panel,
     Settings,
-    /// The network speed's chips: they can be dragged to Windows' taskbar.
-    Net,
+    /// Meters, clocks or speed: they can be dragged along the bar, and
+    /// meters and speed onto Windows' taskbar.
+    Group(Group),
 }
 
 /// Where everything goes along the bar (DIP, bar coordinates).
@@ -128,9 +216,9 @@ pub struct Parts {
 
 /// Lays the bar out: chips of the given widths at both ends, buttons at the
 /// far right, cards in between (with arrows when `cards` don't all fit).
-pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32]) -> Parts {
-    let chip_h = h - 2.0 * SPACE;
-    let y = SPACE;
+pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32], align: CardsAlign) -> Parts {
+    let chip_h = h - 2.0 * EDGE;
+    let y = EDGE;
     let mut x = PAD;
     let mut l = Vec::new();
     for cw in left {
@@ -149,12 +237,24 @@ pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32]) -> Pa
     let (mut from, mut to) = (x + SPACE, rx);
     let need = row_width(cards);
     let (prev, next) = if need > to - from && !cards.is_empty() {
-        let p = RectF { x: from, y, w: ARROW_W, h: chip_h };
-        let n = RectF { x: to - ARROW_W, y, w: ARROW_W, h: chip_h };
-        from += ARROW_W + 2.0;
-        to -= ARROW_W + 2.0;
+        // Round buttons as tall as the cards.
+        let p = RectF { x: from, y, w: chip_h, h: chip_h };
+        let n = RectF { x: to - chip_h, y, w: chip_h, h: chip_h };
+        from += chip_h + SPACE;
+        to -= chip_h + SPACE;
         (Some(p), Some(n))
     } else {
+        // They all fit: gathered at the left, in the middle or at the right.
+        let k = match align {
+            CardsAlign::Left => 0.0,
+            CardsAlign::Center => 0.5,
+            CardsAlign::Right => 1.0,
+        };
+        if !cards.is_empty() {
+            let extra = (to - from - need).max(0.0);
+            from += (extra * k).floor();
+            to = from + need;
+        }
         (None, None)
     };
     Parts { left: l, right: r, strip: RectF { x: from, y, w: (to - from).max(0.0), h: chip_h }, prev, next, panel, settings }
@@ -257,9 +357,33 @@ fn primary() -> Option<MonitorInfo> {
 pub struct Scene {
     pub cards: Vec<Card>,
     pub meters: Option<meters::Sample>,
-    pub show_meters: bool,
-    pub show_net: bool,
     pub clocks: Vec<(String, String)>,
+    /// The groups shown at each end, in order.
+    pub left: Vec<Group>,
+    pub right: Vec<Group>,
+    /// Pills behind meters, clocks and speed.
+    pub pills: bool,
+}
+
+/// One chip at an end of the bar.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Chip {
+    Cpu,
+    Ram,
+    Clock(usize),
+    Up,
+    Down,
+    /// Where a dragged group will land, as wide as it.
+    Gap(f32),
+}
+
+fn chips_of(g: Group, sc: &Scene) -> Vec<Chip> {
+    match g {
+        Group::Meters if sc.meters.is_some() => vec![Chip::Cpu, Chip::Ram],
+        Group::Net if sc.meters.is_some() => vec![Chip::Up, Chip::Down],
+        Group::Clocks => (0..sc.clocks.len()).map(Chip::Clock).collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// How long after asking Windows its answer counts as an echo (ms).
@@ -287,6 +411,12 @@ pub struct ShelfBar {
     pub tracking: bool,
     /// Each card's width, as last drawn (DIP).
     widths: Vec<f32>,
+    /// The chips at each end, and the group each belongs to, as last drawn.
+    chips: (Vec<(Group, Chip)>, Vec<(Group, Chip)>),
+    /// A group being dragged along it.
+    pub ghost: Option<Ghost>,
+    pub align: CardsAlign,
+    rounded: bool,
 }
 
 impl ShelfBar {
@@ -340,6 +470,10 @@ impl ShelfBar {
             hover: None,
             tracking: false,
             widths: Vec::new(),
+            chips: (Vec::new(), Vec::new()),
+            ghost: None,
+            align: cfg.align,
+            rounded: cfg.rounded,
         };
         bar.visual.set_theme(theme)?;
         unsafe {
@@ -353,6 +487,22 @@ impl ShelfBar {
     pub fn set_theme(&mut self, theme: &Theme) {
         if let Err(e) = self.visual.set_theme(theme) {
             log::debug(&format!("shelf bar theme failed: {e}"));
+        }
+    }
+
+    fn radius(&self) -> f32 {
+        if self.rounded { RADIUS * self.monitor.scale } else { 0.0 }
+    }
+
+    /// Rounded ends or square ones.
+    pub fn set_rounded(&mut self, on: bool) {
+        if self.rounded == on {
+            return;
+        }
+        self.rounded = on;
+        let size = Vector2 { x: self.rect.width() as f32, y: self.rect.height() as f32 };
+        if let Err(e) = self.visual.set_shape(size, Vector2 { x: 0.0, y: 0.0 }, self.radius(), None, 0.0, false) {
+            log::debug(&format!("shelf bar shape failed: {e}"));
         }
     }
 
@@ -420,7 +570,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         let res = self
             .visual
             .resize_content(dev, size.x, size.y)
-            .and_then(|_| self.visual.set_shape(size, Vector2 { x: 0.0, y: 0.0 }, RADIUS * s, None, 0.0, false));
+            .and_then(|_| self.visual.set_shape(size, Vector2 { x: 0.0, y: 0.0 }, self.radius(), None, 0.0, false));
         if let Err(e) = res {
             log::debug(&format!("shelf bar shape failed: {e}"));
         }
@@ -458,38 +608,76 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         }
         let (w, h) = self.size_dip();
         let sc = &self.scene;
+        let ghost = self.ghost;
+        let align = self.align;
         let s = self.monitor.scale;
         let was = self.scroll;
         let mut laid = None;
         // Laid out while drawing: the words are measured as they will be drawn.
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| {
             let small = TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() };
-            let measure = |p: &Painter, s: &str| (p.text_width(s, &small) + 29.0 + 10.0).ceil();
-            let mut left = Vec::new();
-            if sc.show_meters && sc.meters.is_some() {
-                left.push(measure(p, "100%"));
-                left.push(measure(p, "100%"));
+            let measure = |p: &Painter, c: Chip| -> f32 {
+                let words = match c {
+                    Chip::Cpu | Chip::Ram => "100%".to_string(),
+                    Chip::Up | Chip::Down => "999.9 KB/s".to_string(),
+                    Chip::Clock(i) => sc.clocks.get(i).map(|(t, time)| format!("{t} {time}")).unwrap_or_default(),
+                    Chip::Gap(w) => return w,
+                };
+                (p.text_width(&words, &small) + 29.0 + 10.0).ceil()
+            };
+            // Each end's chips, the dragged group lifted out and a gap where it lands.
+            let lifted = ghost.map(|g| g.group);
+            let side = |groups: &[Group]| -> Vec<(Group, Chip)> { groups.iter().filter(|g| Some(**g) != lifted).flat_map(|g| chips_of(*g, sc).into_iter().map(move |c| (*g, c))).collect() };
+            let (mut lc, mut rc) = (side(&sc.left), side(&sc.right));
+            let mut ghost_chips = Vec::new();
+            if let Some(g) = ghost {
+                ghost_chips = chips_of(g.group, sc);
+                let gw: f32 = ghost_chips.iter().map(|c| measure(p, *c)).sum::<f32>() + SPACE * ghost_chips.len().saturating_sub(1) as f32;
+                if let Some((s, at)) = g.spot
+                    && !ghost_chips.is_empty()
+                {
+                    let list = if s == Side::Left { &mut lc } else { &mut rc };
+                    // Before the `at`th group's first chip.
+                    let mut seen = Vec::new();
+                    let pos = list
+                        .iter()
+                        .position(|(grp, _)| {
+                            if !seen.contains(grp) {
+                                seen.push(*grp);
+                            }
+                            seen.len() > at
+                        })
+                        .unwrap_or(list.len());
+                    list.insert(pos, (g.group, Chip::Gap(gw)));
+                }
             }
-            for (tag, time) in &sc.clocks {
-                left.push(measure(p, &format!("{tag} {time}")));
-            }
-            let mut right = Vec::new();
-            if sc.show_net && sc.meters.is_some() {
-                right.push(measure(p, "999.9 KB/s"));
-                right.push(measure(p, "999.9 KB/s"));
-            }
+            let left: Vec<f32> = lc.iter().map(|(_, c)| measure(p, *c)).collect();
+            let right: Vec<f32> = rc.iter().map(|(_, c)| measure(p, *c)).collect();
             let label = TextStyle { size: CARD_TEXT, weight: 500, ..TextStyle::default() };
             let widths: Vec<f32> = sc.cards.iter().map(|c| card_width(c, p.text_width(&c.label, &label))).collect();
-            let parts = lay_out(w, h, &left, &right, &widths);
+            let parts = lay_out(w, h, &left, &right, &widths, align);
             let scroll = was.clamp(0.0, max_scroll(&widths, parts.strip.w));
-            paint(p, &parts, sc, &widths, scroll, theme);
-            laid = Some((parts, widths, scroll));
+            paint(p, &parts, sc, (&lc, &rc), &widths, scroll, theme);
+            if let Some(g) = ghost {
+                let mut x = g.x - g.grab;
+                let y = parts.strip.y;
+                for c in &ghost_chips {
+                    let cw = measure(p, *c);
+                    let r = RectF { x, y: y - 1.0, w: cw, h: parts.strip.h };
+                    // Lifted: a soft shadow under it, and a brighter pill.
+                    p.round_rect(RectF { x: r.x + 1.0, y: r.y + 2.0, ..r }, CHIP_R, Rgba(0, 0, 0, 0x55));
+                    p.round_rect(r, CHIP_R, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 0x60));
+                    draw_chip(p, r, *c, sc, theme, false);
+                    x += cw + SPACE;
+                }
+            }
+            laid = Some((parts, widths, scroll, (lc, rc)));
         });
         if let Err(e) = res {
             log::debug(&format!("shelf bar draw failed: {e}"));
         }
-        if let Some((parts, widths, scroll)) = laid {
-            (self.parts, self.widths, self.scroll) = (parts, widths, scroll);
+        if let Some((parts, widths, scroll, chips)) = laid {
+            (self.parts, self.widths, self.scroll, self.chips) = (parts, widths, scroll, chips);
         }
         self.hits = self.hits_now();
         self.show_hover(self.hover, theme);
@@ -514,8 +702,8 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         if let Some(n) = self.parts.next {
             v.push((n, Hit::Next));
         }
-        for r in &self.parts.right {
-            v.push((*r, Hit::Net));
+        for (r, (g, _)) in self.parts.left.iter().zip(&self.chips.0).chain(self.parts.right.iter().zip(&self.chips.1)) {
+            v.push((*r, Hit::Group(*g)));
         }
         v.push((self.parts.panel, Hit::Panel));
         v.push((self.parts.settings, Hit::Settings));
@@ -527,6 +715,38 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         let s = self.monitor.scale;
         let (x, y) = ((x - self.rect.left) as f32 / s, (y - self.rect.top) as f32 / s);
         self.hits.iter().find(|(r, _)| x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h).map(|(_, h)| *h)
+    }
+
+    /// Where a group dragged to screen `x` would land, and where the pointer
+    /// is along the bar (DIP).
+    pub fn spot_at(&self, x: i32, dragged: Group) -> ((Side, usize), f32) {
+        let s = self.monitor.scale;
+        let xd = (x - self.rect.left) as f32 / s;
+        // Each other group's span, from its first chip to its last.
+        let mut spans: Vec<(Group, Side, f32, f32)> = Vec::new();
+        for (side, parts, chips) in [(Side::Left, &self.parts.left, &self.chips.0), (Side::Right, &self.parts.right, &self.chips.1)] {
+            for (r, (g, c)) in parts.iter().zip(chips) {
+                if *g == dragged || matches!(c, Chip::Gap(_)) {
+                    continue;
+                }
+                match spans.iter_mut().find(|o| o.0 == *g) {
+                    Some(o) => o.3 = r.x + r.w,
+                    None => spans.push((*g, side, r.x, r.x + r.w)),
+                }
+            }
+        }
+        let others: Vec<(Group, Side, f32)> = spans.into_iter().map(|(g, s, a, b)| (g, s, (a + b) / 2.0)).collect();
+        (drop_spot(xd, self.size_dip().0, &others), xd)
+    }
+
+    /// Where a group starts along the bar (DIP), as last drawn.
+    pub fn group_start(&self, g: Group) -> Option<f32> {
+        self.parts.left.iter().zip(&self.chips.0).chain(self.parts.right.iter().zip(&self.chips.1)).find(|(_, (x, _))| *x == g).map(|(r, _)| r.x)
+    }
+
+    /// The bar's left edge on the screen and its scale.
+    pub fn origin(&self) -> (i32, f32) {
+        (self.rect.left, self.monitor.scale)
     }
 
     /// The card with this id, as last drawn.
@@ -549,7 +769,12 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         let s = self.monitor.scale;
         let r = part.and_then(|p| self.hits.iter().find(|(_, h)| *h == p)).map(|(r, _)| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
-        if let Err(e) = self.visual.set_highlight(r, CHIP_R * s, c) {
+        // The arrows are round, and so is their highlight.
+        let radius = match (part, r) {
+            (Some(Hit::Prev | Hit::Next), Some(r)) => r.h / 2.0,
+            _ => CHIP_R * s,
+        };
+        if let Err(e) = self.visual.set_highlight(r, radius, c) {
             log::debug(&format!("shelf bar hover failed: {e}"));
         }
     }
@@ -597,20 +822,27 @@ const CHIP_ICON: f32 = 14.0;
 /// A memory stick, plainer than the icon font's: a body with a notch-free
 /// outline and four pins below, centred on (`cx`, `cy`).
 fn ram_icon(p: &mut Painter, cx: f32, cy: f32, c: Rgba) {
-    // A memory module seen from the front: its outline, and the chips in it.
-    let body = RectF { x: cx - 8.0, y: cy - 5.0, w: 16.0, h: 10.0 };
-    p.round_rect_stroke(body, 2.0, 1.3, c);
-    let inner = RectF { x: body.x + 2.6, y: body.y + 2.6, w: body.w - 5.2, h: body.h - 5.2 };
-    let n = 4;
-    let gap = 0.9;
-    let w = (inner.w - gap * (n - 1) as f32) / n as f32;
-    for i in 0..n {
-        p.round_rect(RectF { x: inner.x + i as f32 * (w + gap), w, ..inner }, 0.4, c);
+    // A memory stick lying flat: a long low board with three chips on it
+    // and a row of gold pins along its foot, split by the key notch. The
+    // pins are what tell it from a battery.
+    let body = RectF { x: cx - 8.5, y: cy - 5.5, w: 17.0, h: 8.0 };
+    p.round_rect_stroke(body, 1.2, 1.2, c);
+    for k in 0..3 {
+        p.round_rect(RectF { x: body.x + 2.4 + k as f32 * 4.4, y: body.y + 2.3, w: 3.4, h: 3.4 }, 0.5, c);
+    }
+    let foot = body.y + body.h + 0.6;
+    for k in 0..7 {
+        if k == 4 {
+            continue; // the notch
+        }
+        p.round_rect(RectF { x: body.x + 1.6 + k as f32 * 2.1, y: foot, w: 1.1, h: 2.2 }, 0.3, c);
     }
 }
 
-fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyph_color: Rgba) {
-    p.round_rect(r, CHIP_R, faint(theme.text, 0x10));
+fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyph_color: Rgba, pill: bool) {
+    if pill {
+        p.round_rect(r, CHIP_R, faint(theme.text, 0x10));
+    }
     if glyph == G_RAM {
         ram_icon(p, r.x + 16.0, r.y + r.h / 2.0, glyph_color);
     } else {
@@ -620,42 +852,43 @@ fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyp
     p.text(words, RectF { x: r.x + 29.0, w: r.w - 33.0, ..r }, &st);
 }
 
-fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, widths: &[f32], scroll: f32, theme: &Theme) {
-    let mut left = parts.left.iter();
-    if sc.show_meters
-        && let Some(m) = sc.meters
-    {
-        if let Some(r) = left.next() {
-            chip(p, *r, G_CPU, &format!("{}%", m.cpu), theme, theme.text);
+/// One chip at an end: a meter, a clock, a speed, or the gap a dragged group leaves.
+fn draw_chip(p: &mut Painter, r: RectF, c: Chip, sc: &Scene, theme: &Theme, pill: bool) {
+    let m = sc.meters.unwrap_or_default();
+    match c {
+        Chip::Cpu => chip(p, r, G_CPU, &format!("{}%", m.cpu), theme, theme.text, pill),
+        Chip::Ram => chip(p, r, G_RAM, &format!("{}%", m.ram), theme, theme.text, pill),
+        Chip::Up => chip(p, r, G_UP, &meters::format_pair(m.up, m.down).0, theme, theme.subtext, pill),
+        Chip::Down => chip(p, r, G_DOWN, &meters::format_pair(m.up, m.down).1, theme, theme.subtext, pill),
+        Chip::Clock(i) => {
+            let Some((tag, time)) = sc.clocks.get(i) else { return };
+            // Tag and time in one size and one box, so they share a baseline.
+            chip(p, r, G_CLOCK, &format!("{tag} {time}"), theme, theme.text, pill);
         }
-        if let Some(r) = left.next() {
-            chip(p, *r, G_RAM, &format!("{}%", m.ram), theme, theme.text);
-        }
+        Chip::Gap(_) => p.round_rect_stroke(r, CHIP_R, 1.2, faint(theme.text, 0x50)),
     }
-    for ((tag, time), r) in sc.clocks.iter().zip(left) {
-        p.round_rect(*r, CHIP_R, faint(theme.text, 0x10));
-        p.icon(G_CLOCK, RectF { x: r.x + 7.0, w: 18.0, ..*r }, CHIP_ICON, theme.text);
-        // Tag and time in one size and one box, so they share a baseline.
-        let st = TextStyle { size: CHIP_TEXT, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
-        p.text(&format!("{tag} {time}"), RectF { x: r.x + 29.0, w: r.w - 33.0, ..*r }, &st);
-    }
-    if sc.show_net
-        && let Some(m) = sc.meters
-    {
-        let (up, down) = meters::format_pair(m.up, m.down);
-        if let [u, d] = parts.right[..] {
-            chip(p, u, G_UP, &up, theme, theme.subtext);
-            chip(p, d, G_DOWN, &down, theme, theme.subtext);
-        }
+}
+
+fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme) {
+    for (r, (_, c)) in parts.left.iter().zip(chips.0).chain(parts.right.iter().zip(chips.1)) {
+        draw_chip(p, *r, *c, sc, theme, sc.pills);
     }
     // Cards.
     let strip = parts.strip;
     if sc.cards.is_empty() {
-        let st = TextStyle { size: 12.0, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
-        p.icon(G_EMPTY, RectF { x: strip.x + strip.w / 2.0 - 110.0, w: 20.0, ..strip }, 13.0, theme.subtext);
-        p.text(crate::i18n::tr("Copy something and it shows up here"), strip, &st);
+        // The icon, some room, then the words: centred together.
+        let st = TextStyle { size: 12.0, color: theme.subtext, ..TextStyle::default() };
+        let words = crate::i18n::tr("Copy something and it shows up here");
+        let tw = p.text_width(words, &st).ceil();
+        let (icon_w, room) = (16.0, 8.0);
+        let x = strip.x + ((strip.w - icon_w - room - tw) / 2.0).max(0.0);
+        p.icon(G_EMPTY, RectF { x, w: icon_w, ..strip }, 13.0, theme.subtext);
+        p.text(words, RectF { x: x + icon_w + room, w: tw + 2.0, ..strip }, &st);
     }
-    p.push_clip(strip);
+    // Cards slide out of sight softly where there are more.
+    let more_left = scroll > 0.5;
+    let more_right = scroll < max_scroll(widths, strip.w) - 0.5;
+    p.push_fade(strip, 28.0, more_left, more_right);
     for (i, c) in sc.cards.iter().enumerate().take(widths.len()) {
         let r = card_rect(strip, widths, i, scroll);
         if r.x + r.w < strip.x || r.x > strip.x + strip.w {
@@ -663,11 +896,11 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, widths: &[f32], scroll: f32
         }
         draw_card(p, r, i + 1, c, theme);
     }
-    p.pop_clip();
+    p.pop_fade();
     // The arrows sit on a round button, so they read as something to click.
     for (r, g) in [(parts.prev, G_PREV), (parts.next, G_NEXT)] {
         if let Some(r) = r {
-            let radius = (r.w.min(r.h) / 2.0 - 1.0).max(6.0);
+            let radius = r.w.min(r.h) / 2.0;
             p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, radius, faint(theme.text, 0x1C));
             p.icon(g, r, 11.0, theme.text);
         }
@@ -710,7 +943,7 @@ mod tests {
 
     #[test]
     fn chips_go_to_the_ends_and_cards_between() {
-        let p = lay_out(1000.0, 40.0, &[60.0, 60.0], &[90.0], &[120.0, 200.0]);
+        let p = lay_out(1000.0, 40.0, &[60.0, 60.0], &[90.0], &[120.0, 200.0], CardsAlign::Left);
         assert_eq!(p.left[0].x, PAD);
         assert_eq!(p.left[1].x, PAD + 60.0 + SPACE);
         assert!(p.right[0].x + p.right[0].w < p.panel.x);
@@ -722,7 +955,7 @@ mod tests {
     #[test]
     fn arrows_come_when_the_cards_do_not_fit() {
         let cards = [150.0; 20];
-        let p = lay_out(600.0, 40.0, &[], &[], &cards);
+        let p = lay_out(600.0, 40.0, &[], &[], &cards, CardsAlign::Left);
         assert!(p.prev.is_some() && p.next.is_some());
         assert!(max_scroll(&cards, p.strip.w) > 0.0);
         assert_eq!(max_scroll(&[150.0], 600.0), 0.0);
@@ -764,6 +997,64 @@ mod tests {
         assert_eq!(ShelfBar::floor(mon, None), 768);
         // On another screen.
         assert_eq!(ShelfBar::floor(mon, Some(RectI { left: 1366, top: 736, right: 2732, bottom: 768 })), 768);
+    }
+
+
+    #[test]
+    fn cards_that_fit_gather_left_in_the_middle_or_right() {
+        let at = |a| lay_out(1000.0, 32.0, &[], &[], &[100.0, 100.0], a).strip;
+        let (l, c, r) = (at(CardsAlign::Left), at(CardsAlign::Center), at(CardsAlign::Right));
+        assert_eq!(l.w, 100.0 * 2.0 + CARD_GAP);
+        assert!(l.x < c.x && c.x < r.x);
+        assert_eq!((c.w, r.w), (l.w, l.w));
+    }
+
+    #[test]
+    fn each_group_sits_at_one_end_once() {
+        let n = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(ends(&n(&["meters", "clocks"]), &n(&["network"])), (vec![Group::Meters, Group::Clocks], vec![Group::Net]));
+        assert_eq!(ends(&n(&["network", "meters", "network"]), &n(&["meters", "x"])), (vec![Group::Net, Group::Meters, Group::Clocks], vec![]));
+        assert_eq!(ends(&[], &[]), (vec![Group::Meters, Group::Clocks], vec![Group::Net]));
+    }
+
+    #[test]
+    fn a_dragged_group_lands_where_it_is_dropped() {
+        let (l, r) = (vec![Group::Meters, Group::Clocks], vec![Group::Net]);
+        assert_eq!(moved(&l, &r, Group::Meters, Side::Right, 1), (vec![Group::Clocks], vec![Group::Net, Group::Meters]));
+        assert_eq!(moved(&l, &r, Group::Clocks, Side::Left, 0), (vec![Group::Clocks, Group::Meters], vec![Group::Net]));
+        assert_eq!(moved(&l, &r, Group::Net, Side::Left, 9), (vec![Group::Meters, Group::Clocks, Group::Net], vec![]));
+        let others = [(Group::Clocks, Side::Left, 150.0), (Group::Net, Side::Right, 900.0)];
+        assert_eq!(drop_spot(60.0, 1000.0, &others), (Side::Left, 0));
+        assert_eq!(drop_spot(200.0, 1000.0, &others), (Side::Left, 1));
+        assert_eq!(drop_spot(950.0, 1000.0, &others), (Side::Right, 1));
+        assert_eq!(drop_spot(700.0, 1000.0, &others), (Side::Right, 0));
+    }
+
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_shelf_bar() {
+        use crate::ui::painter::shot;
+        let card = |id: u64, label: &str| Card { id, kind: ClipKind::Text, label: label.into(), text: None, pinned: false, private: false, thumb: None, image: None, files: Vec::new() };
+        let sc = Scene {
+            cards: (1..12).map(|i| card(i, "A line of copied words")).collect(),
+            meters: Some(meters::Sample { cpu: 12, ram: 64, up: 0.4, down: 312.0 }),
+            clocks: vec![("PHX".into(), "5:52 PM".into())],
+            left: vec![Group::Meters, Group::Clocks],
+            right: vec![Group::Net],
+            pills: true,
+        };
+        let theme = Theme::default();
+        let (w, h) = (1100.0, 32.0);
+        shot::take("shelf_bar", w as u32, h as u32 + 8, |p| {
+            let chip_w = |s: &str| (p.text_width(s, &TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() }) + 39.0).ceil();
+            let (lc, rc) = (vec![(Group::Meters, Chip::Cpu), (Group::Meters, Chip::Ram), (Group::Clocks, Chip::Clock(0))], vec![(Group::Net, Chip::Up), (Group::Net, Chip::Down)]);
+            let left = [chip_w("100%"), chip_w("100%"), chip_w("PHX 5:52 PM")];
+            let right = [chip_w("999.9 KB/s"), chip_w("999.9 KB/s")];
+            let widths = vec![160.0; sc.cards.len()];
+            let parts = lay_out(w, h, &left, &right, &widths, CardsAlign::Left);
+            paint(p, &parts, &sc, (&lc, &rc), &widths, 200.0, &theme);
+        });
     }
 
 }
