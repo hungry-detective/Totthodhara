@@ -25,6 +25,7 @@ Add apps	Thêm ứng dụng
 Airplane mode	Chế độ máy bay
 All	Tất cả
 All day	Cả ngày
+All edges	Mọi cạnh
 Allow it in Windows Settings › Privacy & security › Notifications	Cho phép trong Cài đặt Windows › Quyền riêng tư & bảo mật › Thông báo
 Alt+Space	Alt+Space
 Anime	Anime
@@ -40,12 +41,14 @@ Area	Vùng
 Auto	Tự động
 Automatic	Tự động
 Background	Nền
+Before it hides when still	Trước khi ẩn khi đứng yên
 Behaviour	Hành vi
 Black	Đen
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth & thiết bị
 Bluetooth devices	Thiết bị Bluetooth
 Bluetooth is off	Bluetooth đang tắt
+Both	Cả hai
 Brightness	Độ sáng
 Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
 Browse…	Duyệt…
@@ -82,6 +85,7 @@ Clipboard history	Lịch sử bảng nhớ tạm
 Clipboard history, screenshots and wallpapers	Lịch sử bảng nhớ tạm, ảnh chụp màn hình và hình nền
 Clipboard settings	Cài đặt bảng nhớ tạm
 Clock	Đồng hồ
+Clocks	Đồng hồ
 Close	Đóng
 Close after leaving	Đóng sau khi rời đi
 Close all windows	Đóng tất cả cửa sổ
@@ -113,6 +117,10 @@ Couldn't be opened	Không thể mở
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể lưu bản sao hình nền của bạn nên chưa có gì thay đổi
 Couldn't save the picture	Không thể lưu ảnh
 Couldn't save the picture: {}	Không thể lưu ảnh: {}
+Crosshairs	Hồng tâm
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	Ngăn tệp
 Files	Tệp
 Fill	Lấp đầy
 Find an app	Tìm ứng dụng
+Find the pointer	Tìm con trỏ
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
+Find, mark and move the pointer	Tìm, đánh dấu và di chuyển con trỏ
 Fit	Vừa khít
 Floating	Nổi
 Floating shape only	Chỉ dạng nổi
@@ -191,6 +201,7 @@ Height	Chiều cao
 Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
 Hide in fullscreen	Ẩn khi toàn màn hình
+Hide the pointer	Ẩn con trỏ
 Hold it down and drag	Giữ và kéo
 How busy the PC is; drag it anywhere on the bar	Mức bận của PC; kéo đến bất kỳ đâu trên thanh
 How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
@@ -210,6 +221,7 @@ Installing…	Đang cài đặt…
 Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
 Into another format	Sang định dạng khác
 Island in the music's colour	Island theo màu của bản nhạc
+It comes back as soon as the mouse moves	Hiện lại ngay khi chuột di chuyển
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
 It couldn't be saved	Không thể lưu
 It couldn't be started: {}	Không thể khởi động: {}
@@ -235,6 +247,7 @@ Language and region	Ngôn ngữ & vùng
 Last: {}	Gần nhất: {}
 Last: {} · {}	Gần nhất: {} · {}
 Left	Trái
+Left and right	Trái và phải
 LibreOffice couldn't convert that file	LibreOffice không thể chuyển đổi tệp đó
 LibreOffice isn't there any more	LibreOffice không còn ở đó nữa
 LibreOffice took too long	LibreOffice mất quá nhiều thời gian
@@ -256,6 +269,7 @@ Magnifier	Kính lúp
 Main screen	Màn hình chính
 Make it…	Tạo…
 Make them… (one PDF for all)	Tạo chúng… (một PDF cho tất cả)
+Mark clicks	Đánh dấu cú nhấp
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
 Measuring…	Đang đo…
 Memory	Bộ nhớ
@@ -277,6 +291,7 @@ More display settings	Thêm cài đặt hiển thị
 More files	Thêm tệp
 Mostly clear	Phần lớn trời quang
 Mouse	Chuột
+Mouse jump	Nhảy chuột
 Move	Di chuyển
 Multitasking	Đa nhiệm
 Music	Nhạc
@@ -349,6 +364,7 @@ Notifications: set up	Thông báo: đã thiết lập
 Ocean	Đại dương
 Of the words in the island, the dock and Settings	Ngôn ngữ của island, dock và Cài đặt
 Off	Tắt
+Off hides them and keeps the ones you picked	Tắt sẽ ẩn và giữ lựa chọn của bạn
 Off: nothing is counted. It never leaves your PC.	Tắt: không đếm gì cả. Dữ liệu không bao giờ rời khỏi máy bạn.
 Office couldn't be started	Không thể khởi động Office
 Office couldn't convert that file	Office không thể chuyển đổi tệp đó
@@ -376,6 +392,7 @@ Open width	Chiều rộng khi mở
 Open {}	Mở {}
 Opens the Search tab from any app	Mở tab Tìm kiếm từ mọi ứng dụng
 Or drag it from one to the other	Hoặc kéo từ chỗ này sang chỗ kia
+Out at one edge, in at the other	Ra ở một cạnh, vào ở cạnh kia
 Over maximised windows	Trên cửa sổ phóng to
 PC screen only	Chỉ màn hình PC
 Paired	Đã ghép nối
@@ -390,6 +407,7 @@ Permission wasn't given	Chưa được cấp quyền
 Photos	Ảnh
 Pick a program, or copy a website's link and press Paste link.	Chọn một chương trình, hoặc sao chép liên kết trang web rồi bấm Dán liên kết.
 Pick an area or a window, from any app	Chọn một vùng hoặc cửa sổ, từ bất kỳ ứng dụng nào
+Pick up to three; the oldest goes for a fourth	Tối đa ba; chọn thứ tư thì cái cũ nhất bị bỏ
 Picture	Hình ảnh
 Pills behind meters, clocks and speed	Nền viên thuốc sau đồng hồ đo, đồng hồ và tốc độ
 Pin	Ghim
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Vẫn bật lên khi biểu ngữ của Win
 Popup time	Thời gian hiện popup
 Popups	Popup
 Power and battery	Nguồn & pin
+Press Ctrl twice: the screen dims around it	Nhấn Ctrl hai lần: màn hình tối quanh nó
 Press Enter to save	Nhấn Enter để lưu
 Preview files with Space	Xem trước tệp bằng Space
 Previous, play or pause, and next while music plays	Trước, phát hoặc tạm dừng, và tiếp khi đang phát nhạc
@@ -483,6 +502,7 @@ Startup apps	Ứng dụng khởi động
 Startup, updates and where the island shows	Khởi động, cập nhật và nơi island hiển thị
 Sticky keys	Phím cố định
 Sticky keys aren't available	Phím cố định không khả dụng
+Still for	Đứng yên trong
 Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được chuyển đổi
 Storage	Lưu trữ
 Stretch	Kéo giãn
@@ -542,14 +562,19 @@ These never pop up	Những mục này không bao giờ hiện lên
 Thin line	Đường mỏng
 Thin line thickness	Độ dày đường mỏng
 Thin line while music plays	Đường mỏng khi đang phát nhạc
+This PC's zone	Múi giờ của máy này
 This file can't be made into that format	Không thể chuyển tệp này sang định dạng đó
 This file can't be read: {}	Không đọc được tệp này: {}
 This file couldn't be converted	Không thể chuyển đổi tệp này
 This file isn't whole ({} names)	Tệp này không đầy đủ ({} tên)
 This is Totthodhara {}	Đây là Totthodhara {}
 This is the newest	Đây là bản mới nhất
+This key shows your screens small: click where the pointer should go	Phím này hiện màn hình thu nhỏ: nhấp vào nơi con trỏ cần đến
+This key turns circles where you click on and off	Phím này bật/tắt vòng tròn nơi bạn nhấp
+This key turns lines through the pointer on and off	Phím này bật/tắt đường kẻ qua con trỏ
 This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
 Thunderstorm	Dông
+Time zones	Múi giờ
 Time's up	Hết giờ
 Timer	Hẹn giờ
 Title Case	Viết Hoa Chữ Đầu
@@ -561,6 +586,7 @@ Today's	Của hôm nay
 Todo	Việc cần làm
 Tomorrow	Ngày mai
 Tools	Công cụ
+Top and bottom	Trên và dưới
 Totthodhara Settings	Cài đặt Totthodhara
 Totthodhara Setup	Trình cài đặt Totthodhara
 Totthodhara is removed	Totthodhara đã được gỡ
@@ -621,6 +647,7 @@ What you copy, kept for later	Những gì bạn sao chép, được lưu để d
 Whatever you start shows up here	Bất cứ thứ gì bạn khởi chạy sẽ hiện ở đây
 When nothing is playing	Khi không phát gì
 When several apps have music, the island shows this one	Khi nhiều ứng dụng có nhạc, đảo sẽ hiện ứng dụng này
+When still	Khi đứng yên
 Where Totthodhara goes	Nơi Totthodhara xuất hiện
 Where things are kept, and the version	Nơi lưu dữ liệu và phiên bản
 Which monitor shows the island	Màn hình nào hiển thị island
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	Các tab của island khi mở v�
 While a fullscreen or maximised window covers it	Khi bị cửa sổ toàn màn hình hoặc phóng to che
 While something plays	Khi đang phát nhạc
 While they don't fill the bar	Khi chúng chưa lấp đầy thanh
+While typing	Khi gõ phím
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi đang tắt
 Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 Widgets	Tiện ích
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Bảo mật Windows
 Windows Update	Windows Update
 Windows asks for your permission once	Windows chỉ xin phép bạn một lần
@@ -659,6 +690,7 @@ Windows' taskbar	Thanh tác vụ của Windows
 Wired	Có dây
 Without it, right-click the island for Settings and Quit	Khi tắt, nhấp chuột phải vào đảo để mở Cài đặt và Thoát
 Working on it…	Đang xử lý…
+Wrap at the edges	Xuyên qua cạnh
 Write something down…	Ghi gì đó xuống…
 W{}	Tuần {}
 Yesterday	Hôm qua
@@ -666,6 +698,7 @@ You're all caught up	Bạn đã xem hết rồi
 Your apps	Ứng dụng của bạn
 Your calendars	Lịch của bạn
 Your info	Thông tin của bạn
+Your time	Giờ của bạn
 Your {} minute timer	Hẹn giờ {} phút của bạn
 Yours	Của bạn
 admin	quản trị
@@ -691,6 +724,7 @@ under 1 min	dưới 1 phút
 {} h {} min	{} giờ {} phút
 {} is out of range	{} nằm ngoài phạm vi
 {} is ready	{} đã sẵn sàng
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} đang được ứng dụng khác dùng. Chọn phím khác trong Cài đặt, Chuột.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} đang được ứng dụng khác sử dụng. Hãy chọn phím khác trong Cài đặt, Tab.
 {} min	{} phút
 {} more, scroll here	{} mục nữa, cuộn ở đây

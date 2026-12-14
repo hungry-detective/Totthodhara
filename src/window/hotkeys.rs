@@ -15,9 +15,25 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 pub enum Job {
     Search = 1,
     Screenshot = 2,
+    Highlight = 3,
+    Crosshairs = 4,
+    Jump = 5,
 }
 
-pub const JOBS: [Job; 2] = [Job::Search, Job::Screenshot];
+pub const JOBS: [Job; 5] = [Job::Search, Job::Screenshot, Job::Highlight, Job::Crosshairs, Job::Jump];
+
+impl Job {
+    /// The mouse tool this key turns on and off.
+    pub fn tool(self) -> Option<crate::mouse::Tool> {
+        use crate::mouse::Tool;
+        match self {
+            Job::Highlight => Some(Tool::Highlight),
+            Job::Crosshairs => Some(Tool::Crosshairs),
+            Job::Jump => Some(Tool::Jump),
+            _ => None,
+        }
+    }
+}
 
 impl Job {
     pub fn from_id(id: usize) -> Option<Job> {

@@ -25,6 +25,7 @@ Add apps	Apps hinzufügen
 Airplane mode	Flugzeugmodus
 All	Alle
 All day	Ganztägig
+All edges	Alle Ränder
 Allow it in Windows Settings › Privacy & security › Notifications	In den Windows-Einstellungen › Datenschutz und Sicherheit › Benachrichtigungen zulassen
 Alt+Space	Alt+Leertaste
 Anime	Anime
@@ -40,12 +41,14 @@ Area	Bereich
 Auto	Auto
 Automatic	Automatisch
 Background	Hintergrund
+Before it hides when still	Bevor er sich im Stillstand ausblendet
 Behaviour	Verhalten
 Black	Schwarz
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth und Geräte
 Bluetooth devices	Bluetooth-Geräte
 Bluetooth is off	Bluetooth ist aus
+Both	Beides
 Brightness	Helligkeit
 Brightness can't be changed on this screen	Helligkeit ist auf diesem Bildschirm nicht änderbar
 Browse…	Durchsuchen…
@@ -82,6 +85,7 @@ Clipboard history	Zwischenablageverlauf
 Clipboard history, screenshots and wallpapers	Zwischenablageverlauf, Screenshots und Hintergründe
 Clipboard settings	Zwischenablage-Einstellungen
 Clock	Uhr
+Clocks	Uhren
 Close	Schließen
 Close after leaving	Schließverzögerung
 Close all windows	Alle Fenster schließen
@@ -113,6 +117,10 @@ Couldn't be opened	Konnte nicht geöffnet werden
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Ihr Hintergrund konnte nicht gesichert werden, daher wurde nichts geändert
 Couldn't save the picture	Bild konnte nicht gespeichert werden
 Couldn't save the picture: {}	Bild konnte nicht gespeichert werden: {}
+Crosshairs	Fadenkreuz
+Ctrl+Alt+D	Strg+Alt+D
+Ctrl+Alt+H	Strg+Alt+H
+Ctrl+Alt+P	Strg+Alt+P
 Ctrl+Print Screen	Strg+Druck
 Ctrl+Shift+S	Strg+Umschalt+S
 Ctrl+Space	Strg+Leertaste
@@ -154,7 +162,9 @@ File shelf	Dateiablage
 Files	Dateien
 Fill	Füllen
 Find an app	Eine App finden
+Find the pointer	Mauszeiger finden
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
+Find, mark and move the pointer	Mauszeiger finden, markieren und bewegen
 Fit	Anpassen
 Floating	Schwebend
 Floating shape only	Nur schwebende Form
@@ -191,6 +201,7 @@ Height	Höhe
 Hidden (password). Click to copy it again.	Ausgeblendet (Kennwort). Zum erneuten Kopieren klicken.
 Hidden on screen and encrypted for your Windows account	Ausgeblendet und für Ihr Windows-Konto verschlüsselt
 Hide in fullscreen	Im Vollbild ausblenden
+Hide the pointer	Mauszeiger ausblenden
 Hold it down and drag	Gedrückt halten und ziehen
 How busy the PC is; drag it anywhere on the bar	Wie ausgelastet der PC ist; überallhin auf der Leiste ziehbar
 How long the pointer rests before it opens	Verweildauer des Zeigers vor dem Öffnen
@@ -210,6 +221,7 @@ Installing…	Wird installiert…
 Into Word it needs Office or LibreOffice	Für Word ist Office oder LibreOffice nötig
 Into another format	In ein anderes Format
 Island in the music's colour	Insel in der Farbe der Musik
+It comes back as soon as the mouse moves	Er kommt zurück, sobald sich die Maus bewegt
 It couldn't be put in that folder: {}	Konnte nicht in diesen Ordner gelegt werden: {}
 It couldn't be saved	Konnte nicht gespeichert werden
 It couldn't be started: {}	Konnte nicht gestartet werden: {}
@@ -235,6 +247,7 @@ Language and region	Sprache und Region
 Last: {}	Zuletzt: {}
 Last: {} · {}	Zuletzt: {} · {}
 Left	Links
+Left and right	Links und rechts
 LibreOffice couldn't convert that file	LibreOffice konnte die Datei nicht konvertieren
 LibreOffice isn't there any more	LibreOffice ist nicht mehr vorhanden
 LibreOffice took too long	LibreOffice hat zu lange gebraucht
@@ -256,6 +269,7 @@ Magnifier	Bildschirmlupe
 Main screen	Hauptbildschirm
 Make it…	Umwandeln in…
 Make them… (one PDF for all)	Umwandeln in… (ein PDF für alle)
+Mark clicks	Klicks markieren
 Maximised and snapped windows stop below it	Maximierte und angedockte Fenster enden darunter
 Measuring…	Wird gemessen…
 Memory	Speicher
@@ -277,6 +291,7 @@ More display settings	Weitere Anzeigeeinstellungen
 More files	Weitere Dateien
 Mostly clear	Überwiegend klar
 Mouse	Maus
+Mouse jump	Mauszeiger springen
 Move	Verschieben
 Multitasking	Multitasking
 Music	Musik
@@ -349,6 +364,7 @@ Notifications: set up	Benachrichtigungen: eingerichtet
 Ocean	Ozean
 Of the words in the island, the dock and Settings	Der Texte in Insel, Dock und Einstellungen
 Off	Aus
+Off hides them and keeps the ones you picked	Aus blendet sie aus und behält deine Auswahl
 Off: nothing is counted. It never leaves your PC.	Aus: Es wird nichts gezählt. Nichts verlässt Ihren PC.
 Office couldn't be started	Office konnte nicht gestartet werden
 Office couldn't convert that file	Office konnte die Datei nicht konvertieren
@@ -376,6 +392,7 @@ Open width	Breite (offen)
 Open {}	{} öffnen
 Opens the Search tab from any app	Öffnet den Tab „Suche“ aus jeder App
 Or drag it from one to the other	Oder ziehen Sie sie von einem zum anderen
+Out at one edge, in at the other	An einem Rand hinaus, am anderen herein
 Over maximised windows	Über maximierten Fenstern
 PC screen only	Nur PC-Bildschirm
 Paired	Gekoppelt
@@ -390,6 +407,7 @@ Permission wasn't given	Keine Erlaubnis erteilt
 Photos	Fotos
 Pick a program, or copy a website's link and press Paste link.	Wählen Sie ein Programm, oder kopieren Sie den Link einer Website und drücken Sie Link einfügen.
 Pick an area or a window, from any app	Bereich oder Fenster wählen, aus jeder App
+Pick up to three; the oldest goes for a fourth	Bis zu drei; bei einer vierten fällt die älteste weg
 Picture	Bild
 Pills behind meters, clocks and speed	Hintergründe hinter Anzeigen, Uhren und Tempo
 Pin	Anheften
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Auch bei ausgeschalteten Windows-Bannern ei
 Popup time	Popup-Dauer
 Popups	Popups
 Power and battery	Netzbetrieb und Akku
+Press Ctrl twice: the screen dims around it	Zweimal Strg drücken: der Bildschirm wird darum herum dunkel
 Press Enter to save	Zum Speichern Eingabe drücken
 Preview files with Space	Dateivorschau mit Leertaste
 Previous, play or pause, and next while music plays	Zurück, Wiedergabe oder Pause und Weiter, während Musik läuft
@@ -483,6 +502,7 @@ Startup apps	Autostart-Apps
 Startup, updates and where the island shows	Autostart, Updates und Anzeigeort der Insel
 Sticky keys	Einrastfunktion
 Sticky keys aren't available	Einrastfunktion nicht verfügbar
+Still for	Still seit
 Stopped; the rest wasn't converted	Angehalten; der Rest wurde nicht konvertiert
 Storage	Speicher
 Stretch	Strecken
@@ -542,14 +562,19 @@ These never pop up	Diese erscheinen nie
 Thin line	Dünne Linie
 Thin line thickness	Dicke der Linie
 Thin line while music plays	Dünne Linie, während Musik läuft
+This PC's zone	Zone dieses PCs
 This file can't be made into that format	Diese Datei kann nicht in dieses Format umgewandelt werden
 This file can't be read: {}	Diese Datei kann nicht gelesen werden: {}
 This file couldn't be converted	Diese Datei konnte nicht konvertiert werden
 This file isn't whole ({} names)	Diese Datei ist unvollständig ({} Namen)
 This is Totthodhara {}	Das ist Totthodhara {}
 This is the newest	Das ist die neueste Version
+This key shows your screens small: click where the pointer should go	Diese Taste zeigt deine Bildschirme klein: klicke, wohin der Zeiger soll
+This key turns circles where you click on and off	Diese Taste schaltet Kreise an Klickstellen ein und aus
+This key turns lines through the pointer on and off	Diese Taste schaltet Linien durch den Zeiger ein und aus
 This needs Microsoft Office or LibreOffice	Dafür ist Microsoft Office oder LibreOffice nötig
 Thunderstorm	Gewitter
+Time zones	Zeitzonen
 Time's up	Zeit abgelaufen
 Timer	Timer
 Title Case	Erster Buchstabe Groß
@@ -561,6 +586,7 @@ Today's	Von heute
 Todo	Aufgaben
 Tomorrow	Morgen
 Tools	Tools
+Top and bottom	Oben und unten
 Totthodhara Settings	Totthodhara-Einstellungen
 Totthodhara Setup	Totthodhara-Setup
 Totthodhara is removed	Totthodhara wurde entfernt
@@ -621,6 +647,7 @@ What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
 Whatever you start shows up here	Alles, was Sie starten, erscheint hier
 When nothing is playing	Wenn nichts läuft
 When several apps have music, the island shows this one	Wenn mehrere Apps Musik haben, zeigt die Insel diese
+When still	Im Stillstand
 Where Totthodhara goes	Installationsordner für Totthodhara
 Where things are kept, and the version	Speicherort und Version
 Which monitor shows the island	Welcher Bildschirm die Insel zeigt
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	Tabs der geöffneten Insel und ih
 While a fullscreen or maximised window covers it	Während ein Vollbild- oder maximiertes Fenster ihn verdeckt
 While something plays	Während der Wiedergabe
 While they don't fill the bar	Solange sie die Leiste nicht füllen
+While typing	Beim Tippen
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN ist aus
 Wider while music plays, with the title and artist beside the cover	Breiter, solange Musik läuft, mit Titel und Interpret neben dem Cover
 Widgets	Widgets
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Umschalt+D
+Win+Shift+H	Win+Umschalt+H
 Windows Security	Windows-Sicherheit
 Windows Update	Windows Update
 Windows asks for your permission once	Windows fragt einmal nach Ihrer Erlaubnis
@@ -659,6 +690,7 @@ Windows' taskbar	Die Taskleiste von Windows
 Wired	Kabel
 Without it, right-click the island for Settings and Quit	Ohne es: Rechtsklick auf die Insel für Einstellungen und Beenden
 Working on it…	Wird ausgeführt…
+Wrap at the edges	An den Rändern umlaufen
 Write something down…	Etwas notieren…
 W{}	KW {}
 Yesterday	Gestern
@@ -666,6 +698,7 @@ You're all caught up	Alles erledigt
 Your apps	Ihre Apps
 Your calendars	Ihre Kalender
 Your info	Ihre Infos
+Your time	Deine Zeit
 Your {} minute timer	Ihr {}-Minuten-Timer
 Yours	Eigener
 admin	Admin
@@ -691,6 +724,7 @@ under 1 min	unter 1 Min.
 {} h {} min	{} Std. {} Min.
 {} is out of range	{} ist außer Reichweite
 {} is ready	{} ist bereit
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} wird von einer anderen App verwendet. Wähle andere Tasten unter Einstellungen, Maus.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} wird von einer anderen App verwendet. Wählen Sie andere Tasten unter Einstellungen, Tabs.
 {} min	{} Min.
 {} more, scroll here	{} weitere, hier scrollen

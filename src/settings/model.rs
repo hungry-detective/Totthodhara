@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{CardsAlign, LiveFit, SpeedOn, Backdrop, Rgba, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{HideWhen, WrapWay, CardsAlign, LiveFit, SpeedOn, Backdrop, Rgba, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -18,6 +18,9 @@ fn panel_words(id: PanelId) -> &'static str {
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
+const HIGHLIGHT_KEYS: &[(&str, &str)] = &[("win+shift+h", k!("Win+Shift+H")), ("ctrl+alt+h", k!("Ctrl+Alt+H")), ("off", k!("Off"))];
+const CROSS_KEYS: &[(&str, &str)] = &[("win+alt+p", k!("Win+Alt+P")), ("ctrl+alt+p", k!("Ctrl+Alt+P")), ("off", k!("Off"))];
+const JUMP_KEYS: &[(&str, &str)] = &[("win+shift+d", k!("Win+Shift+D")), ("ctrl+alt+d", k!("Ctrl+Alt+D")), ("off", k!("Off"))];
 const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
 
 /// Which of `options` is in use; none when config.toml has other keys.
@@ -51,6 +54,8 @@ pub enum Control {
     AiAdd,
     /// The music player the island follows.
     Player,
+    /// The shelf bar's world clocks, as chips.
+    Clocks,
     /// The languages as chips (`general.language`).
     Language,
 }
@@ -91,6 +96,7 @@ impl Control {
                 | Control::AiAssistants
                 | Control::AiAdd
                 | Control::Player
+                | Control::Clocks
         )
     }
 }
@@ -300,7 +306,9 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
-                row(k!("Network speed"), k!("Download and upload, every second"), toggle("shelf_bar", "network", |c| c.shelf_bar.network)),
+                row(k!("Clocks"), k!("Off hides them and keeps the ones you picked"), toggle("shelf_bar", "show_clocks", |c| c.shelf_bar.show_clocks)).apart(),
+                row(k!("Time zones"), k!("Pick up to three; the oldest goes for a fourth"), Control::Clocks),
+                row(k!("Network speed"), k!("Download and upload, every second"), toggle("shelf_bar", "network", |c| c.shelf_bar.network)).apart(),
                 row(
                     k!("Network speed shows on"),
                     k!("Or drag it from one to the other"),
@@ -451,6 +459,61 @@ pub fn pages() -> Vec<Page> {
             ],
         },
         Page {
+            title: k!("Mouse"),
+            glyph: '\u{E962}',
+            subtitle: k!("Find, mark and move the pointer"),
+            colour: Rgba(0x3B, 0x8E, 0xEA, 0xFF),
+            rows: vec![
+                row(k!("Find the pointer"), k!("Press Ctrl twice: the screen dims around it"), toggle("mouse", "find", |c| c.mouse.find)),
+                row(
+                    k!("Mark clicks"),
+                    k!("This key turns circles where you click on and off"),
+                    Control::Choice { table: "mouse", key: "highlight_key", options: HIGHLIGHT_KEYS, get: |c| chosen_key(HIGHLIGHT_KEYS, c.mouse.highlight_key) },
+                ).apart(),
+                row(
+                    k!("Crosshairs"),
+                    k!("This key turns lines through the pointer on and off"),
+                    Control::Choice { table: "mouse", key: "crosshairs_key", options: CROSS_KEYS, get: |c| chosen_key(CROSS_KEYS, c.mouse.crosshairs_key) },
+                ),
+                row(
+                    k!("Mouse jump"),
+                    k!("This key shows your screens small: click where the pointer should go"),
+                    Control::Choice { table: "mouse", key: "jump_key", options: JUMP_KEYS, get: |c| chosen_key(JUMP_KEYS, c.mouse.jump_key) },
+                ),
+                row(
+                    k!("Wrap at the edges"),
+                    k!("Out at one edge, in at the other"),
+                    Control::Choice {
+                        table: "mouse",
+                        key: "wrap",
+                        options: &[("off", k!("Off")), ("sides", k!("Left and right")), ("ends", k!("Top and bottom")), ("both", k!("All edges"))],
+                        get: |c| match c.mouse.wrap {
+                            WrapWay::Off => "off",
+                            WrapWay::Sides => "sides",
+                            WrapWay::Ends => "ends",
+                            WrapWay::Both => "both",
+                        },
+                    },
+                ).apart(),
+                row(
+                    k!("Hide the pointer"),
+                    k!("It comes back as soon as the mouse moves"),
+                    Control::Choice {
+                        table: "mouse",
+                        key: "hide",
+                        options: &[("off", k!("Off")), ("typing", k!("While typing")), ("still", k!("When still")), ("both", k!("Both"))],
+                        get: |c| match c.mouse.hide {
+                            HideWhen::Off => "off",
+                            HideWhen::Typing => "typing",
+                            HideWhen::Still => "still",
+                            HideWhen::Both => "both",
+                        },
+                    },
+                ),
+                row(k!("Still for"), k!("Before it hides when still"), slider("mouse", "hide_after", 1.0, 30.0, 1.0, "s", |c| c.mouse.hide_after)),
+            ],
+        },
+        Page {
             title: k!("Notifications"),
             glyph: '\u{EA8F}',
             subtitle: k!("Windows notifications in the island"),
@@ -540,7 +603,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(keys, ["enabled", "height", "rounded", "cards", "align", "drop_zone", "meters", "meters_on", "network", "speed_on", "pills"]);
+        assert_eq!(keys, ["enabled", "height", "rounded", "cards", "align", "drop_zone", "meters", "meters_on", "show_clocks", "network", "speed_on", "pills"]);
         assert!(pages().iter().all(|p| p.title != "Taskbar"), "the dock was taken out");
     }
 

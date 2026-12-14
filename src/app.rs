@@ -183,6 +183,7 @@ pub struct App {
     bluetooth: Option<BluetoothWatch>,
     /// Holds the volume keys so only the notch shows the volume popup.
     volume_keys: Option<VolumeKeys>,
+    mouse: Option<crate::mouse::MouseTools>,
     /// Opened from the dock: stays open until this tick (ms) or until the
     /// pointer arrives, as it starts far from the island.
     held_until: Option<u64>,
@@ -423,6 +424,7 @@ impl App {
             audio: None,
             bluetooth: None,
             volume_keys: None,
+            mouse: None,
             held_until: None,
             brightness: None,
             brightness_primed: false,
@@ -459,6 +461,8 @@ impl App {
         app.import_v2_settings();
         app.sync_shelf_bar();
         app.sync_live_wallpaper();
+        crate::mouse::bring_back_pointer();
+        app.sync_mouse();
         app.apply_autostart();
         app.look_at_wallpaper(false);
         match update::finish() {
@@ -535,6 +539,9 @@ impl App {
             let key = match job {
                 Job::Search if has(PanelId::Search) => self.cfg.current.search.key,
                 Job::Screenshot if has(PanelId::Tools) => self.cfg.current.screenshots.key,
+                Job::Highlight => self.cfg.current.mouse.highlight_key,
+                Job::Crosshairs => self.cfg.current.mouse.crosshairs_key,
+                Job::Jump => self.cfg.current.mouse.jump_key,
                 _ => Default::default(),
             };
             if !self.hotkeys.set(hwnd, job, key) {
@@ -542,7 +549,9 @@ impl App {
             }
         }
         for key in self.refused.note(&refused) {
-            self.push_popup(PopupKind::Error(trf("{} is taken by another app. Pick other keys in Settings, Tabs.", &[&key])));
+            let m = &self.cfg.current.mouse;
+            let words = if [m.highlight_key, m.crosshairs_key, m.jump_key].contains(&key) { k!("{} is taken by another app. Pick other keys in Settings, Mouse.") } else { k!("{} is taken by another app. Pick other keys in Settings, Tabs.") };
+            self.push_popup(PopupKind::Error(trf(words, &[&key])));
         }
         unsafe {
             match self.refused.wait() {
@@ -675,6 +684,27 @@ impl App {
 
     /// The volume keys are ours exactly while the notch would show their
     /// popup; otherwise Windows handles them and shows its own.
+    /// The mouse tools' thread runs while one of them is wanted.
+    fn sync_mouse(&mut self) {
+        use crate::config::{HideWhen, WrapWay};
+        use crate::mouse::logic::Wrap;
+        let m = &self.cfg.current.mouse;
+        let s = crate::mouse::Settings {
+            find: m.find,
+            wrap: Wrap { sides: matches!(m.wrap, WrapWay::Sides | WrapWay::Both), ends: matches!(m.wrap, WrapWay::Ends | WrapWay::Both) },
+            hide_typing: matches!(m.hide, HideWhen::Typing | HideWhen::Both),
+            hide_still: matches!(m.hide, HideWhen::Still | HideWhen::Both),
+            hide_after: std::time::Duration::from_secs_f32(m.hide_after.clamp(1.0, 600.0)),
+        };
+        let keys = [m.highlight_key, m.crosshairs_key, m.jump_key].iter().any(|k| *k != Default::default());
+        let wanted = s.find || s.wrap.sides || s.wrap.ends || s.hide_typing || s.hide_still || keys;
+        match (&self.mouse, wanted) {
+            (Some(t), true) => t.set(s),
+            (None, true) => self.mouse = crate::mouse::MouseTools::start(s).inspect_err(|e| log::debug(e)).ok(),
+            (_, false) => self.mouse = None,
+        }
+    }
+
     fn update_volume_keys(&self) {
         let shows = self.cfg.current.popups.volume
             && !self.paused
@@ -1469,6 +1499,7 @@ impl App {
         taskbar::sync(cfg, &self.dev, &self.tx);
         self.sync_shelf_bar();
         self.sync_live_wallpaper();
+        self.sync_mouse();
         let cfg = &self.cfg.current;
         let new_order = panel_ids(cfg);
         let old_order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
@@ -1951,6 +1982,11 @@ impl App {
                 match Job::from_id(wparam.0) {
                     Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
                     Some(Job::Screenshot) => self.take_shot(false),
+                    Some(job) if job.tool().is_some() => {
+                        if let (Some(m), Some(t)) = (&self.mouse, job.tool()) {
+                            m.toggle(t);
+                        }
+                    }
                     _ => {}
                 }
                 Some(LRESULT(0))

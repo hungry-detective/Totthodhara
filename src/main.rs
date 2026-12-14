@@ -20,6 +20,7 @@ mod layout;
 mod livewall;
 mod log;
 mod monitors;
+mod mouse;
 mod music;
 mod net;
 mod panels;

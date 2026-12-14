@@ -98,14 +98,24 @@ pub fn relative_time(now_ms: i64, at_ms: i64) -> String {
 /// Tiles in the clipboard window's gallery: three a row, a little wider
 /// than tall, as the wallpapers are.
 const TILE_GAP: f32 = 8.0;
-const TILE_COLS: usize = 3;
+/// A tile is at least this wide, and a row has at least three (DIP).
+const TILE_MIN_W: f32 = 150.0;
 
-/// `n` tiles in rows of three across `w`; their rectangles and how tall it all is.
+/// `r` cut to the lines of text of `size` that fit in it whole, so none
+/// shows only its top half.
+fn whole_lines(r: RectF, size: f32) -> RectF {
+    let line = (size * 1.33).ceil();
+    RectF { h: (r.h / line).floor() * line + 2.0, ..r }
+}
+
+/// `n` tiles in rows across `w`, three or more as fit; their rectangles
+/// and how tall it all is.
 pub fn tiles(n: usize, w: f32, gap: f32) -> (Vec<RectF>, f32) {
-    let tw = ((w - gap * (TILE_COLS - 1) as f32) / TILE_COLS as f32).floor();
+    let cols = (((w + gap) / (TILE_MIN_W + gap)).floor() as usize).clamp(3, 8);
+    let tw = ((w - gap * (cols - 1) as f32) / cols as f32).floor();
     let th = (tw * 0.8).round();
-    let rects: Vec<RectF> = (0..n).map(|i| RectF { x: (i % TILE_COLS) as f32 * (tw + gap), y: (i / TILE_COLS) as f32 * (th + gap), w: tw, h: th }).collect();
-    let rows = n.div_ceil(TILE_COLS);
+    let rects: Vec<RectF> = (0..n).map(|i| RectF { x: (i % cols) as f32 * (tw + gap), y: (i / cols) as f32 * (th + gap), w: tw, h: th }).collect();
+    let rows = n.div_ceil(cols);
     (rects, (rows as f32 * (th + gap) - gap).max(0.0))
 }
 
@@ -481,7 +491,7 @@ impl ClipPanel {
                 let st = TextStyle { size: 11.5, color: theme.text, ellipsis: false, ..TextStyle::default() };
                 let t: String = it.text.as_deref().unwrap_or("").chars().take(300).collect();
                 if let Some(l) = p.lines(t.trim(), body.w, &st) {
-                    p.push_clip(body);
+                    p.push_clip(whole_lines(body, st.size));
                     p.draw_lines(&l, body.x, body.y, theme.text);
                     p.pop_clip();
                 }
@@ -494,7 +504,7 @@ impl ClipPanel {
                 let st = TextStyle { size: 10.5, color: theme.accent, ellipsis: false, ..TextStyle::default() };
                 if let Some(l) = p.lines(url, body.w, &st) {
                     let rest = RectF { y: body.y + 39.0, h: (body.h - 39.0).max(0.0), ..body };
-                    p.push_clip(rest);
+                    p.push_clip(whole_lines(rest, st.size));
                     p.draw_lines(&l, rest.x, rest.y, theme.accent);
                     p.pop_clip();
                 }
@@ -705,25 +715,8 @@ impl Panel for ClipPanel {
             self.draw_empty(p, strip);
             return;
         }
-        // In the clipboard window (narrow and tall): cards in two columns,
-        // each as tall as what it shows, scrolled up and down.
-        if area.w < GRID_UNDER {
-            self.draw_grid(p, strip, &shown, hits);
-            return;
-        }
-        self.scroll = clamp_scroll(self.scroll, shown.len(), CARD_W, CARD_GAP, strip.w);
-        let now = now_unix_ms();
-        p.push_clip(strip);
-        for (i, it) in shown.iter().enumerate() {
-            let x = strip.x + i as f32 * (CARD_W + CARD_GAP) - self.scroll;
-            if x + CARD_W < strip.x || x > strip.x + strip.w {
-                continue;
-            }
-            self.draw_card(p, RectF { x, w: CARD_W, ..strip }, it, now, hits);
-        }
-        p.pop_clip();
-        // Cards cut off at the edges must not take clicks outside the strip.
-        hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < strip.y || overlaps(h.rect, strip));
+        // Tiles, as in the clipboard window, scrolled up and down.
+        self.draw_gallery(p, strip, &shown, hits);
     }
 
     fn draw_window(&mut self, p: &mut Painter, head: RectF, area: RectF, hits: &mut Vec<HitRegion>) {

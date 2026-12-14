@@ -27,6 +27,8 @@ pub enum AppsHit {
     Player(String),
     /// The box to type a part of an app's name into.
     Search,
+    /// Puts a clock for this zone on the shelf bar, or takes it away.
+    Clock(String),
 }
 
 // --- Searching and icons -----------------------------------------------
@@ -337,8 +339,50 @@ pub fn draw_player(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits:
     }
 }
 
+// --- The shelf bar's clocks --------------------------------------------
+
+pub fn clocks_height(w: f32) -> f32 {
+    TOP + grid_h(crate::clipbar::clocks::OFFERED.len(), w) + BOTTOM
+}
+
+/// Every zone offered, the chosen ones marked; up to three.
+pub fn draw_clocks(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits: &mut Vec<(RectF, AppsHit)>) {
+    let top = r.y + TOP;
+    let chosen = &cfg.shelf_bar.clocks;
+    for (i, (id, name, sub)) in crate::clipbar::clocks::OFFERED.iter().enumerate() {
+        let chip = chip_at(r, top, i);
+        let on = chosen.iter().any(|c| c.eq_ignore_ascii_case(id));
+        let (name, sub) = if *id == "Local" { (tr(k!("Your time")), tr(k!("This PC's zone"))) } else { (*name, *sub) };
+        widgets::chip(p, ptr, chip, name, Some(sub), on);
+        hits.push((chip, AppsHit::Clock((*id).to_string())));
+    }
+}
+
+/// The clocks after a click on `id`: added at the end, or taken away; the
+/// oldest goes when there would be more than three.
+pub fn clocks_after(chosen: &[String], id: &str) -> Vec<String> {
+    let mut v: Vec<String> = chosen.to_vec();
+    if let Some(i) = v.iter().position(|c| c.eq_ignore_ascii_case(id)) {
+        v.remove(i);
+    } else {
+        v.push(id.to_string());
+        while v.len() > crate::clipbar::clocks::MOST {
+            v.remove(0);
+        }
+    }
+    v
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_clock_is_added_taken_away_and_never_more_than_three() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(super::clocks_after(&s(&["Local"]), "UTC"), s(&["Local", "UTC"]));
+        assert_eq!(super::clocks_after(&s(&["Local", "UTC"]), "utc"), s(&["Local"]));
+        assert_eq!(super::clocks_after(&s(&["A", "B", "C"]), "D"), s(&["B", "C", "D"]));
+    }
+
     use super::*;
 
     #[test]

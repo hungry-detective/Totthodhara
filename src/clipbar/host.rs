@@ -166,9 +166,10 @@ impl App {
             self.shelf.meters = None;
             self.shelf.sample = None;
         }
-        if self.shelf.clock_ids != cfg.clocks {
-            self.shelf.clocks = Clocks::new(&cfg.clocks);
-            self.shelf.clock_ids = cfg.clocks.clone();
+        let ids: Vec<String> = if cfg.show_clocks { cfg.clocks.iter().take(crate::clipbar::clocks::MOST).cloned().collect() } else { Vec::new() };
+        if self.shelf.clock_ids != ids {
+            self.shelf.clocks = Clocks::new(&ids);
+            self.shelf.clock_ids = ids;
         }
         self.redraw_shelf_bar();
     }

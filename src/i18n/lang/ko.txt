@@ -25,6 +25,7 @@ Add apps	앱 추가
 Airplane mode	비행기 모드
 All	전체
 All day	종일
+All edges	모든 가장자리
 Allow it in Windows Settings › Privacy & security › Notifications	Windows 설정 › 개인 정보 및 보안 › 알림에서 허용하세요
 Alt+Space	Alt+Space
 Anime	애니
@@ -40,12 +41,14 @@ Area	영역
 Auto	자동
 Automatic	자동
 Background	배경
+Before it hides when still	멈춘 뒤 숨기 전까지
 Behaviour	동작
 Black	검정
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth 및 장치
 Bluetooth devices	Bluetooth 장치
 Bluetooth is off	Bluetooth가 꺼져 있음
+Both	둘 다
 Brightness	밝기
 Brightness can't be changed on this screen	이 화면에서는 밝기를 변경할 수 없습니다
 Browse…	찾아보기…
@@ -82,6 +85,7 @@ Clipboard history	클립보드 기록
 Clipboard history, screenshots and wallpapers	클립보드 기록, 스크린샷, 배경 화면
 Clipboard settings	클립보드 설정
 Clock	시계
+Clocks	시계
 Close	닫기
 Close after leaving	벗어난 후 닫기
 Close all windows	모든 창 닫기
@@ -113,6 +117,10 @@ Couldn't be opened	열 수 없음
 Couldn't keep a copy of your own wallpaper, so nothing was changed	현재 배경 화면의 사본을 보관할 수 없어 아무것도 변경하지 않았습니다
 Couldn't save the picture	사진을 저장할 수 없습니다
 Couldn't save the picture: {}	사진을 저장할 수 없습니다: {}
+Crosshairs	십자선
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	파일 선반
 Files	파일
 Fill	채우기
 Find an app	앱 찾기
+Find the pointer	포인터 찾기
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL”(또는 프로젝트의 “Project calendar feed”)을 찾으세요.
+Find, mark and move the pointer	포인터 찾기, 표시, 이동
 Fit	맞춤
 Floating	띄우기
 Floating shape only	띄우기 모양에만 적용
@@ -191,6 +201,7 @@ Height	높이
 Hidden (password). Click to copy it again.	숨김(암호). 클릭하면 다시 복사합니다.
 Hidden on screen and encrypted for your Windows account	화면에서 숨기고 Windows 계정용으로 암호화합니다
 Hide in fullscreen	전체 화면에서 숨기기
+Hide the pointer	포인터 숨기기
 Hold it down and drag	누른 채로 끌어 놓으세요
 How busy the PC is; drag it anywhere on the bar	PC가 얼마나 바쁜지. 바 어디로든 끌어 옮길 수 있습니다
 How long the pointer rests before it opens	열리기 전 포인터를 올려 둘 시간
@@ -210,6 +221,7 @@ Installing…	설치 중…
 Into Word it needs Office or LibreOffice	Word로 변환하려면 Office 또는 LibreOffice가 필요합니다
 Into another format	다른 형식으로
 Island in the music's colour	음악 색상의 아일랜드
+It comes back as soon as the mouse moves	마우스를 움직이면 바로 돌아옵니다
 It couldn't be put in that folder: {}	해당 폴더에 넣을 수 없습니다: {}
 It couldn't be saved	저장할 수 없습니다
 It couldn't be started: {}	시작할 수 없습니다: {}
@@ -235,6 +247,7 @@ Language and region	언어 및 지역
 Last: {}	마지막: {}
 Last: {} · {}	마지막: {} · {}
 Left	왼쪽
+Left and right	좌우
 LibreOffice couldn't convert that file	LibreOffice에서 이 파일을 변환할 수 없습니다
 LibreOffice isn't there any more	LibreOffice를 더 이상 찾을 수 없습니다
 LibreOffice took too long	LibreOffice가 너무 오래 걸렸습니다
@@ -256,6 +269,7 @@ Magnifier	돋보기
 Main screen	기본 화면
 Make it…	변환 형식…
 Make them… (one PDF for all)	변환 형식… (모두 PDF 하나로)
+Mark clicks	클릭 표시
 Maximised and snapped windows stop below it	최대화하거나 스냅한 창은 그 아래에서 멈춥니다
 Measuring…	측정 중…
 Memory	메모리
@@ -277,6 +291,7 @@ More display settings	추가 디스플레이 설정
 More files	파일 더 보기
 Mostly clear	대체로 맑음
 Mouse	마우스
+Mouse jump	마우스 점프
 Move	이동
 Multitasking	멀티태스킹
 Music	음악
@@ -349,6 +364,7 @@ Notifications: set up	알림: 설정됨
 Ocean	바다
 Of the words in the island, the dock and Settings	아일랜드, 독, 설정에 표시되는 언어
 Off	끔
+Off hides them and keeps the ones you picked	끄면 숨기고 고른 것은 유지합니다
 Off: nothing is counted. It never leaves your PC.	끄면 아무것도 기록하지 않습니다. 데이터는 PC 밖으로 나가지 않습니다.
 Office couldn't be started	Office를 시작할 수 없습니다
 Office couldn't convert that file	Office에서 이 파일을 변환할 수 없습니다
@@ -376,6 +392,7 @@ Open width	열림 상태 너비
 Open {}	{} 열기
 Opens the Search tab from any app	어느 앱에서나 검색 탭을 엽니다
 Or drag it from one to the other	또는 한쪽에서 다른 쪽으로 끌어 옮기세요
+Out at one edge, in at the other	한쪽 가장자리로 나가 반대쪽으로 들어옴
 Over maximised windows	최대화된 창 위에서
 PC screen only	PC 화면만
 Paired	페어링됨
@@ -390,6 +407,7 @@ Permission wasn't given	권한이 부여되지 않았습니다
 Photos	사진
 Pick a program, or copy a website's link and press Paste link.	프로그램을 고르거나, 웹사이트 링크를 복사한 뒤 링크 붙여넣기를 누르세요.
 Pick an area or a window, from any app	어느 앱에서나 영역이나 창을 선택
+Pick up to three; the oldest goes for a fourth	세 개까지; 네 번째를 고르면 가장 오래된 것이 빠짐
 Picture	그림
 Pills behind meters, clocks and speed	미터, 시계, 속도 뒤 배경
 Pin	고정
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Windows 배너가 꺼져 있어도 팝업
 Popup time	팝업 표시 시간
 Popups	팝업
 Power and battery	전원 및 배터리
+Press Ctrl twice: the screen dims around it	Ctrl을 두 번 누르면 주변이 어두워집니다
 Press Enter to save	Enter를 눌러 저장
 Preview files with Space	Space로 파일 미리 보기
 Previous, play or pause, and next while music plays	음악 재생 중 이전, 재생/일시정지, 다음
@@ -483,6 +502,7 @@ Startup apps	시작 앱
 Startup, updates and where the island shows	시작, 업데이트, 아일랜드 표시 위치
 Sticky keys	고정 키
 Sticky keys aren't available	고정 키를 사용할 수 없습니다
+Still for	멈춘 시간
 Stopped; the rest wasn't converted	중지됨. 나머지는 변환되지 않았습니다
 Storage	저장소
 Stretch	늘이기
@@ -542,14 +562,19 @@ These never pop up	팝업으로 표시되지 않는 앱
 Thin line	얇은 선
 Thin line thickness	얇은 선 두께
 Thin line while music plays	음악 재생 중에도 얇은 선
+This PC's zone	이 PC의 시간대
 This file can't be made into that format	이 파일은 해당 형식으로 변환할 수 없습니다
 This file can't be read: {}	이 파일을 읽을 수 없습니다: {}
 This file couldn't be converted	이 파일을 변환할 수 없습니다
 This file isn't whole ({} names)	이 파일이 완전하지 않습니다(이름 {}개)
 This is Totthodhara {}	Totthodhara {}입니다
 This is the newest	최신 버전입니다
+This key shows your screens small: click where the pointer should go	화면을 작게 보여 줍니다: 포인터를 보낼 곳을 클릭
+This key turns circles where you click on and off	클릭한 곳의 원을 켜고 끕니다
+This key turns lines through the pointer on and off	포인터를 지나는 선을 켜고 끕니다
 This needs Microsoft Office or LibreOffice	Microsoft Office 또는 LibreOffice가 필요합니다
 Thunderstorm	뇌우
+Time zones	시간대
 Time's up	시간 종료
 Timer	타이머
 Title Case	단어 첫 글자 대문자
@@ -561,6 +586,7 @@ Today's	오늘
 Todo	할 일
 Tomorrow	내일
 Tools	도구
+Top and bottom	위아래
 Totthodhara Settings	Totthodhara 설정
 Totthodhara Setup	Totthodhara 설치
 Totthodhara is removed	Totthodhara가 제거되었습니다
@@ -621,6 +647,7 @@ What you copy, kept for later	복사한 항목을 나중을 위해 보관
 Whatever you start shows up here	재생하는 음악이 여기에 표시됩니다
 When nothing is playing	재생 중이 아닐 때
 When several apps have music, the island shows this one	여러 앱에 음악이 있을 때 아일랜드가 이것을 표시합니다
+When still	멈춰 있을 때
 Where Totthodhara goes	Totthodhara 설치 위치
 Where things are kept, and the version	저장 위치 및 버전
 Which monitor shows the island	아일랜드를 표시할 모니터
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단
 While a fullscreen or maximised window covers it	전체 화면이나 최대화된 창에 가려진 동안
 While something plays	재생 중일 때
 While they don't fill the bar	바를 다 채우지 않을 때
+While typing	입력하는 동안
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi가 꺼져 있음
 Wider while music plays, with the title and artist beside the cover	음악이 재생되는 동안 넓어지며 커버 옆에 제목과 아티스트를 표시
 Widgets	위젯
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Windows 보안
 Windows Update	Windows 업데이트
 Windows asks for your permission once	Windows에서 권한을 한 번 요청합니다
@@ -659,6 +690,7 @@ Windows' taskbar	Windows 작업 표시줄
 Wired	유선
 Without it, right-click the island for Settings and Quit	없으면 아일랜드를 마우스 오른쪽 단추로 클릭해 설정과 종료
 Working on it…	처리 중…
+Wrap at the edges	가장자리에서 넘어가기
 Write something down…	메모를 입력하세요…
 W{}	{}주차
 Yesterday	어제
@@ -666,6 +698,7 @@ You're all caught up	모두 확인했습니다
 Your apps	내 앱
 Your calendars	내 캘린더
 Your info	사용자 정보
+Your time	내 시간
 Your {} minute timer	{}분 타이머
 Yours	내 배경
 admin	관리자
@@ -691,6 +724,7 @@ under 1 min	1분 미만
 {} h {} min	{}시간 {}분
 {} is out of range	{}이(가) 범위를 벗어났습니다
 {} is ready	{} 준비됨
+{} is taken by another app. Pick other keys in Settings, Mouse.	{}은(는) 다른 앱이 사용 중입니다. 설정의 마우스에서 다른 키를 고르세요.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{}은(는) 다른 앱에서 사용 중입니다. 설정의 탭에서 다른 키를 선택하세요.
 {} min	{}분
 {} more, scroll here	{}개 더 있음, 여기서 스크롤

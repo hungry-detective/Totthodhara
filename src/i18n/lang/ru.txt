@@ -25,6 +25,7 @@ Add apps	Добавить приложения
 Airplane mode	Режим «в самолете»
 All	Все
 All day	Весь день
+All edges	Все края
 Allow it in Windows Settings › Privacy & security › Notifications	Разрешите в разделе Параметры Windows › Конфиденциальность и защита › Уведомления
 Alt+Space	Alt+Пробел
 Anime	Аниме
@@ -40,12 +41,14 @@ Area	Область
 Auto	Авто
 Automatic	Автоматически
 Background	Фон
+Before it hides when still	До скрытия в покое
 Behaviour	Поведение
 Black	Черная
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth и устройства
 Bluetooth devices	Устройства Bluetooth
 Bluetooth is off	Bluetooth выключен
+Both	Оба
 Brightness	Яркость
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Browse…	Обзор…
@@ -82,6 +85,7 @@ Clipboard history	Журнал буфера обмена
 Clipboard history, screenshots and wallpapers	Журнал буфера обмена, снимки экрана и обои
 Clipboard settings	Параметры буфера обмена
 Clock	Часы
+Clocks	Часы
 Close	Закрыть
 Close after leaving	Закрывать после ухода указателя
 Close all windows	Закрыть все окна
@@ -113,6 +117,10 @@ Couldn't be opened	Не удалось открыть
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Не удалось сохранить копию ваших обоев, поэтому ничего не изменено
 Couldn't save the picture	Не удалось сохранить изображение
 Couldn't save the picture: {}	Не удалось сохранить изображение: {}
+Crosshairs	Перекрестие
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Пробел
@@ -154,7 +162,9 @@ File shelf	Полка файлов
 Files	Файлы
 Fill	Заполнить
 Find an app	Найти приложение
+Find the pointer	Найти указатель
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
+Find, mark and move the pointer	Найти, отметить и переместить указатель
 Fit	По размеру
 Floating	Плавающий
 Floating shape only	Только для плавающей формы
@@ -191,6 +201,7 @@ Height	Высота
 Hidden (password). Click to copy it again.	Скрыто (пароль). Щелкните, чтобы скопировать снова.
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
 Hide in fullscreen	Скрывать в полноэкранном режиме
+Hide the pointer	Скрывать указатель
 Hold it down and drag	Зажмите и перетащите
 How busy the PC is; drag it anywhere on the bar	Загрузка ПК; перетащите в любое место панели
 How long the pointer rests before it opens	Сколько держать указатель до открытия
@@ -210,6 +221,7 @@ Installing…	Установка…
 Into Word it needs Office or LibreOffice	Для Word нужен Office или LibreOffice
 Into another format	В другой формат
 Island in the music's colour	Остров в цвет музыки
+It comes back as soon as the mouse moves	Возвращается, как только мышь двинется
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
 It couldn't be saved	Не удалось сохранить
 It couldn't be started: {}	Не удалось запустить: {}
@@ -235,6 +247,7 @@ Language and region	Язык и регион
 Last: {}	Последнее: {}
 Last: {} · {}	Последнее: {} · {}
 Left	Слева
+Left and right	Слева и справа
 LibreOffice couldn't convert that file	LibreOffice не удалось преобразовать этот файл
 LibreOffice isn't there any more	LibreOffice больше не найден
 LibreOffice took too long	LibreOffice слишком долго не отвечал
@@ -256,6 +269,7 @@ Magnifier	Экранная лупа
 Main screen	Основной экран
 Make it…	Преобразовать в…
 Make them… (one PDF for all)	Преобразовать в… (один PDF для всех)
+Mark clicks	Отмечать щелчки
 Maximised and snapped windows stop below it	Развёрнутые и прикреплённые окна начинаются под ним
 Measuring…	Измерение…
 Memory	Память
@@ -277,6 +291,7 @@ More display settings	Другие параметры дисплея
 More files	Другие файлы
 Mostly clear	Преимущественно ясно
 Mouse	Мышь
+Mouse jump	Прыжок мыши
 Move	Переместить
 Multitasking	Многозадачность
 Music	Музыка
@@ -349,6 +364,7 @@ Notifications: set up	Уведомления: настроены
 Ocean	Океан
 Of the words in the island, the dock and Settings	Текста на острове, в доке и в параметрах
 Off	Откл.
+Off hides them and keeps the ones you picked	Выкл. скрывает их и сохраняет выбор
 Off: nothing is counted. It never leaves your PC.	Откл.: ничего не подсчитывается. Данные не покидают ваш ПК.
 Office couldn't be started	Не удалось запустить Office
 Office couldn't convert that file	Office не удалось преобразовать этот файл
@@ -376,6 +392,7 @@ Open width	Ширина в открытом виде
 Open {}	Открыть {}
 Opens the Search tab from any app	Открывает вкладку «Поиск» из любого приложения
 Or drag it from one to the other	Или перетащите с одного на другое
+Out at one edge, in at the other	Уходит за один край, появляется у другого
 Over maximised windows	Над развернутыми окнами
 PC screen only	Только экран компьютера
 Paired	Сопряжено
@@ -390,6 +407,7 @@ Permission wasn't given	Разрешение не получено
 Photos	Фотографии
 Pick a program, or copy a website's link and press Paste link.	Выберите программу или скопируйте ссылку на сайт и нажмите «Вставить ссылку».
 Pick an area or a window, from any app	Выберите область или окно в любом приложении
+Pick up to three; the oldest goes for a fourth	До трёх; при четвёртом убирается самый старый
 Picture	Изображение
 Pills behind meters, clocks and speed	Подложки под датчиками, часами и скоростью
 Pin	Закрепить
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Показывать, даже если б�
 Popup time	Время показа окон
 Popups	Всплывающие окна
 Power and battery	Питание и батарея
+Press Ctrl twice: the screen dims around it	Дважды нажмите Ctrl: экран вокруг затемнится
 Press Enter to save	Нажмите Enter, чтобы сохранить
 Preview files with Space	Просмотр файлов клавишей Пробел
 Previous, play or pause, and next while music plays	Назад, воспроизведение или пауза и вперёд, пока играет музыка
@@ -483,6 +502,7 @@ Startup apps	Автозагрузка
 Startup, updates and where the island shows	Запуск, обновления и где показывается остров
 Sticky keys	Залипание клавиш
 Sticky keys aren't available	Залипание клавиш недоступно
+Still for	В покое
 Stopped; the rest wasn't converted	Остановлено; остальное не преобразовано
 Storage	Память
 Stretch	Растянуть
@@ -542,14 +562,19 @@ These never pop up	Эти никогда не всплывают
 Thin line	Тонкая линия
 Thin line thickness	Толщина тонкой линии
 Thin line while music plays	Тонкая линия во время музыки
+This PC's zone	Пояс этого ПК
 This file can't be made into that format	Этот файл нельзя преобразовать в этот формат
 This file can't be read: {}	Не удается прочитать этот файл: {}
 This file couldn't be converted	Не удалось преобразовать этот файл
 This file isn't whole ({} names)	Файл поврежден (имен: {})
 This is Totthodhara {}	Это Totthodhara {}
 This is the newest	Это последняя версия
+This key shows your screens small: click where the pointer should go	Клавиша показывает экраны в миниатюре: щёлкните, куда переместить указатель
+This key turns circles where you click on and off	Клавиша включает и выключает круги в местах щелчков
+This key turns lines through the pointer on and off	Клавиша включает и выключает линии через указатель
 This needs Microsoft Office or LibreOffice	Для этого нужен Microsoft Office или LibreOffice
 Thunderstorm	Гроза
+Time zones	Часовые пояса
 Time's up	Время вышло
 Timer	Таймер
 Title Case	Каждое Слово С Заглавной
@@ -561,6 +586,7 @@ Today's	Обои дня
 Todo	Задачи
 Tomorrow	Завтра
 Tools	Инструменты
+Top and bottom	Сверху и снизу
 Totthodhara Settings	Параметры Totthodhara
 Totthodhara Setup	Установка Totthodhara
 Totthodhara is removed	Totthodhara удален
@@ -621,6 +647,7 @@ What you copy, kept for later	Скопированное, сохраненное
 Whatever you start shows up here	Здесь появится все, что вы запустите
 When nothing is playing	Когда ничего не играет
 When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это
+When still	В покое
 Where Totthodhara goes	Куда установить Totthodhara
 Where things are kept, and the version	Где хранятся данные, и версия
 Which monitor shows the island	На каком мониторе показывать остров
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	Какие вкладки ест�
 While a fullscreen or maximised window covers it	Пока его закрывает полноэкранное или развёрнутое окно
 While something plays	Во время воспроизведения
 While they don't fill the bar	Пока они не заполняют панель
+While typing	При наборе текста
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi выключен
 Wider while music plays, with the title and artist beside the cover	Шире, пока играет музыка: название и исполнитель рядом с обложкой
 Widgets	Виджеты
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Безопасность Windows
 Windows Update	Центр обновления Windows
 Windows asks for your permission once	Windows запросит разрешение один раз
@@ -659,6 +690,7 @@ Windows' taskbar	Панель задач Windows
 Wired	Кабель
 Without it, right-click the island for Settings and Quit	Без него щёлкните остров правой кнопкой для настроек и выхода
 Working on it…	Выполняется…
+Wrap at the edges	Переход через края
 Write something down…	Запишите что-нибудь…
 W{}	Нед. {}
 Yesterday	Вчера
@@ -666,6 +698,7 @@ You're all caught up	Новых уведомлений нет
 Your apps	Ваши приложения
 Your calendars	Ваши календари
 Your info	Ваши данные
+Your time	Ваше время
 Your {} minute timer	Таймер на {} мин
 Yours	Ваши
 admin	админ
@@ -691,6 +724,7 @@ under 1 min	менее 1 мин
 {} h {} min	{} ч {} мин
 {} is out of range	{} вне зоны доступа
 {} is ready	Версия {} готова
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} занято другим приложением. Выберите другие клавиши в Настройках, Мышь.
 {} is taken by another app. Pick other keys in Settings, Tabs.	Сочетание {} занято другим приложением. Выберите другие клавиши в Параметрах, раздел «Вкладки».
 {} min	{} мин
 {} more, scroll here	Еще {}, прокрутите

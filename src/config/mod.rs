@@ -383,6 +383,8 @@ pub struct ShelfBarCfg {
     /// World clocks at the left: Windows time zone names, such as
     /// "Pacific Standard Time", or "Local".
     pub clocks: Vec<String>,
+    /// The clocks show; off hides them and keeps the choice.
+    pub show_clocks: bool,
     /// How many cards it shows at most (the clipboard tab has them all).
     pub cards: usize,
     /// Height of the bar (DIP).
@@ -447,6 +449,53 @@ impl Default for LiveWallCfg {
     }
 }
 
+/// The mouse tools (`src/mouse/`).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MouseCfg {
+    /// Ctrl twice dims the screen around the pointer.
+    pub find: bool,
+    /// Keys that turn click marks, crosshairs and Mouse Jump on and off.
+    pub highlight_key: crate::window::hotkeys::Hotkey,
+    pub crosshairs_key: crate::window::hotkeys::Hotkey,
+    pub jump_key: crate::window::hotkeys::Hotkey,
+    pub wrap: WrapWay,
+    pub hide: HideWhen,
+    /// Seconds without moving before the pointer hides.
+    pub hide_after: f32,
+}
+
+impl Default for MouseCfg {
+    fn default() -> Self {
+        let key = |s| crate::window::hotkeys::Hotkey::parse(s).unwrap_or_default();
+        Self { find: true, highlight_key: key("win+shift+h"), crosshairs_key: key("win+alt+p"), jump_key: key("win+shift+d"), wrap: WrapWay::Off, hide: HideWhen::Off, hide_after: 3.0 }
+    }
+}
+
+/// Which edges of the screens the pointer goes through.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WrapWay {
+    #[default]
+    Off,
+    /// Left and right.
+    Sides,
+    /// Top and bottom.
+    Ends,
+    Both,
+}
+
+/// When the pointer hides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum HideWhen {
+    #[default]
+    Off,
+    Typing,
+    Still,
+    Both,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum LiveFit {
@@ -468,7 +517,7 @@ pub enum SpeedOn {
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(),
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), show_clocks: true,
             cards: 30,
             height: 32.0,
             speed_on: SpeedOn::Shelf,
@@ -900,6 +949,7 @@ pub struct Config {
     pub clipboard: ClipboardCfg,
     pub shelf_bar: ShelfBarCfg,
     pub live_wallpaper: LiveWallCfg,
+    pub mouse: MouseCfg,
     pub notifications: NotificationsCfg,
     pub taskmgr: TaskMgrCfg,
     pub taskbar: TaskbarCfg,
@@ -926,6 +976,7 @@ impl Default for Config {
             clipboard: ClipboardCfg::default(),
             shelf_bar: ShelfBarCfg::default(),
             live_wallpaper: LiveWallCfg::default(),
+            mouse: MouseCfg::default(),
             notifications: NotificationsCfg::default(),
             taskmgr: TaskMgrCfg::default(),
             taskbar: TaskbarCfg::default(),

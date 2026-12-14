@@ -18,6 +18,7 @@ Add apps
 Airplane mode
 All
 All day
+All edges
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Anime
@@ -33,12 +34,14 @@ Area
 Auto
 Automatic
 Background
+Before it hides when still
 Behaviour
 Black
 Bluetooth
 Bluetooth and devices
 Bluetooth devices
 Bluetooth is off
+Both
 Brightness
 Brightness can't be changed on this screen
 Browse…
@@ -75,6 +78,7 @@ Clipboard history
 Clipboard history, screenshots and wallpapers
 Clipboard settings
 Clock
+Clocks
 Close
 Close after leaving
 Close all windows
@@ -106,6 +110,10 @@ Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
+Crosshairs
+Ctrl+Alt+D
+Ctrl+Alt+H
+Ctrl+Alt+P
 Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Space
@@ -147,7 +155,9 @@ File shelf
 Files
 Fill
 Find an app
+Find the pointer
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
+Find, mark and move the pointer
 Fit
 Floating
 Floating shape only
@@ -184,6 +194,7 @@ Height
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
+Hide the pointer
 Hold it down and drag
 How busy the PC is; drag it anywhere on the bar
 How long the pointer rests before it opens
@@ -203,6 +214,7 @@ Installing…
 Into Word it needs Office or LibreOffice
 Into another format
 Island in the music's colour
+It comes back as soon as the mouse moves
 It couldn't be put in that folder: {}
 It couldn't be saved
 It couldn't be started: {}
@@ -228,6 +240,7 @@ Language and region
 Last: {}
 Last: {} · {}
 Left
+Left and right
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
@@ -249,6 +262,7 @@ Magnifier
 Main screen
 Make it…
 Make them… (one PDF for all)
+Mark clicks
 Maximised and snapped windows stop below it
 Measuring…
 Memory
@@ -270,6 +284,7 @@ More display settings
 More files
 Mostly clear
 Mouse
+Mouse jump
 Move
 Multitasking
 Music
@@ -342,6 +357,7 @@ Notifications: set up
 Ocean
 Of the words in the island, the dock and Settings
 Off
+Off hides them and keeps the ones you picked
 Off: nothing is counted. It never leaves your PC.
 Office couldn't be started
 Office couldn't convert that file
@@ -369,6 +385,7 @@ Open width
 Open {}
 Opens the Search tab from any app
 Or drag it from one to the other
+Out at one edge, in at the other
 Over maximised windows
 PC screen only
 Paired
@@ -383,6 +400,7 @@ Permission wasn't given
 Photos
 Pick a program, or copy a website's link and press Paste link.
 Pick an area or a window, from any app
+Pick up to three; the oldest goes for a fourth
 Picture
 Pills behind meters, clocks and speed
 Pin
@@ -394,6 +412,7 @@ Pop up when Windows' banners are off
 Popup time
 Popups
 Power and battery
+Press Ctrl twice: the screen dims around it
 Press Enter to save
 Preview files with Space
 Previous, play or pause, and next while music plays
@@ -476,6 +495,7 @@ Startup apps
 Startup, updates and where the island shows
 Sticky keys
 Sticky keys aren't available
+Still for
 Stopped; the rest wasn't converted
 Storage
 Stretch
@@ -535,14 +555,19 @@ These never pop up
 Thin line
 Thin line thickness
 Thin line while music plays
+This PC's zone
 This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
 This file isn't whole ({} names)
 This is Totthodhara {}
 This is the newest
+This key shows your screens small: click where the pointer should go
+This key turns circles where you click on and off
+This key turns lines through the pointer on and off
 This needs Microsoft Office or LibreOffice
 Thunderstorm
+Time zones
 Time's up
 Timer
 Title Case
@@ -554,6 +579,7 @@ Today's
 Todo
 Tomorrow
 Tools
+Top and bottom
 Totthodhara Settings
 Totthodhara Setup
 Totthodhara is removed
@@ -614,6 +640,7 @@ What you copy, kept for later
 Whatever you start shows up here
 When nothing is playing
 When several apps have music, the island shows this one
+When still
 Where Totthodhara goes
 Where things are kept, and the version
 Which monitor shows the island
@@ -621,10 +648,14 @@ Which tabs the open island has, and their keys
 While a fullscreen or maximised window covers it
 While something plays
 While they don't fill the bar
+While typing
 Wi-Fi
 Wi-Fi is off
 Wider while music plays, with the title and artist beside the cover
 Widgets
+Win+Alt+P
+Win+Shift+D
+Win+Shift+H
 Windows Security
 Windows Update
 Windows asks for your permission once
@@ -652,6 +683,7 @@ Windows' taskbar
 Wired
 Without it, right-click the island for Settings and Quit
 Working on it…
+Wrap at the edges
 Write something down…
 W{}
 Yesterday
@@ -659,6 +691,7 @@ You're all caught up
 Your apps
 Your calendars
 Your info
+Your time
 Your {} minute timer
 Yours
 admin
@@ -684,6 +717,7 @@ under 1 min
 {} h {} min
 {} is out of range
 {} is ready
+{} is taken by another app. Pick other keys in Settings, Mouse.
 {} is taken by another app. Pick other keys in Settings, Tabs.
 {} min
 {} more, scroll here

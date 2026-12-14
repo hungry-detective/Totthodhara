@@ -50,7 +50,7 @@ use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("TotthodharaSettings");
 const START_W: f32 = 880.0;
-const START_H: f32 = 640.0;
+const START_H: f32 = 680.0;
 const MIN_W: f32 = 720.0;
 const MIN_H: f32 = 460.0;
 /// Room kept free around the window inside the work area (DIP).
@@ -694,6 +694,10 @@ impl Win {
                 }
             }
             AppsHit::Player(id) => self.write("music", "player", &toml_string(&id)),
+            AppsHit::Clock(id) => {
+                let now = apps::clocks_after(&self.view.cfg.shelf_bar.clocks, &id);
+                self.write("shelf_bar", "clocks", &crate::settings::edit::toml_array(&now));
+            }
             AppsHit::Search => {
                 apps::set_typing(true);
                 self.redraw();
@@ -960,11 +964,12 @@ impl View {
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
             }
-            Control::AiAssistants | Control::AiAdd | Control::Player => {
+            Control::AiAssistants | Control::AiAdd | Control::Player | Control::Clocks => {
                 let mut got = Vec::new();
                 match row.control {
                     Control::AiAssistants => apps::draw_assistants(p, &self.ptr, r, &self.cfg, &mut got),
                     Control::AiAdd => apps::draw_add(p, &self.ptr, r, &self.cfg, self.apps_said.map(tr), &mut got),
+                    Control::Clocks => apps::draw_clocks(p, &self.ptr, r, &self.cfg, &mut got),
                     _ => apps::draw_player(p, &self.ptr, r, &self.cfg, &mut got),
                 }
                 hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Apps(h))));
@@ -1184,6 +1189,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::AiAssistants => apps::assistants_height(cfg, w),
         Control::AiAdd => apps::add_height(cfg, w),
         Control::Player => apps::player_height(cfg, w),
+        Control::Clocks => apps::clocks_height(w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::LiveFile => 124.0,

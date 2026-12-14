@@ -25,6 +25,7 @@ Add apps	アプリを追加
 Airplane mode	機内モード
 All	すべて
 All day	終日
+All edges	すべての端
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Alt+Space	Alt+Space
 Anime	アニメ
@@ -40,12 +41,14 @@ Area	範囲
 Auto	自動
 Automatic	自動
 Background	背景
+Before it hides when still	止まってから隠れるまで
 Behaviour	動作
 Black	ブラック
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth とデバイス
 Bluetooth devices	Bluetooth デバイス
 Bluetooth is off	Bluetooth はオフです
+Both	両方
 Brightness	明るさ
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Browse…	参照…
@@ -82,6 +85,7 @@ Clipboard history	クリップボードの履歴
 Clipboard history, screenshots and wallpapers	クリップボードの履歴、スクリーンショット、壁紙
 Clipboard settings	クリップボードの設定
 Clock	時計
+Clocks	時計
 Close	閉じる
 Close after leaving	離れてから閉じるまで
 Close all windows	すべてのウィンドウを閉じる
@@ -113,6 +117,10 @@ Couldn't be opened	開けませんでした
 Couldn't keep a copy of your own wallpaper, so nothing was changed	元の壁紙のコピーを保存できなかったため、何も変更していません
 Couldn't save the picture	画像を保存できませんでした
 Couldn't save the picture: {}	画像を保存できませんでした：{}
+Crosshairs	十字線
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	ファイル シェルフ
 Files	ファイル
 Fill	全体に広げる
 Find an app	アプリを検索
+Find the pointer	ポインターを探す
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
+Find, mark and move the pointer	ポインターを探す、示す、動かす
 Fit	合わせる
 Floating	フローティング
 Floating shape only	フローティングのみ
@@ -191,6 +201,7 @@ Height	高さ
 Hidden (password). Click to copy it again.	非表示（パスワード）。クリックすると再度コピーします。
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide in fullscreen	全画面表示で隠す
+Hide the pointer	ポインターを隠す
 Hold it down and drag	押したままドラッグ
 How busy the PC is; drag it anywhere on the bar	PC の負荷。バー上の好きな場所へドラッグできます
 How long the pointer rests before it opens	開くまでポインターを置いておく時間
@@ -210,6 +221,7 @@ Installing…	インストール中…
 Into Word it needs Office or LibreOffice	Word への変換には Office か LibreOffice が必要です
 Into another format	別の形式に
 Island in the music's colour	アイランドを音楽の色に
+It comes back as soon as the mouse moves	マウスを動かすとすぐ戻ります
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
 It couldn't be saved	保存できませんでした
 It couldn't be started: {}	起動できませんでした：{}
@@ -235,6 +247,7 @@ Language and region	言語と地域
 Last: {}	前回：{}
 Last: {} · {}	前回：{} · {}
 Left	左
+Left and right	左右
 LibreOffice couldn't convert that file	LibreOffice でそのファイルを変換できませんでした
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
@@ -256,6 +269,7 @@ Magnifier	拡大鏡
 Main screen	メイン画面
 Make it…	変換先…
 Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
+Mark clicks	クリックを表示
 Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
 Measuring…	測定中…
 Memory	メモリ
@@ -277,6 +291,7 @@ More display settings	その他のディスプレイ設定
 More files	その他のファイル
 Mostly clear	おおむね晴れ
 Mouse	マウス
+Mouse jump	マウスジャンプ
 Move	移動
 Multitasking	マルチタスク
 Music	音楽
@@ -349,6 +364,7 @@ Notifications: set up	通知：設定済み
 Ocean	オーシャン
 Of the words in the island, the dock and Settings	アイランド、ドック、設定の表示言語
 Off	オフ
+Off hides them and keeps the ones you picked	オフで隠れ、選んだものは残ります
 Off: nothing is counted. It never leaves your PC.	オフ：何も記録しません。データが PC の外に出ることはありません。
 Office couldn't be started	Office を起動できませんでした
 Office couldn't convert that file	Office でそのファイルを変換できませんでした
@@ -376,6 +392,7 @@ Open width	開いたときの幅
 Open {}	{} を開く
 Opens the Search tab from any app	どのアプリからでも検索タブを開きます
 Or drag it from one to the other	またはドラッグで移動
+Out at one edge, in at the other	片方の端から出て反対から入る
 Over maximised windows	ウィンドウ最大化時
 PC screen only	PC 画面のみ
 Paired	ペアリング済み
@@ -390,6 +407,7 @@ Permission wasn't given	許可されませんでした
 Photos	写真
 Pick a program, or copy a website's link and press Paste link.	プログラムを選ぶか、Web サイトのリンクをコピーして「リンクを貼り付け」を押します。
 Pick an area or a window, from any app	どのアプリからでも範囲やウィンドウを選択
+Pick up to three; the oldest goes for a fourth	3つまで。4つ目で一番古いものが外れます
 Picture	画像
 Pills behind meters, clocks and speed	メーター・時計・速度の背景
 Pin	ピン留め
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Windows のバナーがオフでもポッ�
 Popup time	ポップアップの表示時間
 Popups	ポップアップ
 Power and battery	電源とバッテリー
+Press Ctrl twice: the screen dims around it	Ctrlを2回押すと周りが暗くなります
 Press Enter to save	Enter で保存
 Preview files with Space	Space でファイルをプレビュー
 Previous, play or pause, and next while music plays	音楽再生中は前へ・再生/一時停止・次へ
@@ -483,6 +502,7 @@ Startup apps	スタートアップ アプリ
 Startup, updates and where the island shows	起動、更新、アイランドの表示場所
 Sticky keys	固定キー
 Sticky keys aren't available	固定キーは利用できません
+Still for	静止時間
 Stopped; the rest wasn't converted	停止しました。残りは変換されていません
 Storage	ストレージ
 Stretch	引き伸ばし
@@ -542,14 +562,19 @@ These never pop up	これらの通知はポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
 Thin line while music plays	音楽再生中も細い線
+This PC's zone	このPCのゾーン
 This file can't be made into that format	このファイルはその形式に変換できません
 This file can't be read: {}	このファイルを読み取れません：{}
 This file couldn't be converted	このファイルを変換できませんでした
 This file isn't whole ({} names)	このファイルは不完全です（名前 {} 個）
 This is Totthodhara {}	Totthodhara {} です
 This is the newest	最新バージョンです
+This key shows your screens small: click where the pointer should go	画面を小さく表示し、行き先をクリック
+This key turns circles where you click on and off	クリック位置の円をオン・オフ
+This key turns lines through the pointer on and off	ポインターを通る線をオン・オフ
 This needs Microsoft Office or LibreOffice	Microsoft Office または LibreOffice が必要です
 Thunderstorm	雷雨
+Time zones	タイムゾーン
 Time's up	時間です
 Timer	タイマー
 Title Case	単語の先頭を大文字
@@ -561,6 +586,7 @@ Today's	今日の
 Todo	ToDo
 Tomorrow	明日
 Tools	ツール
+Top and bottom	上下
 Totthodhara Settings	Totthodhara の設定
 Totthodhara Setup	Totthodhara セットアップ
 Totthodhara is removed	Totthodhara を削除しました
@@ -621,6 +647,7 @@ What you copy, kept for later	コピーした内容を後で使えるよう保�
 Whatever you start shows up here	起動したものがここに表示されます
 When nothing is playing	何も再生していないとき
 When several apps have music, the island shows this one	複数のアプリで音楽があるとき、アイランドはこれを表示します
+When still	止まっているとき
 Where Totthodhara goes	Totthodhara のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	開いたアイランドのタブ
 While a fullscreen or maximised window covers it	全画面または最大化ウィンドウで隠れている間
 While something plays	再生中
 While they don't fill the bar	バーが埋まっていない間
+While typing	入力中
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
 Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Widgets	ウィジェット
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Windows セキュリティ
 Windows Update	Windows Update
 Windows asks for your permission once	Windows から一度だけ許可を求められます
@@ -659,6 +690,7 @@ Windows' taskbar	Windows のタスクバー
 Wired	有線
 Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
 Working on it…	処理中…
+Wrap at the edges	端で反対側へ
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週
 Yesterday	昨日
@@ -666,6 +698,7 @@ You're all caught up	すべて確認済みです
 Your apps	あなたのアプリ
 Your calendars	カレンダー
 Your info	ユーザーの情報
+Your time	あなたの時刻
 Your {} minute timer	{} 分のタイマー
 Yours	自分の
 admin	管理者
@@ -691,6 +724,7 @@ under 1 min	1 分未満
 {} h {} min	{} 時間 {} 分
 {} is out of range	{} は範囲外です
 {} is ready	{} の準備ができました
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} は別のアプリが使用中です。設定の「マウス」で別のキーを選んでください。
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} は別のアプリで使われています。[設定] の [タブ] で別のキーを選んでください。
 {} min	{} 分
 {} more, scroll here	あと {} 件、ここでスクロール

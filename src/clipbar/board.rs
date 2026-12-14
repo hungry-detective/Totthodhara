@@ -27,7 +27,7 @@ use crate::ui::painter::{Painter, TextStyle};
 const CLASS: PCWSTR = w!("TotthodharaClipboardWindow");
 
 /// Sizes (DIP).
-pub const W: f32 = 400.0;
+pub const W: f32 = 360.0;
 pub const H: f32 = 440.0;
 const RADIUS: f32 = 14.0;
 pub const HEAD_H: f32 = 40.0;

@@ -25,6 +25,7 @@ Add apps	添加应用
 Airplane mode	飞行模式
 All	全部
 All day	全天
+All edges	所有边缘
 Allow it in Windows Settings › Privacy & security › Notifications	请在 Windows 设置 › 隐私和安全性 › 通知中允许
 Alt+Space	Alt+Space
 Anime	动漫
@@ -40,12 +41,14 @@ Area	区域
 Auto	自动
 Automatic	自动
 Background	背景
+Before it hides when still	静止多久后隐藏
 Behaviour	行为
 Black	黑色
 Bluetooth	蓝牙
 Bluetooth and devices	蓝牙和其他设备
 Bluetooth devices	蓝牙设备
 Bluetooth is off	蓝牙已关闭
+Both	两者
 Brightness	亮度
 Brightness can't be changed on this screen	无法更改此屏幕的亮度
 Browse…	浏览…
@@ -82,6 +85,7 @@ Clipboard history	剪贴板历史记录
 Clipboard history, screenshots and wallpapers	剪贴板历史记录、屏幕截图和壁纸
 Clipboard settings	剪贴板设置
 Clock	时钟
+Clocks	时钟
 Close	关闭
 Close after leaving	离开后关闭
 Close all windows	关闭所有窗口
@@ -113,6 +117,10 @@ Couldn't be opened	无法打开
 Couldn't keep a copy of your own wallpaper, so nothing was changed	无法保留你自己的壁纸副本，因此未做任何更改
 Couldn't save the picture	无法保存图片
 Couldn't save the picture: {}	无法保存图片：{}
+Crosshairs	十字准线
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	文件架
 Files	文件
 Fill	填充
 Find an app	查找应用
+Find the pointer	查找指针
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	找到“日历订阅 URL”（或项目的“项目日历源”）。
+Find, mark and move the pointer	查找、标记和移动指针
 Fit	适应
 Floating	悬浮
 Floating shape only	仅限悬浮形状
@@ -191,6 +201,7 @@ Height	高度
 Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再次复制。
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
 Hide in fullscreen	全屏时隐藏
+Hide the pointer	隐藏指针
 Hold it down and drag	按住并拖动
 How busy the PC is; drag it anywhere on the bar	电脑的繁忙程度；可拖到栏上任意位置
 How long the pointer rests before it opens	指针停留多久后打开
@@ -210,6 +221,7 @@ Installing…	正在安装…
 Into Word it needs Office or LibreOffice	转换为 Word 需要 Office 或 LibreOffice
 Into another format	转为其他格式
 Island in the music's colour	灵动岛随音乐变色
+It comes back as soon as the mouse moves	鼠标一动就会出现
 It couldn't be put in that folder: {}	无法放入该文件夹：{}
 It couldn't be saved	无法保存
 It couldn't be started: {}	无法启动：{}
@@ -235,6 +247,7 @@ Language and region	语言和区域
 Last: {}	上次：{}
 Last: {} · {}	上次：{} · {}
 Left	左
+Left and right	左右
 LibreOffice couldn't convert that file	LibreOffice 无法转换该文件
 LibreOffice isn't there any more	LibreOffice 已不存在
 LibreOffice took too long	LibreOffice 耗时过长
@@ -256,6 +269,7 @@ Magnifier	放大镜
 Main screen	主屏幕
 Make it…	转换为…
 Make them… (one PDF for all)	转换为…（全部合成一个 PDF）
+Mark clicks	标记点击
 Maximised and snapped windows stop below it	最大化和贴靠的窗口停在它下方
 Measuring…	正在测量…
 Memory	内存
@@ -277,6 +291,7 @@ More display settings	更多显示设置
 More files	更多文件
 Mostly clear	大部晴朗
 Mouse	鼠标
+Mouse jump	鼠标跳转
 Move	移动
 Multitasking	多任务处理
 Music	音乐
@@ -349,6 +364,7 @@ Notifications: set up	通知：已设置
 Ocean	海洋
 Of the words in the island, the dock and Settings	灵动岛、程序坞和设置中的文字
 Off	关
+Off hides them and keeps the ones you picked	关闭会隐藏它们并保留所选
 Off: nothing is counted. It never leaves your PC.	关：不统计任何内容。数据绝不会离开你的电脑。
 Office couldn't be started	无法启动 Office
 Office couldn't convert that file	Office 无法转换该文件
@@ -376,6 +392,7 @@ Open width	展开时宽度
 Open {}	打开 {}
 Opens the Search tab from any app	在任何应用中打开“搜索”标签页
 Or drag it from one to the other	或在两处之间拖动
+Out at one edge, in at the other	从一边出去，从另一边进来
 Over maximised windows	窗口最大化时
 PC screen only	仅电脑屏幕
 Paired	已配对
@@ -390,6 +407,7 @@ Permission wasn't given	未获得许可
 Photos	照片
 Pick a program, or copy a website's link and press Paste link.	选择一个程序，或复制网站链接后按“粘贴链接”。
 Pick an area or a window, from any app	在任何应用中选择区域或窗口
+Pick up to three; the oldest goes for a fourth	最多三个；选第四个时最早的会移除
 Picture	图片
 Pills behind meters, clocks and speed	仪表、时钟和网速的胶囊背景
 Pin	固定
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	即使 Windows 横幅已关闭也弹出
 Popup time	弹窗时长
 Popups	弹窗
 Power and battery	电源和电池
+Press Ctrl twice: the screen dims around it	按两次 Ctrl：周围屏幕变暗
 Press Enter to save	按 Enter 保存
 Preview files with Space	按空格键预览文件
 Previous, play or pause, and next while music plays	播放音乐时显示上一首、播放/暂停和下一首
@@ -483,6 +502,7 @@ Startup apps	启动应用
 Startup, updates and where the island shows	启动、更新和灵动岛显示位置
 Sticky keys	粘滞键
 Sticky keys aren't available	粘滞键不可用
+Still for	静止时长
 Stopped; the rest wasn't converted	已停止；其余文件未转换
 Storage	存储
 Stretch	拉伸
@@ -542,14 +562,19 @@ These never pop up	这些应用的通知永不弹出
 Thin line	细线
 Thin line thickness	细线粗细
 Thin line while music plays	播放音乐时保持细线
+This PC's zone	此电脑的时区
 This file can't be made into that format	此文件无法转换为该格式
 This file can't be read: {}	无法读取此文件：{}
 This file couldn't be converted	无法转换此文件
 This file isn't whole ({} names)	此文件不完整（{} 个名称）
 This is Totthodhara {}	这是 Totthodhara {}
 This is the newest	已是最新版本
+This key shows your screens small: click where the pointer should go	此键缩小显示屏幕：点击指针要去的位置
+This key turns circles where you click on and off	此键开关点击处的圆圈
+This key turns lines through the pointer on and off	此键开关穿过指针的线
 This needs Microsoft Office or LibreOffice	需要 Microsoft Office 或 LibreOffice
 Thunderstorm	雷暴
+Time zones	时区
 Time's up	时间到
 Timer	计时器
 Title Case	首字母大写
@@ -561,6 +586,7 @@ Today's	今日
 Todo	待办
 Tomorrow	明天
 Tools	工具
+Top and bottom	上下
 Totthodhara Settings	Totthodhara 设置
 Totthodhara Setup	Totthodhara 安装程序
 Totthodhara is removed	Totthodhara 已卸载
@@ -621,6 +647,7 @@ What you copy, kept for later	保留你复制的内容，供以后使用
 Whatever you start shows up here	你启动的任何程序都会显示在这里
 When nothing is playing	未播放时
 When several apps have music, the island shows this one	多个应用都有音乐时，岛显示这一个
+When still	静止时
 Where Totthodhara goes	Totthodhara 的安装位置
 Where things are kept, and the version	数据存放位置和版本
 Which monitor shows the island	在哪个显示器上显示灵动岛
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	灵动岛展开后的标签页及
 While a fullscreen or maximised window covers it	全屏或最大化窗口遮住时
 While something plays	播放时
 While they don't fill the bar	未占满栏时
+While typing	打字时
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN 已关闭
 Wider while music plays, with the title and artist beside the cover	播放音乐时变宽，在封面旁显示歌名和歌手
 Widgets	小组件
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Windows 安全中心
 Windows Update	Windows 更新
 Windows asks for your permission once	Windows 会请求一次你的许可
@@ -659,6 +690,7 @@ Windows' taskbar	Windows 任务栏
 Wired	有线
 Without it, right-click the island for Settings and Quit	关闭后，右键单击岛以打开设置和退出
 Working on it…	正在处理…
+Wrap at the edges	边缘穿越
 Write something down…	写点什么…
 W{}	第 {} 周
 Yesterday	昨天
@@ -666,6 +698,7 @@ You're all caught up	已全部查看
 Your apps	你的应用
 Your calendars	你的日历
 Your info	帐户信息
+Your time	你的时间
 Your {} minute timer	你的 {} 分钟计时器
 Yours	你的
 admin	管理员
@@ -691,6 +724,7 @@ under 1 min	不到 1 分钟
 {} h {} min	{} 小时 {} 分钟
 {} is out of range	{} 不在范围内
 {} is ready	{} 已就绪
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} 已被其他应用占用。请在“设置 - 鼠标”中选择其他按键。
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} 已被其他应用占用。请在“设置 › 标签页”中选择其他快捷键。
 {} min	{} 分钟
 {} more, scroll here	还有 {} 项，在此滚动

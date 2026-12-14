@@ -25,6 +25,7 @@ Add apps	ऐप्स जोड़ें
 Airplane mode	हवाई जहाज़ मोड
 All	सभी
 All day	पूरे दिन
+All edges	सभी किनारे
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
 Anime	एनीमे
@@ -40,12 +41,14 @@ Area	क्षेत्र
 Auto	स्वतः
 Automatic	अपने-आप
 Background	पृष्ठभूमि
+Before it hides when still	रुके रहने पर छिपने से पहले
 Behaviour	व्यवहार
 Black	काला
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth और डिवाइस
 Bluetooth devices	Bluetooth डिवाइस
 Bluetooth is off	Bluetooth बंद है
+Both	दोनों
 Brightness	चमक
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
 Browse…	ब्राउज़ करें…
@@ -82,6 +85,7 @@ Clipboard history	क्लिपबोर्ड इतिहास
 Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
 Clipboard settings	क्लिपबोर्ड सेटिंग्स
 Clock	घड़ी
+Clocks	घड़ियाँ
 Close	बंद करें
 Close after leaving	हटने के बाद बंद करें
 Close all windows	सभी विंडो बंद करें
@@ -113,6 +117,10 @@ Couldn't be opened	खोला नहीं जा सका
 Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके अपने वॉलपेपर की कॉपी नहीं रखी जा सकी, इसलिए कुछ नहीं बदला गया
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
 Couldn't save the picture: {}	चित्र सहेजा नहीं जा सका: {}
+Crosshairs	क्रॉसहेयर
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Fill	भरें
 Find an app	ऐप ढूँढें
+Find the pointer	पॉइंटर ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
+Find, mark and move the pointer	पॉइंटर ढूँढें, चिह्नित करें और हिलाएँ
 Fit	फ़िट
 Floating	तैरता हुआ
 Floating shape only	केवल तैरते आकार के लिए
@@ -191,6 +201,7 @@ Height	ऊँचाई
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
+Hide the pointer	पॉइंटर छिपाएँ
 Hold it down and drag	दबाए रखें और खींचें
 How busy the PC is; drag it anywhere on the bar	PC कितना व्यस्त है; इसे बार पर कहीं भी खींचें
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
@@ -210,6 +221,7 @@ Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
 Into another format	दूसरे फ़ॉर्मेट में
 Island in the music's colour	संगीत के रंग में आइलैंड
+It comes back as soon as the mouse moves	माउस हिलते ही वापस आ जाता है
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
 It couldn't be saved	सहेजा नहीं जा सका
 It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
@@ -235,6 +247,7 @@ Language and region	भाषा और क्षेत्र
 Last: {}	पिछला: {}
 Last: {} · {}	पिछला: {} · {}
 Left	बाएँ
+Left and right	बाएँ और दाएँ
 LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन्वर्ट नहीं कर सका
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
@@ -256,6 +269,7 @@ Magnifier	आवर्धक
 Main screen	मुख्य स्क्रीन
 Make it…	इसे बनाएँ…
 Make them… (one PDF for all)	इन्हें बनाएँ… (सभी का एक PDF)
+Mark clicks	क्लिक चिह्नित करें
 Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
 Measuring…	मापा जा रहा है…
 Memory	मेमोरी
@@ -277,6 +291,7 @@ More display settings	अधिक डिस्प्ले सेटिंग�
 More files	अधिक फ़ाइलें
 Mostly clear	अधिकतर साफ़
 Mouse	माउस
+Mouse jump	माउस जंप
 Move	ले जाएँ
 Multitasking	मल्टीटास्किंग
 Music	संगीत
@@ -349,6 +364,7 @@ Notifications: set up	सूचनाएँ: सेट अप हैं
 Ocean	समुद्र
 Of the words in the island, the dock and Settings	आइलैंड, डॉक और सेटिंग्स में दिखने वाले शब्दों की
 Off	बंद
+Off hides them and keeps the ones you picked	बंद करने पर छिप जाती हैं और चुनी हुई बनी रहती हैं
 Off: nothing is counted. It never leaves your PC.	बंद: कुछ नहीं गिना जाता। यह कभी आपके PC से बाहर नहीं जाता।
 Office couldn't be started	Office प्रारंभ नहीं हो सका
 Office couldn't convert that file	Office वह फ़ाइल कन्वर्ट नहीं कर सका
@@ -376,6 +392,7 @@ Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
 Opens the Search tab from any app	किसी भी ऐप से खोज टैब खोलता है
 Or drag it from one to the other	या इसे एक से दूसरे पर खींचें
+Out at one edge, in at the other	एक किनारे से बाहर, दूसरे से अंदर
 Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
 Paired	युग्मित
@@ -390,6 +407,7 @@ Permission wasn't given	अनुमति नहीं दी गई
 Photos	फ़ोटो
 Pick a program, or copy a website's link and press Paste link.	कोई प्रोग्राम चुनें, या किसी वेबसाइट का लिंक कॉपी करके लिंक चिपकाएँ दबाएँ।
 Pick an area or a window, from any app	किसी भी ऐप से क्षेत्र या विंडो चुनें
+Pick up to three; the oldest goes for a fourth	तीन तक चुनें; चौथी पर सबसे पुरानी हटती है
 Picture	चित्र
 Pills behind meters, clocks and speed	मीटर, घड़ियों और स्पीड के पीछे पिल
 Pin	पिन करें
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Windows के बैनर बंद ह�
 Popup time	पॉपअप समय
 Popups	पॉपअप
 Power and battery	पावर और बैटरी
+Press Ctrl twice: the screen dims around it	Ctrl दो बार दबाएँ: उसके आसपास स्क्रीन धुंधली हो जाती है
 Press Enter to save	सहेजने के लिए Enter दबाएँ
 Preview files with Space	Space से फ़ाइलों का पूर्वावलोकन
 Previous, play or pause, and next while music plays	संगीत चलते समय पिछला, चलाएँ या रोकें, और अगला
@@ -483,6 +502,7 @@ Startup apps	स्टार्टअप ऐप्स
 Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
 Sticky keys	स्टिकी कुंजियाँ
 Sticky keys aren't available	स्टिकी कुंजियाँ उपलब्ध नहीं हैं
+Still for	रुका रहे
 Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
 Storage	संग्रहण
 Stretch	खींचें
@@ -542,14 +562,19 @@ These never pop up	ये कभी पॉप अप नहीं होते
 Thin line	पतली लाइन
 Thin line thickness	पतली लाइन की मोटाई
 Thin line while music plays	संगीत चलते समय पतली लाइन
+This PC's zone	इस पीसी का क्षेत्र
 This file can't be made into that format	यह फ़ाइल उस फ़ॉर्मेट में नहीं बदली जा सकती
 This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}
 This file couldn't be converted	यह फ़ाइल कन्वर्ट नहीं हो सकी
 This file isn't whole ({} names)	यह फ़ाइल पूरी नहीं है ({} नाम)
 This is Totthodhara {}	यह Totthodhara {} है
 This is the newest	यह नवीनतम है
+This key shows your screens small: click where the pointer should go	यह कुंजी स्क्रीन छोटी दिखाती है: जहाँ पॉइंटर जाना हो वहाँ क्लिक करें
+This key turns circles where you click on and off	यह कुंजी क्लिक पर घेरे चालू/बंद करती है
+This key turns lines through the pointer on and off	यह कुंजी पॉइंटर से गुज़रती रेखाएँ चालू/बंद करती है
 This needs Microsoft Office or LibreOffice	इसके लिए Microsoft Office या LibreOffice चाहिए
 Thunderstorm	आँधी-तूफ़ान
+Time zones	समय क्षेत्र
 Time's up	समय समाप्त
 Timer	टाइमर
 Title Case	शीर्षक रूप (Title)
@@ -561,6 +586,7 @@ Today's	आज का
 Todo	कार्य सूची
 Tomorrow	कल
 Tools	टूल्स
+Top and bottom	ऊपर और नीचे
 Totthodhara Settings	Totthodhara सेटिंग्स
 Totthodhara Setup	Totthodhara सेटअप
 Totthodhara is removed	Totthodhara हटा दिया गया
@@ -621,6 +647,7 @@ What you copy, kept for later	आप जो कॉपी करते हैं,
 Whatever you start shows up here	आप जो भी चलाएँगे, वह यहाँ दिखेगा
 When nothing is playing	जब कुछ नहीं चल रहा हो
 When several apps have music, the island shows this one	जब कई ऐप में संगीत हो, तो आइलैंड यह दिखाता है
+When still	रुके रहने पर
 Where Totthodhara goes	Totthodhara कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	खुले आइलैंड �
 While a fullscreen or maximised window covers it	जब कोई फ़ुलस्क्रीन या बड़ी विंडो इसे ढक दे
 While something plays	कुछ चलने के दौरान
 While they don't fill the bar	जब तक वे बार न भर दें
+While typing	टाइप करते समय
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
 Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
 Widgets	विजेट
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Windows सुरक्षा
 Windows Update	Windows अपडेट
 Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है
@@ -659,6 +690,7 @@ Windows' taskbar	Windows टास्कबार
 Wired	केबल
 Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
 Working on it…	काम चल रहा है…
+Wrap at the edges	किनारों से पार
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
 Yesterday	बीता कल
@@ -666,6 +698,7 @@ You're all caught up	आपने सब देख लिया
 Your apps	आपके ऐप्स
 Your calendars	आपके कैलेंडर
 Your info	आपकी जानकारी
+Your time	आपका समय
 Your {} minute timer	आपका {} मिनट का टाइमर
 Yours	आपका
 admin	व्यवस्थापक
@@ -691,6 +724,7 @@ under 1 min	1 मिनट से कम
 {} h {} min	{} घं. {} मिनट
 {} is out of range	{} रेंज से बाहर है
 {} is ready	{} तैयार है
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} किसी दूसरे ऐप ने लिया है। सेटिंग्स, माउस में दूसरी कुंजियाँ चुनें।
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} किसी दूसरे ऐप द्वारा उपयोग में है। सेटिंग्स, टैब में दूसरी कुंजियाँ चुनें।
 {} min	{} मिनट
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें

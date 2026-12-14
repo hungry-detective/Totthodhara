@@ -25,6 +25,7 @@ Add apps	Uygulama ekle
 Airplane mode	Uçak modu
 All	Tümü
 All day	Tüm gün
+All edges	Tüm kenarlar
 Allow it in Windows Settings › Privacy & security › Notifications	Windows Ayarları › Gizlilik ve güvenlik › Bildirimler bölümünden izin verin
 Alt+Space	Alt+Space
 Anime	Anime
@@ -40,12 +41,14 @@ Area	Alan
 Auto	Otomatik
 Automatic	Otomatik
 Background	Arka plan
+Before it hides when still	Durduğunda gizlenmeden önce
 Behaviour	Davranış
 Black	Siyah
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth ve cihazlar
 Bluetooth devices	Bluetooth cihazları
 Bluetooth is off	Bluetooth kapalı
+Both	İkisi de
 Brightness	Parlaklık
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Browse…	Gözat…
@@ -82,6 +85,7 @@ Clipboard history	Pano geçmişi
 Clipboard history, screenshots and wallpapers	Pano geçmişi, ekran görüntüleri ve duvar kağıtları
 Clipboard settings	Pano ayarları
 Clock	Saat
+Clocks	Saatler
 Close	Kapat
 Close after leaving	Ayrılınca kapanma süresi
 Close all windows	Tüm pencereleri kapat
@@ -113,6 +117,10 @@ Couldn't be opened	Açılamadı
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın kopyası saklanamadı, bu yüzden hiçbir şey değiştirilmedi
 Couldn't save the picture	Resim kaydedilemedi
 Couldn't save the picture: {}	Resim kaydedilemedi: {}
+Crosshairs	Artı imleç
+Ctrl+Alt+D	Ctrl+Alt+D
+Ctrl+Alt+H	Ctrl+Alt+H
+Ctrl+Alt+P	Ctrl+Alt+P
 Ctrl+Print Screen	Ctrl+Print Screen
 Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
@@ -154,7 +162,9 @@ File shelf	Dosya rafı
 Files	Dosyalar
 Fill	Doldur
 Find an app	Uygulama bul
+Find the pointer	İşaretçiyi bul
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
+Find, mark and move the pointer	İşaretçiyi bul, işaretle ve taşı
 Fit	Sığdır
 Floating	Yüzen
 Floating shape only	Yalnızca yüzen biçimde
@@ -191,6 +201,7 @@ Height	Yükseklik
 Hidden (password). Click to copy it again.	Gizli (parola). Yeniden kopyalamak için tıklayın.
 Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Windows hesabınız için şifrelenir
 Hide in fullscreen	Tam ekranda gizle
+Hide the pointer	İşaretçiyi gizle
 Hold it down and drag	Basılı tutup sürükleyin
 How busy the PC is; drag it anywhere on the bar	Bilgisayarın ne kadar meşgul olduğu; çubukta istediğiniz yere sürükleyin
 How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
@@ -210,6 +221,7 @@ Installing…	Yükleniyor…
 Into Word it needs Office or LibreOffice	Word'e dönüştürmek için Office veya LibreOffice gerekir
 Into another format	Başka bir biçime
 Island in the music's colour	Müziğin renginde ada
+It comes back as soon as the mouse moves	Fare oynar oynamaz geri gelir
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
 It couldn't be saved	Kaydedilemedi
 It couldn't be started: {}	Başlatılamadı: {}
@@ -235,6 +247,7 @@ Language and region	Dil ve bölge
 Last: {}	Son çalan: {}
 Last: {} · {}	Son çalan: {} · {}
 Left	Sol
+Left and right	Sol ve sağ
 LibreOffice couldn't convert that file	LibreOffice bu dosyayı dönüştüremedi
 LibreOffice isn't there any more	LibreOffice artık yüklü değil
 LibreOffice took too long	LibreOffice çok uzun sürdü
@@ -256,6 +269,7 @@ Magnifier	Büyüteç
 Main screen	Ana ekran
 Make it…	Dönüştür…
 Make them… (one PDF for all)	Dönüştür… (hepsi tek PDF)
+Mark clicks	Tıklamaları işaretle
 Maximised and snapped windows stop below it	Ekranı kaplayan ve yaslanan pencereler altında durur
 Measuring…	Ölçülüyor…
 Memory	Bellek
@@ -277,6 +291,7 @@ More display settings	Diğer ekran ayarları
 More files	Diğer dosyalar
 Mostly clear	Çoğunlukla açık
 Mouse	Fare
+Mouse jump	Fare atlama
 Move	Taşı
 Multitasking	Çoklu görev
 Music	Müzik
@@ -349,6 +364,7 @@ Notifications: set up	Bildirimler: ayarlandı
 Ocean	Okyanus
 Of the words in the island, the dock and Settings	Ada, dock ve Ayarlar'daki metinlerin dili
 Off	Kapalı
+Off hides them and keeps the ones you picked	Kapalıyken gizlenir, seçtikleriniz kalır
 Off: nothing is counted. It never leaves your PC.	Kapalı: hiçbir şey sayılmaz. Hiçbir veri bilgisayarınızdan çıkmaz.
 Office couldn't be started	Office başlatılamadı
 Office couldn't convert that file	Office bu dosyayı dönüştüremedi
@@ -376,6 +392,7 @@ Open width	Genişlik (açık)
 Open {}	{} sayfasını aç
 Opens the Search tab from any app	Arama sekmesini her uygulamadan açar
 Or drag it from one to the other	Ya da birinden diğerine sürükleyin
+Out at one edge, in at the other	Bir kenardan çıkar, diğerinden girer
 Over maximised windows	Ekranı kaplayan pencerelerin üstünde
 PC screen only	Yalnızca bilgisayar ekranı
 Paired	Eşleştirildi
@@ -390,6 +407,7 @@ Permission wasn't given	İzin verilmedi
 Photos	Fotoğraflar
 Pick a program, or copy a website's link and press Paste link.	Bir program seçin veya bir web sitesinin bağlantısını kopyalayıp Bağlantıyı yapıştır'a basın.
 Pick an area or a window, from any app	Herhangi bir uygulamadan bir alan veya pencere seçin
+Pick up to three; the oldest goes for a fourth	En fazla üç; dördüncüde en eskisi çıkar
 Picture	Resim
 Pills behind meters, clocks and speed	Gösterge, saat ve hızın arkasında hap şekli
 Pin	Sabitle
@@ -401,6 +419,7 @@ Pop up when Windows' banners are off	Windows başlıkları kapalıyken de göste
 Popup time	Açılır pencere süresi
 Popups	Açılır pencereler
 Power and battery	Güç ve pil
+Press Ctrl twice: the screen dims around it	Ctrl’ye iki kez basın: çevresi kararır
 Press Enter to save	Kaydetmek için Enter'a basın
 Preview files with Space	Space ile dosya önizleme
 Previous, play or pause, and next while music plays	Müzik çalarken önceki, oynat veya duraklat ve sonraki
@@ -483,6 +502,7 @@ Startup apps	Başlangıç uygulamaları
 Startup, updates and where the island shows	Başlangıç, güncellemeler ve adanın görüneceği yer
 Sticky keys	Yapışkan Tuşlar
 Sticky keys aren't available	Yapışkan Tuşlar kullanılamıyor
+Still for	Hareketsiz süre
 Stopped; the rest wasn't converted	Durduruldu; kalanlar dönüştürülmedi
 Storage	Depolama
 Stretch	Uzat
@@ -542,14 +562,19 @@ These never pop up	Bunlar hiçbir zaman açılmaz
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
 Thin line while music plays	Müzik çalarken ince çizgi
+This PC's zone	Bu bilgisayarın dilimi
 This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file can't be read: {}	Bu dosya okunamıyor: {}
 This file couldn't be converted	Bu dosya dönüştürülemedi
 This file isn't whole ({} names)	Bu dosya eksik ({} ad)
 This is Totthodhara {}	Bu, Totthodhara {}
 This is the newest	Bu en yeni sürüm
+This key shows your screens small: click where the pointer should go	Bu tuş ekranları küçük gösterir: işaretçinin gideceği yere tıklayın
+This key turns circles where you click on and off	Bu tuş tıklanan yerdeki halkaları açıp kapatır
+This key turns lines through the pointer on and off	Bu tuş işaretçiden geçen çizgileri açıp kapatır
 This needs Microsoft Office or LibreOffice	Bunun için Microsoft Office veya LibreOffice gerekir
 Thunderstorm	Gök gürültülü fırtına
+Time zones	Saat dilimleri
 Time's up	Süre doldu
 Timer	Zamanlayıcı
 Title Case	Baş Harfler Büyük
@@ -561,6 +586,7 @@ Today's	Bugünün
 Todo	Yapılacaklar
 Tomorrow	Yarın
 Tools	Araçlar
+Top and bottom	Üst ve alt
 Totthodhara Settings	Totthodhara Ayarları
 Totthodhara Setup	Totthodhara Kurulumu
 Totthodhara is removed	Totthodhara kaldırıldı
@@ -621,6 +647,7 @@ What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
 Whatever you start shows up here	Başlattığınız her şey burada görünür
 When nothing is playing	Hiçbir şey çalmıyorken
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir
+When still	Hareketsizken
 Where Totthodhara goes	Totthodhara yükleme konumu
 Where things are kept, and the version	Verilerin saklandığı yer ve sürüm
 Which monitor shows the island	Adanın gösterileceği monitör
@@ -628,10 +655,14 @@ Which tabs the open island has, and their keys	Açık adadaki sekmeler ve tuşla
 While a fullscreen or maximised window covers it	Tam ekran veya büyütülmüş bir pencere onu kapatırken
 While something plays	Bir şey çalarken
 While they don't fill the bar	Çubuğu doldurmadıkları sürece
+While typing	Yazarken
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 Widgets	Pencere öğeleri
+Win+Alt+P	Win+Alt+P
+Win+Shift+D	Win+Shift+D
+Win+Shift+H	Win+Shift+H
 Windows Security	Windows Güvenliği
 Windows Update	Windows Update
 Windows asks for your permission once	Windows izninizi bir kez ister
@@ -659,6 +690,7 @@ Windows' taskbar	Windows görev çubuğu
 Wired	Kablolu
 Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için adaya sağ tıklayın
 Working on it…	Üzerinde çalışılıyor…
+Wrap at the edges	Kenarlardan geç
 Write something down…	Bir şeyler yazın…
 W{}	H{}
 Yesterday	Dün
@@ -666,6 +698,7 @@ You're all caught up	Yeni bildirim yok
 Your apps	Uygulamalarınız
 Your calendars	Takvimleriniz
 Your info	Bilgileriniz
+Your time	Sizin saatiniz
 Your {} minute timer	{} dakikalık zamanlayıcınız
 Yours	Sizinki
 admin	yönetici
@@ -691,6 +724,7 @@ under 1 min	1 dk'dan az
 {} h {} min	{} sa {} dk
 {} is out of range	{} kapsama alanı dışında
 {} is ready	{} hazır
+{} is taken by another app. Pick other keys in Settings, Mouse.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar, Fare’den başka tuşlar seçin.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar, Sekmeler'den başka tuşlar seçin.
 {} min	{} dk
 {} more, scroll here	{} tane daha, buradan kaydırın
