@@ -10,7 +10,9 @@
 0 min	0 मिनट
 1 event	1 इवेंट
 7 days	7 दिन
+A longer message is cut after these	लंबा संदेश इसके बाद काटा जाता है
 A note before events	इवेंट से पहले रिमाइंडर
+A thin line until you point at it, like the island; windows reach the taskbar	आइलैंड की तरह, इशारा करने तक एक पतली रेखा; विंडो टास्कबार तक पहुँचती हैं
 A video or picture behind the desktop icons	डेस्कटॉप आइकनों के पीछे एक वीडियो या तस्वीर
 A video's sound	वीडियो की आवाज़
 About this PC	इस PC के बारे में
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	एनीमे
 Any app on this PC, a program you pick, or a website	इस PC का कोई भी ऐप, चुना हुआ प्रोग्राम या वेबसाइट
 App	ऐप
-Appearance	रूप
 Apps	ऐप्स
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
 Apps not kept	जो ऐप सहेजे नहीं जाते
 Apps show up here once they play something.	कुछ चलाते ही ऐप यहाँ दिखते हैं।
 Apps, Windows settings and your files, by name	ऐप्स, Windows सेटिंग्स और आपकी फ़ाइलें, नाम से
+Apps, folders, files and settings, from one key	ऐप, फ़ोल्डर, फ़ाइलें और सेटिंग्स, एक कुंजी से
 Area	क्षेत्र
+As wide as the closed island	बंद आइलैंड जितनी चौड़ी
 Auto	स्वतः
 Automatic	अपने-आप
 Background	पृष्ठभूमि
 Before it hides when still	रुके रहने पर छिपने से पहले
-Behaviour	व्यवहार
 Black	काला
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth और डिवाइस
@@ -53,6 +55,7 @@ Brightness	चमक
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
 Browse…	ब्राउज़ करें…
 Built-in screen	बिल्ट-इन स्क्रीन
+Burst	विस्फोट
 Busy	व्यस्त
 CPU	CPU
 Calendar	कैलेंडर
@@ -78,8 +81,10 @@ Clear history	इतिहास साफ़ करें
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
+Click animation	क्लिक एनिमेशन
 Click to add	जोड़ने के लिए क्लिक करें
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
+Clip Bar	Clip Bar
 Clipboard	क्लिपबोर्ड
 Clipboard history	क्लिपबोर्ड इतिहास
 Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
@@ -92,12 +97,13 @@ Close all windows	सभी विंडो बंद करें
 Close window	विंडो बंद करें
 Closed corners	बंद होने पर कोने
 Closed height	बंद होने पर ऊँचाई
+Closed line sits	बंद रेखा की जगह
 Closed width	बंद होने पर चौड़ाई
 Closing…	बंद हो रहा है…
 Cloudy	बादल
 Color filters	रंग फ़िल्टर
 Colors	रंग
-Colours of the island	आइलैंड के रंग
+Colours of the island and the Clip Bar	आइलैंड और Clip Bar के रंग
 Connect	कनेक्ट करें
 Connected	कनेक्ट है
 Connected, secured	कनेक्ट है, सुरक्षित
@@ -105,6 +111,7 @@ Convert	कन्वर्ट करें
 Convert files	फ़ाइलें कन्वर्ट करें
 Converted	कन्वर्ट हो गया
 Copied, and kept in the Tools tab	कॉपी हुआ और टूल्स टैब में रखा गया
+Copies it shows	दिखाई जाने वाली कॉपी
 Copies line up	कॉपियाँ कहाँ लगें
 Copy	कॉपी करें
 Copy screenshots	स्क्रीनशॉट कॉपी करें
@@ -136,16 +143,20 @@ Delete it?	हटाएँ?
 Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
+Dot	बिंदु
 Download and upload, every second	डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
 Drag files, pictures or text and a place to drop them shows above the bar	फ़ाइलें, तस्वीरें या टेक्स्ट खींचें, बार के ऊपर उन्हें छोड़ने की जगह दिखेगी
+Drag it out	इसे बाहर खींचें
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
 Drop files here	फ़ाइलें यहाँ छोड़ें
+Drop files or text on it; drag them all out later in one go	फ़ाइलें या टेक्स्ट उस पर छोड़ें; बाद में सब एक साथ बाहर खींचें
 Drop here	यहाँ छोड़ें
 Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
+Drop shelf	ड्रॉप शेल्फ़
 Drop zone while dragging	खींचते समय ड्रॉप ज़ोन
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
@@ -160,19 +171,24 @@ Extend	विस्तारित करें
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
 File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
+Files from Everything	Everything से फ़ाइलें
 Fill	भरें
 Find an app	ऐप ढूँढें
+Find files faster with Everything: click to install it	Everything से फ़ाइलें तेज़ी से खोजें: इंस्टॉल करने के लिए क्लिक करें
+Find files faster with Everything: click to start it	Everything से फ़ाइलें तेज़ी से खोजें: शुरू करने के लिए क्लिक करें
 Find the pointer	पॉइंटर ढूँढें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
 Find, mark and move the pointer	पॉइंटर ढूँढें, चिह्नित करें और हिलाएँ
 Fit	फ़िट
 Floating	तैरता हुआ
 Floating shape only	केवल तैरते आकार के लिए
+Floating window	फ़्लोटिंग विंडो
 Fog	कोहरा
 Folder	फ़ोल्डर
 Folder with 1 item	1 आइटम वाला फ़ोल्डर
 Folder with 10,000 items or more	10,000 या अधिक आइटम वाला फ़ोल्डर
 Folder with {} items	{} आइटम वाला फ़ोल्डर
+Folders	फ़ोल्डर
 Follow mouse	माउस के साथ
 Fonts	फ़ॉन्ट
 For the weather in the Widgets tab	विजेट टैब में मौसम के लिए
@@ -181,13 +197,16 @@ Forest	वन
 Format JSON	JSON फ़ॉर्मेट करें
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
+Free, from voidtools; installed by winget, Windows' own installer	मुफ़्त, voidtools से; Windows के अपने इंस्टॉलर winget से इंस्टॉल होता है
 From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
 GPU	GPU
 Game Mode	गेम मोड
 Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
 Gap from top	ऊपर से दूरी
 General	सामान्य
+Get Everything	Everything पाएँ
 Get LibreOffice	LibreOffice पाएँ
+Getting Everything…	Everything लाया जा रहा है…
 Getting today's pictures…	आज के चित्र लाए जा रहे हैं…
 Ghibli	Ghibli
 GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
@@ -204,13 +223,14 @@ Hide in fullscreen	फ़ुल स्क्रीन में छिपाए�
 Hide the pointer	पॉइंटर छिपाएँ
 Hold it down and drag	दबाए रखें और खींचें
 How busy the PC is; drag it anywhere on the bar	PC कितना व्यस्त है; इसे बार पर कहीं भी खींचें
+How long a new notification stays	नई सूचना कितनी देर दिखती है
 How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
 How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
-How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
 How tall the bar is	बार कितना ऊँचा है
 How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
 Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
+In the middle of the screen, like a launcher; off opens it in the island	स्क्रीन के बीच, लॉन्चर की तरह; बंद हो तो आइलैंड में खुलता है
 In {} days	{} दिन में
 Install	इंस्टॉल करें
 Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	इंस्�
 Installing…	इंस्टॉल हो रहा है…
 Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
 Into another format	दूसरे फ़ॉर्मेट में
+Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It comes back as soon as the mouse moves	माउस हिलते ही वापस आ जाता है
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
 Light	हल्का
+Lines on the island	आइलैंड पर पंक्तियाँ
 Links	लिंक
 Live captions	लाइव कैप्शन
 Live wallpaper	लाइव वॉलपेपर
@@ -293,6 +315,8 @@ Mostly clear	अधिकतर साफ़
 Mouse	माउस
 Mouse jump	माउस जंप
 Move	ले जाएँ
+Move files when dragged out	बाहर खींचने पर फ़ाइलें ले जाएँ
+Much faster when Everything (voidtools) runs; else Windows' own index	Everything (voidtools) चलने पर बहुत तेज़; वरना Windows का इंडेक्स
 Multitasking	मल्टीटास्किंग
 Music	संगीत
 Music buttons on the closed island	बंद आइलैंड पर संगीत बटन
@@ -320,6 +344,7 @@ No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
 No app has that name.	इस नाम का कोई ऐप नहीं है।
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
+No glass and no pills; copied items get an outline	न ग्लास, न पिल; कॉपी की गई चीज़ों को किनारा मिलता है
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
 No more apps found on this PC.	इस PC पर और ऐप्स नहीं मिले।
@@ -390,8 +415,9 @@ Open height	खुलने पर ऊँचाई
 Open network	खुला नेटवर्क
 Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
-Opens the Search tab from any app	किसी भी ऐप से खोज टैब खोलता है
+Opens Search from any app	किसी भी ऐप से खोज खोलता है
 Or drag it from one to the other	या इसे एक से दूसरे पर खींचें
+Otherwise they are copied; the shelf itself never moves or deletes anything	नहीं तो कॉपी होती हैं; शेल्फ़ ख़ुद कभी कुछ नहीं हटाती या मिटाती
 Out at one edge, in at the other	एक किनारे से बाहर, दूसरे से अंदर
 Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	हटाया जा रह�
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
 Right	दाएँ
+Ripple	लहर
 Rose	गुलाबी
 Rounded ends	गोल किनारे
+Running	चल रहा है
 Same as Windows	Windows के समान
 Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
@@ -472,8 +500,9 @@ Setting up	सेट अप हो रहा है
 Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
 Settings error	सेटिंग्स त्रुटि
+Shake the mouse while dragging: a shelf comes to hold it	खींचते समय माउस हिलाएँ: उसे रखने के लिए शेल्फ़ आती है
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	माउस हिलाएँ: बार की जगह आपकी नई कॉपी टेक्स्ट कर्सर या पॉइंटर के पास दिखती हैं
 Shape	आकृति
-Shelf bar	शेल्फ़ बार
 Show Windows taskbar	Windows टास्कबार दिखाएँ
 Show Windows' taskbar	Windows का टास्कबार दिखाएँ
 Show desktop	डेस्कटॉप दिखाएँ
@@ -481,11 +510,13 @@ Show hidden icons	छिपे हुए आइकन दिखाएँ
 Show it	फ़ोल्डर में दिखाएँ
 Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
-Show the shelf bar	शेल्फ़ बार दिखाएँ
+Show the Clip Bar	Clip Bar दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
+Side of the screen	स्क्रीन की तरफ़
 Sign-in options	साइन-इन विकल्प
+Smart shelf	स्मार्ट शेल्फ़
 Snow	बर्फ़
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
@@ -494,12 +525,13 @@ Sort lines	पंक्तियाँ क्रमबद्ध करें
 Sound	ध्वनि
 Sound output	ध्वनि आउटपुट
 Space	अंतरिक्ष
+Sparkle	चमक
 Speakers	स्पीकर
 Start	प्रारंभ
 Start settings	प्रारंभ सेटिंग्स
 Start with Windows	Windows के साथ प्रारंभ करें
 Startup apps	स्टार्टअप ऐप्स
-Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
+Startup, updates and language	स्टार्टअप, अपडेट और भाषा
 Sticky keys	स्टिकी कुंजियाँ
 Sticky keys aren't available	स्टिकी कुंजियाँ उपलब्ध नहीं हैं
 Still for	रुका रहे
@@ -508,6 +540,7 @@ Storage	संग्रहण
 Stretch	खींचें
 Sunset	सूर्यास्त
 Synced lyrics	सिंक किए गए बोल
+Tab changes	Tab से बदलें
 Tabs	टैब
 Take it away	हटाएँ
 Task Manager	कार्य प्रबंधक
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	व�
 That picture couldn't be written	वह चित्र लिखा नहीं जा सका
 That time is over	वह समय बीत चुका है
 The Apps tab is full: take one away to add another.	ऐप्स टैब भरा है: दूसरा जोड़ने के लिए एक हटाएँ।
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	आइलैंड का ऐप्स टैब जिन ऐप्स को चलाता है
 The bar above Windows' taskbar: what you copied, meters and clocks	टास्कबार के ऊपर का बार: जो आपने कॉपी किया, मीटर और घड़ियाँ
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
@@ -541,9 +575,9 @@ The copied items always have one	कॉपी किए गए आइटम प�
 The last ones show here	हाल की फ़ाइलें यहाँ दिखती हैं
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The newest copies; the clipboard window has them all	नई कॉपियाँ; क्लिपबोर्ड विंडो में सब हैं
+The notch at the top: its look, size and behaviour	ऊपर का नॉच: रूप, आकार और व्यवहार
 The one playing	जो चल रहा है
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
-The shelf bar	शेल्फ़ बार
 The shelf is full	शेल्फ़ भर गया है
 The update could not be unpacked	अपडेट खोला नहीं जा सका
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
@@ -553,7 +587,6 @@ The weather service didn't answer	मौसम सेवा ने जवाब 
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।
 Their copies stay out of the history	उनकी कॉपी इतिहास में नहीं रहती
 Theme	थीम
-Theme, shape and size of the island	आइलैंड की थीम, आकृति और आकार
 Themes	थीम
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	यह फ़ाइल पूरी नही�
 This is Totthodhara {}	यह Totthodhara {} है
 This is the newest	यह नवीनतम है
 This key shows your screens small: click where the pointer should go	यह कुंजी स्क्रीन छोटी दिखाती है: जहाँ पॉइंटर जाना हो वहाँ क्लिक करें
-This key turns circles where you click on and off	यह कुंजी क्लिक पर घेरे चालू/बंद करती है
 This key turns lines through the pointer on and off	यह कुंजी पॉइंटर से गुज़रती रेखाएँ चालू/बंद करती है
+This key turns marks where you click on and off	यह कुंजी क्लिक के निशान चालू और बंद करती है
 This needs Microsoft Office or LibreOffice	इसके लिए Microsoft Office या LibreOffice चाहिए
 Thunderstorm	आँधी-तूफ़ान
+Time on the island	आइलैंड पर समय
 Time zones	समय क्षेत्र
 Time's up	समय समाप्त
 Timer	टाइमर
@@ -601,6 +635,7 @@ Totthodhara on GitHub	GitHub पर Totthodhara
 Touchpad	टचपैड
 Town or city	कस्बा या शहर
 Transform and paste	बदलें और पेस्ट करें
+Transparent	पारदर्शी
 Trim spaces	खाली जगह हटाएँ
 Troubleshoot	समस्या निवारण
 Try again	फिर से प्रयास करें
@@ -641,8 +676,10 @@ Volume per app	हर ऐप का वॉल्यूम
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
 Wallpaper	वॉलपेपर
 Wallpapers	वॉलपेपर
+Waves	तरंगें
 Weather	मौसम
 Website	वेबसाइट
+What a marked click looks like	चिह्नित क्लिक कैसा दिखता है
 What drops down from the island	आइलैंड से क्या नीचे आता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
 What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
@@ -728,6 +765,7 @@ under 1 min	1 मिनट से कम
 {} is ready	{} तैयार है
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} किसी दूसरे ऐप ने लिया है। सेटिंग्स, माउस में दूसरी कुंजियाँ चुनें।
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} किसी दूसरे ऐप द्वारा उपयोग में है। सेटिंग्स, टैब में दूसरी कुंजियाँ चुनें।
+{} items: drag them out	{} आइटम: बाहर खींचें
 {} min	{} मिनट
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
 {} on the shelf	शेल्फ़ पर {}

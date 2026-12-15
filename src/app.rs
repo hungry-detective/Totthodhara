@@ -695,6 +695,7 @@ impl App {
             hide_typing: matches!(m.hide, HideWhen::Typing | HideWhen::Both),
             hide_still: matches!(m.hide, HideWhen::Still | HideWhen::Both),
             hide_after: std::time::Duration::from_secs_f32(m.hide_after.clamp(1.0, 600.0)),
+            click: m.click,
         };
         let keys = [m.highlight_key, m.crosshairs_key, m.jump_key].iter().any(|k| *k != Default::default());
         let wanted = s.find || s.wrap.sides || s.wrap.ends || s.hide_typing || s.hide_still || keys;
@@ -744,11 +745,14 @@ impl App {
     /// none is left, returns to the closed island (or opens it if hovered).
     fn show_current_popup(&mut self) {
         let now = Self::now_ms();
+        self.popups.current(now);
+        let elapsed = self.popups.elapsed(now);
         let current = self.popups.current(now);
         // A notification can be clicked to open its app; the rest let
         // clicks through to what is under them.
         let clickable = app_of_popup(current).is_some();
-        let showing = current.map(PopupKind::size);
+        let showing = current.map(|k| k.size_at(elapsed));
+        let is_notification = matches!(current, Some(PopupKind::Notification { .. }));
         if self.size != SizeClass::Expanded {
             overlay::set_click_through(self.hwnd(), !clickable);
         }
@@ -775,10 +779,18 @@ impl App {
             self.redraw();
             let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
         } else {
-            self.redraw();
+            // A notification's next line comes in softly.
+            if is_notification {
+                let _ = self.visual.set_content_opacity(0.0);
+                self.redraw();
+                let _ = self.visual.fade_content(1.0, FADE_IN_MS, 0);
+            } else {
+                self.redraw();
+            }
         }
+        let next_line = self.popups.current(now).and_then(|k| popup::next_line_in(k, elapsed));
         if let Some(deadline) = self.popups.deadline() {
-            let wait = deadline.saturating_sub(now).max(1) as u32;
+            let wait = deadline.saturating_sub(now).min(next_line.unwrap_or(u64::MAX)).max(1) as u32;
             unsafe {
                 SetTimer(Some(self.hwnd()), TIMER_POPUP, wait, None);
             }
@@ -920,6 +932,7 @@ impl App {
         let active = self.active;
         let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
+        let popup_elapsed = self.popups.elapsed(Self::now_ms());
         let live = self.panels.iter().find_map(|p| p.live());
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         let buttons = self.cfg.current.island.music_buttons;
@@ -954,9 +967,9 @@ impl App {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
                     draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()));
                 }
-                SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
+                SizeClass::Level | SizeClass::Popup | SizeClass::Banner(..) if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
-                        popup::draw(p, full, k);
+                        popup::draw_at(p, full, k, popup_elapsed);
                     }
                 }
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
@@ -985,7 +998,7 @@ impl App {
                     }
                 }
                 // A popup on its way out has nothing left to show.
-                SizeClass::Level | SizeClass::Popup => {}
+                SizeClass::Level | SizeClass::Popup | SizeClass::Banner(..) => {}
                 SizeClass::Collapsed | SizeClass::Music => {
                     let indicators: Vec<_> = panels.iter().filter_map(|p| p.strip_indicator()).collect();
                     let mut x = full.x + full.w - 14.0 - 16.0 * indicators.len() as f32;
@@ -1330,6 +1343,8 @@ impl App {
             AppEvent::Meters(m) => self.on_meters(m),
             AppEvent::ShelfBarDrop(files, text) => self.clip_action(crate::clipboard::panel::ClipAction::Keep(files, text)),
             AppEvent::DropZone(news) => self.on_zone_news(news),
+            AppEvent::DropShelfOver(on) => self.on_drop_shelf_over(on),
+            AppEvent::DropShelfDrop(files, text) => self.on_drop_shelf_drop(files, text),
             AppEvent::WorkArea => {
                 self.place_shelf_bar();
                 self.follow_work_area();
@@ -1339,7 +1354,10 @@ impl App {
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
-            AppEvent::CloseIsland => self.collapse(),
+            AppEvent::CloseIsland => {
+                self.collapse();
+                self.close_search_window();
+            }
             AppEvent::OpenSettings => {
                 self.collapse();
                 self.open_settings();
@@ -1914,6 +1932,14 @@ impl App {
                 self.redraw_shelf_bar();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_SLIM => {
+                self.watch_slim();
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_SMART => {
+                self.watch_smart();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == shelf_host::TIMER_ZONE => {
                 self.watch_drop_zone();
                 Some(LRESULT(0))
@@ -1936,6 +1962,8 @@ impl App {
             }
             crate::events::WM_APP_SHELFBAR => Some(self.on_shelf_message(wparam, lparam)),
             crate::events::WM_APP_BOARD => Some(self.on_board_message(wparam, lparam)),
+            crate::events::WM_APP_DROPSHELF => Some(self.on_drop_shelf_message(wparam, lparam)),
+            crate::events::WM_APP_SMART => Some(self.on_smart_message(wparam, lparam)),
             crate::events::WM_APP_SPEED => Some(self.on_speed_message(wparam)),
             WM_CHAR if self.size == SizeClass::Expanded => {
                 let c = joined(&mut self.half_char, wparam.0 as u16);
@@ -1980,7 +2008,13 @@ impl App {
             }
             WM_HOTKEY => {
                 match Job::from_id(wparam.0) {
-                    Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
+                    Some(Job::Search) if self.picker.is_none() => {
+                        if self.cfg.current.search.window {
+                            self.open_search_window();
+                        } else {
+                            self.toggle_search();
+                        }
+                    }
                     Some(Job::Screenshot) => self.take_shot(false),
                     Some(job) if job.tool().is_some() => {
                         if let (Some(m), Some(t)) = (&self.mouse, job.tool()) {
@@ -2210,8 +2244,11 @@ impl App {
             }
             WM_APP_TRAY => {
                 let mouse = (lparam.0 as u32) & 0xFFFF;
-                if mouse == WM_RBUTTONUP || mouse == WM_LBUTTONUP {
+                // A click opens Settings; the right button gives the menu.
+                if mouse == WM_RBUTTONUP {
                     self.show_app_menu();
+                } else if mouse == WM_LBUTTONUP {
+                    self.open_settings();
                 }
                 Some(LRESULT(0))
             }
@@ -2388,7 +2425,7 @@ mod tests {
     }
 
     fn notice(aumid: &str) -> PopupKind {
-        PopupKind::Notification { app: "App".into(), title: "Hi".into(), aumid: aumid.into() }
+        PopupKind::Notification { app: "App".into(), text: "Hi".into(), aumid: aumid.into(), pieces: Vec::new(), ms: 3000 }
     }
 
     #[test]

@@ -127,6 +127,7 @@ fn serve(l: &UserNotificationListener, tx: &EventSender, rx: &Receiver<Cmd>, eve
             let h = digest(&items);
             if h != last {
                 last = h;
+                log::debug(&format!("notifications: {} read", items.len()));
                 tx.send(AppEvent::Notifications(items));
             }
         }
@@ -183,9 +184,10 @@ fn read_all(l: &UserNotificationListener) -> windows::core::Result<Vec<NotifItem
 }
 
 fn to_item(n: &UserNotification) -> windows::core::Result<NotifItem> {
-    let info = n.AppInfo()?;
-    let app = info.DisplayInfo().and_then(|d| d.DisplayName()).map(|s| s.to_string_lossy()).unwrap_or_default();
-    let aumid = info.AppUserModelId().map(|s| s.to_string_lossy()).unwrap_or_default();
+    // Some senders have no app info ("not implemented"); their words still count.
+    let info = n.AppInfo().ok();
+    let app = info.as_ref().and_then(|i| i.DisplayInfo().and_then(|d| d.DisplayName()).ok()).map(|s| s.to_string_lossy()).unwrap_or_default();
+    let aumid = info.as_ref().and_then(|i| i.AppUserModelId().ok()).map(|s| s.to_string_lossy()).unwrap_or_default();
     let lines: Vec<String> = n
         .Notification()?
         .Visual()?

@@ -1,83 +1,118 @@
-<p align="center"><img src="docs/hero.png" alt="Totthodhara: a clipboard shelf docked above the Windows taskbar"></p>
+<p align="center"><img src="docs/pictures/hero.png" alt="Totthodhara: the island open on music at the top of the screen, the clipboard window, the smart shelf, the drop shelf and the Clip Bar above Windows' taskbar"></p>
 
 <p align="center">
-  <a href="https://github.com/hungry-detective/Totthodhara/releases/latest"><img src="https://img.shields.io/github/v/release/hungry-detective/Totthodhara?label=download&style=for-the-badge&color=60cdff&labelColor=1e1f26" alt="Download latest release"></a>
+  <a href="https://github.com/hungry-detective/Totthodhara/releases/latest"><img src="https://img.shields.io/github/v/release/hungry-detective/Totthodhara?label=download&style=for-the-badge&color=60cdff&labelColor=1e1f26" alt="Download the latest release"></a>
   <a href="https://github.com/hungry-detective/Totthodhara/releases/latest"><img src="https://img.shields.io/github/downloads/hungry-detective/Totthodhara/total?style=for-the-badge&color=7c5cff&labelColor=1e1f26" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-1e1f26?style=for-the-badge" alt="Windows 10 and 11">
+  <a href="https://apps.microsoft.com/detail/9P2959VB9726"><img src="https://img.shields.io/badge/Microsoft%20Store-get%20it-1e1f26?style=for-the-badge&labelColor=1e1f26&color=2f7fea" alt="Get it from the Microsoft Store"></a>
 </p>
 
-<h3 align="center">Never lose a copy again.</h3>
-<p align="center">A floating clipboard shelf for Windows that sits right above your taskbar.<br>Every text, link, color, image and file you copy becomes a card — click it to paste.</p>
+<h3 align="center">A Dynamic Island and a clipboard bar for Windows.</h3>
+<p align="center">A small island hangs from the top of your screen: music, calendar, quick controls,<br>notifications and more, one click away. Above the taskbar, the Clip Bar keeps everything you copy.<br>One Rust program of a few MB. No web view, no account, nothing sent anywhere unasked.</p>
 
 ---
 
 ## ⬇️ Download
 
-1. Download **[`Totthodhara-windows-portable.zip`](https://github.com/hungry-detective/Totthodhara/releases/latest/download/Totthodhara-windows-portable.zip)** from the [latest release](https://github.com/hungry-detective/Totthodhara/releases/latest).
-2. Extract it anywhere (Desktop, a USB stick, `C:\Tools`…).
-3. Run `Totthodhara.exe`. There's no installer.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9P2959VB9726)**: installs, updates and removes itself.
+- **Portable zip:** download **[`Totthodhara-windows-portable.zip`](https://github.com/hungry-detective/Totthodhara/releases/latest/download/Totthodhara-windows-portable.zip)**, extract it anywhere and run `Totthodhara.exe`.
 
-- **Portable:** history, settings and copied files live in the `data` folder next to the exe.
-- **Auto-update:** the app checks on start (or Settings → About → Check for updates). It downloads the new zip, verifies its SHA-256, swaps the program files and restarts. Your `data` folder is never touched.
-- **One shelf only:** starting it again replaces the running copy instead of opening a second shelf.
+The portable copy keeps all it knows in the `data` folder next to the exe: settings, clipboard history, notes and the rest. It looks for updates on GitHub; when one is out it is downloaded, checked against the release's SHA-256, and installed **only when you click Update**. Only the program is replaced: your `data` folder stays as it is.
 
-## ✨ What it does
+## 🏝️ The island
 
-<p align="center"><img src="docs/features.png" alt="Click to paste, drag cards into any app, pins and snippets, live meters, themes, auto-hide in fullscreen"></p>
+<p align="center"><img src="docs/pictures/island-tabs.png" alt="The island's tabs: music, calendar, quick controls, screen time, widgets, notifications, to-do, notes, task manager, tools, file shelf and clipboard"></p>
 
-- **Clipboard history:** text, links (with site icons), colors (with swatches), images (with thumbnails) and files.
-- **Click to paste:** <kbd>Shift</kbd>+click selects cards for **Paste All**. <kbd>Ctrl</kbd>+click deletes a card.
-- **Drag cards out:** drop an image or file card into WhatsApp, a browser upload, email or Explorer — it arrives as the real file with its original name.
-- **Hover previews:** full images, full text and file details.
-- **Right-click a card:** Pin, Save as snippet, Transform (UPPER, lower, Title, trim, sort, unique, join), Copy as HEX/RGB/HSL, Copy page title, Copy email or number, and Delete.
-- **Search:** press <kbd>Ctrl</kbd>+<kbd>F</kbd>.
-- **Clipboard panel:** click the grid button on the shelf or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>`</kbd> for a big panel with All / Text / Links / Images / Files / Pinned tabs, search, and large cards you can pin, delete, drag out or click to paste. <kbd>Enter</kbd> pastes the first card, <kbd>Esc</kbd> closes it.
-- **Meters:** CPU, RAM, real network speed and world clocks. Drag them to rearrange, or right-click to move them to the other side.
-- **Fits around your work:** docks at the bottom or top of the screen without covering windows, and hides automatically while an app is fullscreen.
+Closed, it is a small pill at the top of the screen that shows what is playing, the time, or a timer. Point at it and it opens; every tab is one click or a scroll away, and a tab you switch off costs nothing.
 
-## 🎨 Themes & sizes
+| Tab | What it does |
+|---|---|
+| **Music** | Whatever plays (Spotify, a browser, any player Windows knows): cover, buttons, a wavy seek bar and lyrics |
+| **Calendar** | Your month, today's events and reminders; Google, Outlook or any calendar by its link |
+| **Quick Controls** | Volume, brightness, Wi-Fi, Bluetooth, night light, energy saver and more, without opening Settings |
+| **Screen time** | How long each app was in front today and this week, by name only |
+| **Notifications** | Windows' notifications, grouped, read in full; also shown on the island, two lines at a time |
+| **Widgets** | Weather, free space on your drives, timers |
+| **To-do and Notes** | Tasks with times, and notes that save as you type |
+| **Task Manager** | Processor, memory, graphics, disk and network at a glance, and the busiest apps |
+| **Tools** | Screenshots, and converting documents and pictures (PDF, text, RTF, JPG, PNG) |
+| **File shelf** | Drop files on it now, drag them all out later |
+| **Search** | Apps, Windows settings and files by name (<kbd>Alt</kbd>+<kbd>Space</kbd>); much faster with [Everything](https://www.voidtools.com) |
+| **Clipboard, Apps, Wallpapers** | Your copies, your own apps and sites, and wallpapers |
 
-<p align="center"><img src="docs/themes.png" alt="Dark and light shelves, and small, medium and large bar sizes"></p>
+<p align="center"><img src="docs/pictures/notification.png" alt="A notification on the island, two lines at a time"></p>
 
-System, Dark or Light (switches live with Windows), glass and accent following, 6 card styles, 5 thumbnail frames and shelf tones. Small, Medium and Large scale text, icons and spacing together so everything stays centered.
+Volume, brightness, Caps Lock and the like show as small popups on the island instead of Windows' own.
+
+## 📋 The Clip Bar
+
+<p align="center"><img src="docs/pictures/clip-bar.png" alt="The Clip Bar above Windows' taskbar: processor, memory, a world clock, copies and network speed"></p>
+
+Every text, link, colour, picture and file you copy becomes a card on a thin bar above Windows' taskbar. **Click a card to paste it** into the app you were in, drag it out into any app, or right-click it to pin it, change it (UPPER, lower, trim…) or delete it. Processor, memory, world clocks and network speed sit at either end; drag them where you like, even onto Windows' own taskbar.
+
+- **Solid when closed:** only a thin line, as wide as the island, until you point at it.
+- **Private copies stay private:** what a password manager copies is never kept, and history text is sealed with Windows' own encryption (DPAPI).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/pictures/smart-shelf.png" alt="The smart shelf: the newest copies by the text cursor"></td>
+<td width="50%"><img src="docs/pictures/clipboard-window.png" alt="The clipboard window with tabs for text, links, pictures and files"></td>
+</tr>
+<tr>
+<td><b>Smart shelf.</b> Shake the mouse and your newest copies show by the text cursor (or the pointer). Click one to paste it. It goes by itself when you move away.</td>
+<td><b>Clipboard window.</b> Your whole history as cards, with search and tabs for text, links, pictures and files.</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/pictures/drop-shelf.png" width="300" alt="The drop shelf holding three files"></p>
+
+**Drop shelf.** Shake the mouse while dragging and a small shelf comes to the side of the screen. Drop files, text or pictures from a browser on it, go wherever you need, and drag them all out in one go. The shelf keeps paths: it never moves or deletes your files.
+
+## 🖱️ And more
+
+- **Mouse tools:** press <kbd>Ctrl</kbd> twice to find the pointer, click marks, crosshairs, jump across screens, hide the pointer while typing.
+- **Space to preview:** press <kbd>Space</kbd> on a file in Explorer to see what is in it.
+- **Live wallpaper:** a video or picture behind your desktop icons, paused while it is hidden.
+- **12 languages,** themes from glass to solid colours, and it follows Windows' light and dark mode.
 
 ## ⚙️ Settings
 
-<p align="center"><img src="docs/settings.png" alt="Totthodhara Settings in dark and light themes"></p>
+<p align="center"><img src="docs/pictures/settings-general.png" alt="Settings: General page"></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/pictures/settings-clipbar.png" alt="Settings: Clip Bar page"></td>
+<td width="50%"><img src="docs/pictures/settings-mouse.png" alt="Settings: Mouse page"></td>
+</tr>
+</table>
+
+Everything is in one Settings window, opened from the tray icon or by right-clicking the island. Changes take effect at once. The settings are also a plain `config.toml` in the `data` folder, comments and all.
+
+## 🌐 What goes online
+
+Nothing is sent anywhere unless you use the feature that needs it.
+
+| When | Where |
+|---|---|
+| Looking for updates (can be switched off) | GitHub's API and releases of this repository |
+| Weather in Widgets | Open-Meteo |
+| Lyrics in Music | LRCLIB |
+| Wallpapers tab | Bing, Wallhaven, Picsum |
+| Calendars you add by link | The address you gave |
+| "Install Everything" in Search | winget, Windows' own installer, which downloads it from voidtools |
+| Apps and sites you add | Only opened when you click them |
 
 ## Build from source
 
-Requires Rust (stable) on Windows.
+Windows 10 or 11, Rust (stable, MSVC or GNU).
 
 ```powershell
-cargo build --release          # target\release\Totthodhara.exe
-.\package.ps1                  # dist\Totthodhara-windows-portable.zip + .sha256
-.\package.ps1 -Publish -Notes "What changed"   # tag v<Cargo version> + GitHub release
+cargo test --quiet
+cargo build --release                                       # target\release\totthodhara.exe
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1 # dist\Totthodhara-windows-portable.zip and .sha256
 ```
 
-To ship an update, bump `version` in `Cargo.toml` and `assets\app.manifest`, then run
-`.\package.ps1 -Publish`. Installed copies pick it up automatically. The updater
-only accepts the exact asset name `Totthodhara-windows-portable.zip`.
-
-Set `TOTTHODHARA_DEV=1` to run a dev build beside an installed copy. In that
-mode it skips the single-instance kill and mutex.
-
-### README images
-
-The images in `docs/` are made from real app frames, not mock-ups. Running the
-exe with `TOTTHODHARA_SHOWCASE=bar:<out.png>` (or `settings0`…`settings4`)
-renders one frame off-screen and saves it, without registering the shelf. The
-HTML pages in `docs/source/` lay those frames out and are rendered to PNG with
-headless Edge at 1366 px wide.
+[CLAUDE.md](CLAUDE.md) explains how the program is put together. The pictures on this page are drawn by the app's own code from made-up content (`cargo test picture_ -- --ignored` with `NP_SHOTS` set), then laid out by `scripts\readme-pictures.py`.
 
 ## Licences
 
 Code under other licences is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Tech
-
-The app is Rust with [egui](https://github.com/emilk/egui) and eframe (glow),
-plus direct Win32 calls through the `windows` crate. Those calls handle the
-AppBar dock, DWM glass, the clipboard listener, the tray icon, the global
-hotkey (Ctrl+`) and SendInput paste. History is stored in SQLite (rusqlite,
-bundled).

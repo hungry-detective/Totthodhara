@@ -3,6 +3,7 @@
 //! out, and only when it is picked.
 
 pub mod calc;
+pub mod everything;
 pub mod index;
 pub mod pages;
 pub mod panel;
@@ -70,7 +71,7 @@ pub enum News {
     Apps(Vec<AppItem>),
     /// Paths for question number `asked`, newest first; `None` when Windows'
     /// search can't be asked.
-    Files { asked: u64, paths: Option<Vec<String>> },
+    Files { asked: u64, paths: Option<Vec<String>>, folders: Vec<String> },
     /// An icon's pixels (premultiplied BGRA), by what it belongs to.
     Icon { of: String, size: (u32, u32), pixels: Vec<u8> },
 }
@@ -122,18 +123,56 @@ fn short_folder(dir: &str) -> String {
     }
 }
 
+/// Which kind of result a tab of the search shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Kind {
+    #[default]
+    All,
+    Apps,
+    Folders,
+    Files,
+    Settings,
+}
+
+impl Kind {
+    pub const EACH: [Kind; 5] = [Kind::All, Kind::Apps, Kind::Folders, Kind::Files, Kind::Settings];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::All => k!("All"),
+            Kind::Apps => k!("Apps"),
+            Kind::Folders => k!("Folders"),
+            Kind::Files => k!("Files"),
+            Kind::Settings => k!("Settings"),
+        }
+    }
+
+    /// The next tab, for Tab; round again after the last.
+    pub fn next(self) -> Kind {
+        let i = Kind::EACH.iter().position(|k| *k == self).unwrap_or(0);
+        Kind::EACH[(i + 1) % Kind::EACH.len()]
+    }
+}
+
 /// The results for `query`, the best first. `files` are paths that already
 /// match, the newest first.
 pub fn rank(apps: &[AppItem], files: &[String], query: &str) -> Vec<Found> {
+    rank_in(apps, files, &std::collections::HashSet::new(), query, Kind::All)
+}
+
+/// The results of one `kind`; `folders` are the `files` that are folders.
+pub fn rank_in(apps: &[AppItem], files: &[String], folders: &std::collections::HashSet<String>, query: &str, kind: Kind) -> Vec<Found> {
     let query = query.trim();
     if query.is_empty() {
         return Vec::new();
     }
+    let (apps_too, pages_too) = (matches!(kind, Kind::All | Kind::Apps), matches!(kind, Kind::All | Kind::Settings));
+    let apps = if apps_too { apps } else { &[] };
     let of_apps = apps.iter().filter_map(|a| {
         let s = score(&a.name, query)?;
         Some((s, Found { name: a.name.clone(), detail: k!("App").into(), target: Target::App(a.id.clone()) }))
     });
-    let of_pages = PAGES.iter().filter_map(|p| {
+    let of_pages = PAGES.iter().filter(|_| pages_too).filter_map(|p| {
         // What it is also called counts a little less than its name.
         // Its name in the language shown, or in English.
         let named = score(tr(p.name), query).into_iter().chain(score(p.name, query)).min();
@@ -141,7 +180,13 @@ pub fn rank(apps: &[AppItem], files: &[String], query: &str) -> Vec<Found> {
         Some((s + PAGE_AFTER, Found { name: p.name.into(), detail: k!("Settings").into(), target: Target::Page(p.address) }))
     });
     let mut seen: HashMap<String, usize> = HashMap::new();
-    let of_files = files.iter().filter_map(|path| {
+    let of_files = files.iter().filter(|p| match kind {
+        Kind::All => true,
+        Kind::Folders => folders.contains(*p),
+        Kind::Files => !folders.contains(*p),
+        _ => false,
+    });
+    let of_files = of_files.filter_map(|path| {
         let (name, dir) = split_path(path);
         let times = seen.entry(name.to_lowercase()).or_default();
         *times += 1;
@@ -152,9 +197,12 @@ pub fn rank(apps: &[AppItem], files: &[String], query: &str) -> Vec<Found> {
     let mut all: Vec<(u32, Found)> = of_apps.chain(of_pages).chain(of_files).collect();
     // Equals keep their order (files: the newest first).
     all.sort_by_key(|(s, _)| *s);
+    if kind != Kind::All {
+        return all.into_iter().map(|(_, f)| f).take(MOST * 4).collect();
+    }
     let web = Found { name: trf("Search the web for “{}”", &[&query]), detail: String::new(), target: Target::Web(query.into()) };
     let answer = calc::eval(query).map(|v| Found { name: format!("= {}", calc::shown(v)), detail: k!("Copy").into(), target: Target::Answer(calc::shown(v)) });
-    answer.into_iter().chain(all.into_iter().map(|(_, f)| f).take(MOST)).chain([web]).collect()
+    answer.into_iter().chain(all.into_iter().map(|(_, f)| f).take(MOST * 2)).chain([web]).collect()
 }
 
 #[cfg(test)]
@@ -163,6 +211,19 @@ mod tests {
 
     fn app(name: &str) -> AppItem {
         AppItem { name: name.into(), id: format!("id-{name}") }
+    }
+
+    #[test]
+    fn a_tab_shows_only_its_kind() {
+        let apps = [app("Notepad")];
+        let files = vec![r"C:\work\notes".to_string(), r"C:\work\notes.txt".to_string()];
+        let folders: std::collections::HashSet<String> = [files[0].clone()].into();
+        let names = |k| rank_in(&apps, &files, &folders, "note", k).into_iter().map(|f| f.name).collect::<Vec<_>>();
+        assert_eq!(names(Kind::Apps), ["Notepad"]);
+        assert_eq!(names(Kind::Folders), ["notes"]);
+        assert_eq!(names(Kind::Files), ["notes.txt"]);
+        assert!(names(Kind::All).len() >= 4, "apps, both files and the web");
+        assert_eq!(Kind::Settings.next(), Kind::All);
     }
 
     #[test]
@@ -226,7 +287,7 @@ mod tests {
     fn nothing_typed_finds_nothing_and_long_lists_are_cut() {
         assert!(rank(&[app("Paint")], &[], " ").is_empty());
         let many: Vec<AppItem> = (0..40).map(|i| app(&format!("Paint {i}"))).collect();
-        assert_eq!(rank(&many, &[], "paint").len(), MOST + 1);
+        assert_eq!(rank(&many, &[], "paint").len(), MOST * 2 + 1);
     }
 
     #[test]

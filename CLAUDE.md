@@ -12,8 +12,9 @@ here, change it here too.
 cargo test --quiet                      # all tests; about a second
 cargo build --release                   # 1 to 4 minutes (LTO)
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1    # build, then install to .\app and start
-python scripts\pictures.py              # draws docs\pictures again (needs Pillow)
-python scripts\film.py                  # the README's film, link.png and dist\film.mp4 (needs ffmpeg too)
+# the README's pictures: run the picture_ tests with NP_SHOTS=.tmp\readme, then
+python scripts\shots-to-png.py .tmp\readme
+python scripts\readme-pictures.py .tmp\readme .tmp\readme-out   # laid out; docs\pictures holds them at 1600 px
 # a release: see "Making a release" below
 powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft Store's package, into dist
 ```
@@ -76,6 +77,7 @@ comments and order stay.
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `clipbar/` | the shelf bar above Windows' taskbar: cards, meters, its clipboard window (`board.rs`), drop zone (`zone.rs`), glass menu (`menu.rs`), the speed on Windows' taskbar (`taskspeed.rs`) |
 | `livewall/` | a video or picture behind the desktop icons (after FeatherWall, MIT), paused while hidden |
+| `search/` | the Search tab, with tabs for apps, folders, files and settings; the search key opens it in the clipboard window's frame as a launcher (`search.window`, `open_search_window`); files come from Everything (voidtools) through its `WM_COPYDATA` messages when it runs (`everything.rs`), else from Windows' index. Without it, Settings and the search window offer to install it: winget in a console of its own (the user sees and answers it), else voidtools' download page |
 | `mouse/` | mouse tools on a thread of their own: Ctrl twice finds the pointer, click marks, crosshairs, Mouse Jump, wrapping at the edges, hiding it while typing (`data\pointer-hidden.txt` brings it back after a crash) |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
@@ -87,6 +89,31 @@ comments and order stay.
 Every file starts with a `//!` comment saying what it is for. Read that first.
 
 ## The shelf bar
+
+"Solid when closed" (`shelf_bar.solid`) keeps only a thin line in the theme's
+solid colour, as wide as the closed island (`line_align`), and reserves no
+room; resting on it opens the whole bar over the windows, and it closes again
+once the pointer has left (`TIMER_SLIM`).
+
+The **smart shelf** (`shelf_bar.smart`, `clipbar/smart.rs`) takes the bar's
+place: shaking the mouse with no button held lists the newest copies under the
+text cursor, or the pointer when nothing takes typing (UI Automation,
+`takes_typing`); the place is Windows' caret, else UI Automation's, else
+MSAA's, and the last click in that window when the cursor is far from it (a
+spreadsheet's cell). It goes three seconds after the pointer leaves it;
+a click pastes into the app in front, which keeps the keyboard. A click
+elsewhere, Escape or another app in front lets it go.
+
+People see it as the **Clip Bar** (Settings, texts); the code and the config
+section keep `shelf_bar`, so nobody's settings break. It can be solid or
+transparent (no glass, no pills, outlined cards in black or white after
+Windows' own mode). Its meters on Windows' taskbar hide with a fullscreen app.
+
+The **drop shelf** (`clipbar/dropshelf.rs`, `[drop_shelf]`) is a small glass
+square at a side of the screen. Shaking the mouse with the button held brings
+it (else the drop zone above the bar); it holds dropped paths and text until
+they are dragged out in one go, then goes. An empty one goes when the button
+is let go.
 
 `[taskbar]` is forced off in `config::parse`: the dock is no longer offered.
 The shelf bar stands on Windows' taskbar, read from `Shell_TrayWnd`'s own
@@ -174,6 +201,17 @@ gives it to the exe in its folder.
   setup must not belong to it: as built, the manifest names a package that
   doesn't exist (`Totthodhara.SetupApp`), and installing writes the same bytes
   with `Totthodhara.Personal`. Both names have the same length on purpose.
+- A plain build (the portable zip, `app\`) names the setup's package too.
+  "Set up" in the Notifications tab therefore makes the running exe the
+  app's first (`install::become_app`: renamed aside, rewritten, `.old` goes
+  at the next start), then restarts.
+- `package\totthodhara.msix` must be built from `package\content` (its name,
+  publisher and `totthodhara.exe`). Until 2026-12-15 it was another app's
+  package, and Windows never gave our exe the identity. `make-package.ps1`
+  also finds the tools in Microsoft's NuGet package
+  Microsoft.Windows.SDK.BuildTools, unpacked into `.tmp\sdkbt`.
+- A notification shows on the island as one line at the music pill's size
+  (`SizeClass::Banner`): its app's icon, then "title: message".
 - The certificate's key was destroyed after signing (`make-package.ps1`), so
   trusting it can't be abused. A new package therefore means a new certificate
   and one more administrator question for everybody. Avoid changing
@@ -251,9 +289,14 @@ it.
 - **No features that drive other apps' windows.** A tab with mute and end
   buttons for calls was built and taken out again: it broke with every update
   of the apps. Snap zones and a colour picker were declined too.
-- **The shelf never copies, moves or deletes files itself.** It keeps paths. What
+- **The shelf never copies, moves or deletes files itself.** It keeps paths.
+  The one exception: a picture dragged from a browser has no file, so it is
+  saved in `data\dropped` (the newest 200 are kept, `clipbar/drop.rs`). What
   it is given is never taken as a move; dragged out, the target copies, or
   moves when the user has chosen that.
+- **A copy is private** when a password manager's own format says so, or when
+  an app kept it out of Windows' history *and* it looks like a password (one
+  word, no spaces). That mark alone is set by many apps for plain words.
 - **Screen time** knows apps by name and minutes only: no titles, no addresses.
   Background time counts only apps that were in front in the kept days (most of
   what runs is no app), never Windows' own, and only while someone is there.

@@ -10,11 +10,13 @@
 
 pub mod clocks;
 pub mod drop;
+pub mod dropshelf;
 pub mod import;
 pub mod meters;
 pub mod board;
 pub mod menu;
 pub mod peek;
+pub mod smart;
 pub mod taskspeed;
 pub mod zone;
 pub mod transform;
@@ -60,7 +62,8 @@ const SPACE: f32 = 5.0;
 const EDGE: f32 = 2.5;
 /// A card's narrowest and widest (DIP); in between it fits its words.
 const CARD_MIN: f32 = 72.0;
-const CARD_MAX: f32 = 300.0;
+/// Room for two or three words, so more cards fit; the rest is cut with "…".
+const CARD_MAX: f32 = 180.0;
 const CARD_GAP: f32 = 6.0;
 const ARROW_W: f32 = 24.0;
 const BUTTON_W: f32 = 32.0;
@@ -297,6 +300,17 @@ pub fn strip_above(mon: RectI, bottom: i32, scale: f32, height: f32) -> RectI {
     RectI { left: mon.left, top: bottom - h, right: mon.right, bottom }
 }
 
+/// The closed line in the bar's place: `w` wide (pixels), at its side.
+pub fn line_in(bar: RectI, w: i32, align: CardsAlign) -> RectI {
+    let w = w.clamp(1, bar.width().max(1));
+    let left = match align {
+        CardsAlign::Left => bar.left,
+        CardsAlign::Center => bar.left + (bar.width() - w) / 2,
+        CardsAlign::Right => bar.right - w,
+    };
+    RectI { left, right: left + w, ..bar }
+}
+
 /// The bar's own rectangle in its strip.
 pub fn bar_in(strip: RectI, scale: f32) -> RectI {
     let (side, gap) = ((SIDE * scale).round() as i32, (GAP * scale).round() as i32);
@@ -363,6 +377,8 @@ pub struct Scene {
     pub right: Vec<Group>,
     /// Pills behind meters, clocks and speed.
     pub pills: bool,
+    /// No glass: chips go bare and cards get an outline instead of a fill.
+    pub transparent: bool,
 }
 
 /// One chip at an end of the bar.
@@ -416,8 +432,19 @@ pub struct ShelfBar {
     /// A group being dragged along it.
     pub ghost: Option<Ghost>,
     pub align: CardsAlign,
+    /// The closed line's width (DIP, the closed island's) and side.
+    line: (f32, CardsAlign),
     rounded: bool,
+    /// Solid when closed: a thin line until pointed at; windows get the room.
+    slim: bool,
+    /// Opened over the windows from its line.
+    open: bool,
+    /// What its look was made from, to make it again when it opens or closes.
+    look: (Theme, bool),
 }
+
+/// The line a closed bar keeps (DIP), as thick as the island's.
+pub const LINE: f32 = 6.0;
 
 impl ShelfBar {
     pub fn new(dev: &RenderDevice, owner: HWND, cfg: &ShelfBarCfg, theme: &Theme) -> Result<ShelfBar> {
@@ -474,8 +501,12 @@ impl ShelfBar {
             ghost: None,
             align: cfg.align,
             rounded: cfg.rounded,
+            line: (crate::config::IslandCfg::default().collapsed_w, cfg.line_align),
+            slim: cfg.solid,
+            open: false,
+            look: (theme.clone(), cfg.transparent),
         };
-        bar.visual.set_theme(theme)?;
+        bar.apply_look();
         unsafe {
             let mut d = appbar_data(hwnd, RectI::default());
             SHAppBarMessage(ABM_NEW, &mut d);
@@ -484,14 +515,68 @@ impl ShelfBar {
         Ok(bar)
     }
 
-    pub fn set_theme(&mut self, theme: &Theme) {
-        if let Err(e) = self.visual.set_theme(theme) {
+    /// With glass, or bare over what is behind.
+    pub fn set_theme(&mut self, theme: &Theme, transparent: bool) {
+        self.look = (theme.clone(), transparent);
+        self.apply_look();
+    }
+
+    /// A closed line is solid in the theme's colour, as the closed island
+    /// is; an open bar has its glass, or none when transparent.
+    fn apply_look(&mut self) {
+        let closed = self.is_line();
+        self.visual.set_glass(closed || !self.look.1);
+        if let Err(e) = self.visual.set_theme(&solid_if(&self.look.0, closed)) {
             log::debug(&format!("shelf bar theme failed: {e}"));
         }
     }
 
+    /// Only its thin line shows.
+    pub fn is_line(&self) -> bool {
+        self.slim && !self.open
+    }
+
+    /// Thin line or whole bar.
+    pub fn set_slim(&mut self, dev: &RenderDevice, on: bool) {
+        if self.slim != on {
+            self.slim = on;
+            self.open = false;
+            self.place(dev);
+            self.apply_look();
+        }
+    }
+
+    /// The closed line's width (DIP) and where it sits.
+    pub fn set_line(&mut self, dev: &RenderDevice, w: f32, align: CardsAlign) {
+        if self.line != (w, align) {
+            self.line = (w, align);
+            if self.is_line() {
+                self.place(dev);
+            }
+        }
+    }
+
+    /// Opens a closed line into the whole bar over the windows, or closes it.
+    pub fn set_open(&mut self, dev: &RenderDevice, on: bool) {
+        if self.slim && self.open != on {
+            self.open = on;
+            self.place(dev);
+            self.apply_look();
+        }
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
     fn radius(&self) -> f32 {
-        if self.rounded { RADIUS * self.monitor.scale } else { 0.0 }
+        if self.is_line() {
+            self.rect.height() as f32 / 2.0
+        } else if self.rounded {
+            RADIUS * self.monitor.scale
+        } else {
+            0.0
+        }
     }
 
     /// Rounded ends or square ones.
@@ -536,7 +621,14 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         // and puts it a bar higher, and the next time back: maximised
         // windows then jump up and down.
         let bottom = Self::floor(mon, crate::clipbar::taskspeed::taskbar().map(|t| t.0));
-        let strip = strip_above(mon, bottom, s, self.height);
+        // Solid when closed: no room is kept from windows, so they reach
+        // the taskbar; the line and the opened bar stand over them.
+        let strip = if self.slim { RectI { top: bottom, ..strip_above(mon, bottom, s, 0.0) } } else { strip_above(mon, bottom, s, self.height) };
+        let want = if self.is_line() {
+            line_in(bar_in(strip_above(mon, bottom, s, LINE), s), (self.line.0 * s).round() as i32, self.line.1)
+        } else {
+            bar_in(strip_above(mon, bottom, s, self.height), s)
+        };
         // Maximised windows end right on the bar: Windows' hidden taskbar
         // can leave its old strip held below it.
         let fix_work = |strip: RectI| {
@@ -549,16 +641,18 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         };
         // Already there: telling Windows again would make it announce a new
         // work area, which brings us back here, round and round.
-        if self.strip == Some(strip) && self.rect == bar_in(strip, s) {
+        if self.strip == Some(strip) && self.rect == want {
             fix_work(strip);
             return;
         }
-        let mut d = appbar_data(self.hwnd, strip);
-        unsafe { SHAppBarMessage(ABM_SETPOS, &mut d) };
-        self.strip = Some(strip);
+        if self.strip != Some(strip) {
+            let mut d = appbar_data(self.hwnd, strip);
+            unsafe { SHAppBarMessage(ABM_SETPOS, &mut d) };
+            self.strip = Some(strip);
+            log::debug(&format!("shelf bar: monitor {mon:?} scale {s}, Windows gave bottom {}", d.rc.bottom));
+        }
         fix_work(strip);
-        let r = bar_in(strip, s);
-        log::debug(&format!("shelf bar: monitor {mon:?} scale {s}, Windows gave bottom {}, bar {r:?}", d.rc.bottom));
+        let r = want;
         self.rect = r;
         let show = if self.fullscreen { SWP_HIDEWINDOW } else { SWP_SHOWWINDOW };
         unsafe {
@@ -605,6 +699,17 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
     pub fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, scene: Option<Scene>) {
         if let Some(sc) = scene {
             self.scene = sc;
+        }
+        let theme = &ink_for(theme, self.scene.transparent);
+        // A closed line shows nothing but itself.
+        if self.is_line() {
+            if let Err(e) = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, self.monitor.scale, |_| {}) {
+                log::debug(&format!("shelf bar draw failed: {e}"));
+            }
+            self.hits.clear();
+            self.hover = None;
+            let _ = self.visual.set_highlight(None, 0.0, Rgba(0, 0, 0, 0));
+            return;
         }
         let (w, h) = self.size_dip();
         let sc = &self.scene;
@@ -766,6 +871,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
     /// Glides the highlight to `part` (or fades it).
     pub fn show_hover(&mut self, part: Option<Hit>, theme: &Theme) {
         self.hover = part;
+        let theme = &ink_for(theme, self.scene.transparent);
         let s = self.monitor.scale;
         let r = part.and_then(|p| self.hits.iter().find(|(_, h)| *h == p)).map(|(r, _)| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
@@ -806,6 +912,29 @@ impl Drop for ShelfBar {
             let _ = DestroyWindow(self.hwnd);
         }
     }
+}
+
+/// The theme's own colour, fully covering, when the bar is solid.
+fn solid_if(theme: &Theme, solid: bool) -> Theme {
+    if !solid {
+        return theme.clone();
+    }
+    let t = theme.tint;
+    Theme { backdrop: crate::config::Backdrop::Solid, tint: Rgba(t.0, t.1, t.2, 0xFF), ..theme.clone() }
+}
+
+/// Without glass the bar's words stand on whatever is behind it: white while
+/// Windows is dark, black while it is light, as on its own taskbar.
+fn ink_for(theme: &Theme, transparent: bool) -> Theme {
+    if !transparent {
+        return theme.clone();
+    }
+    let (text, subtext) = ink(taskspeed::light_taskbar());
+    Theme { text, subtext, ..theme.clone() }
+}
+
+fn ink(light: bool) -> (Rgba, Rgba) {
+    if light { (Rgba(0x1A, 0x1A, 0x1A, 0xFF), Rgba(0x1A, 0x1A, 0x1A, 0xB0)) } else { (Rgba(0xFF, 0xFF, 0xFF, 0xFF), Rgba(0xFF, 0xFF, 0xFF, 0xB8)) }
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
@@ -871,7 +1000,7 @@ fn draw_chip(p: &mut Painter, r: RectF, c: Chip, sc: &Scene, theme: &Theme, pill
 
 fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme) {
     for (r, (_, c)) in parts.left.iter().zip(chips.0).chain(parts.right.iter().zip(chips.1)) {
-        draw_chip(p, *r, *c, sc, theme, sc.pills);
+        draw_chip(p, *r, *c, sc, theme, sc.pills && !sc.transparent);
     }
     // Cards.
     let strip = parts.strip;
@@ -894,7 +1023,7 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &
         if r.x + r.w < strip.x || r.x > strip.x + strip.w {
             continue;
         }
-        draw_card(p, r, i + 1, c, theme);
+        draw_card(p, r, i + 1, c, theme, sc.transparent);
     }
     p.pop_fade();
     // The arrows sit on a round button, so they read as something to click.
@@ -909,8 +1038,14 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &
     p.icon(G_SETTINGS, parts.settings, 16.0, theme.text);
 }
 
-fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
-    p.round_rect(r, CHIP_R, faint(theme.text, 0x14));
+pub(crate) fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme, outline: bool) {
+    if outline {
+        // Inset by half the line, so the whole outline stays inside the card.
+        let o = RectF { x: r.x + 0.5, y: r.y + 0.5, w: r.w - 1.0, h: r.h - 1.0 };
+        p.round_rect_stroke(o, CHIP_R, 1.0, faint(theme.text, 0x70));
+    } else {
+        p.round_rect(r, CHIP_R, faint(theme.text, 0x14));
+    }
     let num = TextStyle { size: 13.0, weight: 700, color: theme.text, align: Align::Center, mono: true, ..TextStyle::default() };
     p.text(&n.to_string(), RectF { x: r.x + 4.0, w: 22.0, ..r }, &num);
     let icon = RectF { x: r.x + 28.0, y: r.y + (r.h - 22.0) / 2.0, w: 22.0, h: 22.0 };
@@ -925,7 +1060,7 @@ fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
                 ClipKind::Image => G_IMAGE,
                 ClipKind::Files => G_FILES,
             };
-            p.icon(g, icon, 15.0, theme.accent);
+            p.icon(g, icon, 15.0, theme.text);
         }
     }
     let after = if c.kind == ClipKind::Image && !c.private { 42.0 } else { 28.0 };
@@ -933,7 +1068,7 @@ fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme) {
     let st = TextStyle { size: CARD_TEXT, weight: 500, color: theme.text, ..TextStyle::default() };
     p.text(&c.label, RectF { x: icon.x + after, w: r.x + r.w - icon.x - after - 8.0 - pin_w, ..r }, &st);
     if c.pinned {
-        p.icon(G_PINNED, RectF { x: r.x + r.w - 20.0, w: 16.0, ..r }, 10.0, theme.accent);
+        p.icon(G_PINNED, RectF { x: r.x + r.w - 20.0, w: 16.0, ..r }, 10.0, theme.text);
     }
 }
 
@@ -986,6 +1121,19 @@ mod tests {
         let b = bar_in(s, 1.0);
         assert_eq!((b.left, b.right, b.top, b.bottom), (0, 1920, 992, 1032));
     }
+
+    #[test]
+    fn the_closed_line_is_island_wide_at_its_side() {
+        let bar = RectI { left: 10, top: 990, right: 1910, bottom: 994 };
+        let at = |a| {
+            let r = line_in(bar, 200, a);
+            (r.left, r.right, r.top, r.bottom)
+        };
+        assert_eq!(at(CardsAlign::Left), (10, 210, 990, 994));
+        assert_eq!(at(CardsAlign::Center), (860, 1060, 990, 994));
+        assert_eq!(at(CardsAlign::Right), (1710, 1910, 990, 994));
+        assert_eq!(line_in(bar, 5000, CardsAlign::Center).width(), bar.width(), "never wider than the bar");
+    }
     #[test]
     fn the_bar_stands_on_the_taskbar_or_the_edge() {
         let mon = RectI { left: 0, top: 0, right: 1366, bottom: 768 };
@@ -1032,6 +1180,14 @@ mod tests {
 
 
     #[test]
+    fn a_bare_bar_writes_black_on_light_windows_and_white_on_dark() {
+        assert_eq!(ink(true).0, Rgba(0x1A, 0x1A, 0x1A, 0xFF));
+        assert_eq!(ink(false).0, Rgba(0xFF, 0xFF, 0xFF, 0xFF));
+        let t = Theme::default();
+        assert_eq!(ink_for(&t, false), t, "with glass the theme decides");
+    }
+
+    #[test]
     #[ignore = "a picture to look at"]
     fn picture_shelf_bar() {
         use crate::ui::painter::shot;
@@ -1043,6 +1199,7 @@ mod tests {
             left: vec![Group::Meters, Group::Clocks],
             right: vec![Group::Net],
             pills: true,
+            transparent: std::env::var("NP_TRANSPARENT").is_ok(),
         };
         let theme = Theme::default();
         let (w, h) = (1100.0, 32.0);

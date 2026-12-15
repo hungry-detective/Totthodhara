@@ -8,6 +8,7 @@
 //! so a busy UI never makes the pointer lag. A hook is set only while some
 //! tool needs it.
 
+pub mod canvas;
 pub mod logic;
 
 use std::cell::{Cell, RefCell};
@@ -17,9 +18,9 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, BitBlt, CAPTUREBLT, CombineRgn, CreateCompatibleBitmap, CreateCompatibleDC, CreateEllipticRgn, CreateRectRgn, CreateSolidBrush, DeleteDC,
-    DeleteObject, EndPaint, FillRect, FrameRect, GetDC, HALFTONE, HBITMAP, HDC, HGDIOBJ, PAINTSTRUCT, RGN_DIFF, ReleaseDC, SRCCOPY, SelectObject,
-    SetStretchBltMode, SetWindowRgn, StretchBlt,
+    BeginPaint, BitBlt, CAPTUREBLT, CreateCompatibleBitmap, CreateCompatibleDC, CreateSolidBrush, DeleteDC,
+    DeleteObject, EndPaint, FillRect, FrameRect, GetDC, HALFTONE, HBITMAP, HDC, HGDIOBJ, PAINTSTRUCT, ReleaseDC, SRCCOPY, SelectObject,
+    SetStretchBltMode, StretchBlt,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
@@ -29,6 +30,7 @@ use windows::core::{PCWSTR, w};
 
 use crate::layout::RectI;
 use crate::log;
+use canvas::Canvas;
 use logic::{SPOT_IN, SPOT_OUT, SPOT_STILL, Taps, Wrap};
 
 /// What the settings ask of the tools.
@@ -39,6 +41,7 @@ pub struct Settings {
     pub hide_typing: bool,
     pub hide_still: bool,
     pub hide_after: Duration,
+    pub click: canvas::ClickStyle,
 }
 
 /// The tools a key turns on and off.
@@ -275,7 +278,9 @@ struct State {
 }
 
 struct Spot {
-    hwnd: HWND,
+    canvas: Canvas,
+    /// The square the hole was last drawn in.
+    last: Option<RECT>,
     began: Instant,
     out: Option<Instant>,
     origin: (i32, i32),
@@ -283,11 +288,13 @@ struct Spot {
     small: f32,
 }
 
+/// A click's burst: rays and a ring springing out from the tip, then gone.
 struct Mark {
-    hwnd: HWND,
-    right: bool,
-    up: Option<Instant>,
-    size: i32,
+    canvas: Canvas,
+    colour: u32,
+    began: Instant,
+    scale: f32,
+    style: canvas::ClickStyle,
 }
 
 struct Jump {
@@ -302,11 +309,12 @@ struct Jump {
 const LAYER: PCWSTR = w!("TotthodharaMouseLayer");
 const JUMP_CLASS: PCWSTR = w!("TotthodharaMouseJump");
 /// Yellow for the left button, blue for the right, as COLORREF (BGR).
-const LEFT_MARK: u32 = 0x0000_D2FF;
+pub const LEFT_MARK: u32 = 0x0000_D2FF;
 const RIGHT_MARK: u32 = 0x00FF_9A1E;
 const CROSS: u32 = 0x004D_4DFF;
-const MARK_ALPHA: u8 = 150;
-const MARK_FADE: f32 = 320.0;
+/// How long a click's burst lasts (ms), and how big its picture is (DIP).
+pub const MARK_MS: f32 = 450.0;
+const MARK_DIP: f32 = 64.0;
 
 fn run() {
     HOOKED.with(|h| h.thread.set(unsafe { GetCurrentThreadId() }));
@@ -327,11 +335,7 @@ fn run() {
         let mut st = st.borrow_mut();
         show_pointer(&mut st);
         end_spot(&mut st);
-        for m in st.marks.drain(..) {
-            unsafe {
-                let _ = DestroyWindow(m.hwnd);
-            }
-        }
+        st.marks.clear();
         set_cross(&mut st, false);
         st.s = None;
         st.highlight = false;
@@ -491,11 +495,6 @@ fn on_moved(st: &mut State) {
     if let Some(lines) = st.cross {
         place_cross(&lines, pt);
     }
-    for m in st.marks.iter().filter(|m| m.up.is_none()) {
-        unsafe {
-            let _ = SetWindowPos(m.hwnd, Some(HWND_TOPMOST), pt.0 - m.size / 2, pt.1 - m.size / 2, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
-        }
-    }
 }
 
 fn on_click(st: &mut State, right: bool, down: bool) {
@@ -509,20 +508,18 @@ fn on_click(st: &mut State, right: bool, down: bool) {
     }
     if down {
         let (_, scale) = screen_of(pt);
-        let size = (36.0 * scale).round() as i32;
-        if let Some(hwnd) = layer(if right { RIGHT_MARK } else { LEFT_MARK }, (pt.0 - size / 2, pt.1 - size / 2, size, size), MARK_ALPHA) {
+        let size = (MARK_DIP * scale).round() as i32;
+        if let Some(mut canvas) = Canvas::new((pt.0 - size / 2, pt.1 - size / 2, size, size)) {
+            let colour = if right { RIGHT_MARK } else { LEFT_MARK };
+            let style = st.s.map_or_else(Default::default, |s| s.click);
+            canvas::paint_click(canvas.pixels(), size, 0.0, colour, scale, style);
+            canvas.show(None, 255);
             unsafe {
-                let rgn = CreateEllipticRgn(0, 0, size + 1, size + 1);
-                SetWindowRgn(hwnd, Some(rgn), true);
-                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                let _ = ShowWindow(canvas.hwnd, SW_SHOWNOACTIVATE);
             }
-            st.marks.push(Mark { hwnd, right, up: None, size });
+            st.marks.push(Mark { canvas, colour, began: Instant::now(), scale, style });
+            start_tick(st);
         }
-    } else {
-        for m in st.marks.iter_mut().filter(|m| m.right == right && m.up.is_none()) {
-            m.up = Some(Instant::now());
-        }
-        start_tick(st);
     }
 }
 
@@ -552,21 +549,16 @@ fn on_timer(st: &mut State, id: usize) {
         }
         return;
     }
-    // Marks let go fade out.
-    st.marks.retain(|m| match m.up {
-        Some(t) => {
-            let k = t.elapsed().as_millis() as f32 / MARK_FADE;
-            unsafe {
-                if k >= 1.0 {
-                    let _ = DestroyWindow(m.hwnd);
-                    false
-                } else {
-                    let _ = SetLayeredWindowAttributes(m.hwnd, COLORREF(0), (f32::from(MARK_ALPHA) * (1.0 - k)) as u8, LWA_ALPHA);
-                    true
-                }
-            }
+    // Each click's burst plays once.
+    st.marks.retain_mut(|m| {
+        let k = m.began.elapsed().as_millis() as f32 / MARK_MS;
+        if k >= 1.0 {
+            return false;
         }
-        None => true,
+        let size = m.canvas.w;
+        canvas::paint_click(m.canvas.pixels(), size, k, m.colour, m.scale, m.style);
+        m.canvas.show(None, 255);
+        true
     });
     // The spotlight closes in, stays while the pointer moves, then goes.
     let mut ended = false;
@@ -582,9 +574,7 @@ fn on_timer(st: &mut State, id: usize) {
                 if k >= 1.0 {
                     ended = true;
                 } else {
-                    unsafe {
-                        let _ = SetLayeredWindowAttributes(sp.hwnd, COLORREF(0), (170.0 * (1.0 - k)) as u8, LWA_ALPHA);
-                    }
+                    sp.canvas.show(Some(RECT::default()), (170.0 * (1.0 - k)) as u8);
                 }
             }
             None if t <= SPOT_IN + 30 => {
@@ -598,7 +588,7 @@ fn on_timer(st: &mut State, id: usize) {
         end_spot(st);
         sync_hooks(st);
     }
-    let busy = st.spot.is_some() || st.marks.iter().any(|m| m.up.is_some());
+    let busy = st.spot.is_some() || !st.marks.is_empty();
     if !busy {
         unsafe {
             let _ = KillTimer(None, st.tick);
@@ -667,8 +657,9 @@ fn start_spot(st: &mut State) {
     let (vx, vy, vw, vh) = unsafe {
         (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN))
     };
-    let Some(hwnd) = layer(0, (vx, vy, vw, vh), 0) else { return };
-    let mut sp = Spot { hwnd, began: Instant::now(), out: None, origin: (vx, vy), size: (vw, vh), small: 80.0 * scale };
+    let Some(canvas) = Canvas::new((vx, vy, vw, vh)) else { return };
+    let hwnd = canvas.hwnd;
+    let mut sp = Spot { canvas, last: None, began: Instant::now(), out: None, origin: (vx, vy), size: (vw, vh), small: 80.0 * scale };
     shape_spot(&mut sp, pt);
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
@@ -683,17 +674,18 @@ fn start_spot(st: &mut State) {
 fn shape_spot(sp: &mut Spot, pt: (i32, i32)) {
     let t = sp.began.elapsed().as_millis() as u64;
     let (r, shade) = logic::spot_at(t, sp.small);
-    let (cx, cy) = (pt.0 - sp.origin.0, pt.1 - sp.origin.1);
-    let r = r.round() as i32;
-    unsafe {
-        let all = CreateRectRgn(0, 0, sp.size.0, sp.size.1);
-        let hole = CreateEllipticRgn(cx - r, cy - r, cx + r, cy + r);
-        CombineRgn(Some(all), Some(all), Some(hole), RGN_DIFF);
-        let _ = DeleteObject(hole.into());
-        // The window owns the region from here on.
-        SetWindowRgn(sp.hwnd, Some(all), true);
-        let _ = SetLayeredWindowAttributes(sp.hwnd, COLORREF(0), shade, LWA_ALPHA);
-    }
+    // The pointer's tip sits at the middle of a pixel.
+    let c = ((pt.0 - sp.origin.0) as f32 + 0.5, (pt.1 - sp.origin.1) as f32 + 0.5);
+    let (w, h) = sp.size;
+    let now = canvas::around(c, r, w, h);
+    // The first time everything; then only where the hole was and is.
+    let dirty = match sp.last {
+        None => RECT { left: 0, top: 0, right: w, bottom: h },
+        Some(was) => canvas::union(was, now),
+    };
+    canvas::paint_hole(sp.canvas.pixels(), w, dirty, c, r);
+    sp.canvas.show(Some(dirty), shade);
+    sp.last = Some(now);
 }
 
 fn leave_spot(st: &mut State) {
@@ -706,11 +698,7 @@ fn leave_spot(st: &mut State) {
 }
 
 fn end_spot(st: &mut State) {
-    if let Some(sp) = st.spot.take() {
-        unsafe {
-            let _ = DestroyWindow(sp.hwnd);
-        }
-    }
+    st.spot = None;
 }
 
 // --- Crosshairs -----------------------------------------------------------

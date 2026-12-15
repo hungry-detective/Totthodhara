@@ -272,7 +272,7 @@ fn builtin_themes() -> [(&'static str, Theme); 11] {
             "light",
             Theme {
                 backdrop: Backdrop::Glass,
-                tint: Rgba(0xF2, 0xF2, 0xF7, 0xB3),
+                tint: Rgba(0xF7, 0xF7, 0xFA, 0xE8),
                 text: INK,
                 subtext: INK_DIM,
                 accent: ACCENT,
@@ -404,10 +404,22 @@ pub struct ShelfBarCfg {
     pub speed_side: Side,
     /// Pill backgrounds behind meters, clocks and speed (cards always have one).
     pub pills: bool,
+    /// Solid when closed: a thin line in the theme's colour until pointed
+    /// at, as the island; it keeps no room, so windows reach the taskbar.
+    pub solid: bool,
+    /// No glass and no pills: only the copied items keep an outline.
+    pub transparent: bool,
     /// Where the copied cards gather while they don't fill the bar.
     pub align: CardsAlign,
     /// Rounded ends on the bar.
     pub rounded: bool,
+    /// Where the closed line sits when solid: it is as wide as the closed
+    /// island.
+    pub line_align: CardsAlign,
+    /// Shaking the mouse while typing shows the newest copies under the
+    /// text cursor (`clipbar/smart.rs`).
+    pub smart: bool,
+    pub smart_items: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Deserialize)]
@@ -449,6 +461,23 @@ impl Default for LiveWallCfg {
     }
 }
 
+/// The drop shelf (`clipbar/dropshelf.rs`): shaking the mouse while
+/// dragging brings a shelf at a side of the screen.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DropShelfCfg {
+    pub enabled: bool,
+    pub side: Side,
+    /// Files dragged out are moved where they are dropped, not copied.
+    pub moves: bool,
+}
+
+impl Default for DropShelfCfg {
+    fn default() -> Self {
+        Self { enabled: true, side: Side::Right, moves: false }
+    }
+}
+
 /// The mouse tools (`src/mouse/`).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -463,12 +492,14 @@ pub struct MouseCfg {
     pub hide: HideWhen,
     /// Seconds without moving before the pointer hides.
     pub hide_after: f32,
+    /// How clicks are marked while that is on.
+    pub click: crate::mouse::canvas::ClickStyle,
 }
 
 impl Default for MouseCfg {
     fn default() -> Self {
         let key = |s| crate::window::hotkeys::Hotkey::parse(s).unwrap_or_default();
-        Self { find: true, highlight_key: key("win+shift+h"), crosshairs_key: key("win+alt+p"), jump_key: key("win+shift+d"), wrap: WrapWay::Off, hide: HideWhen::Off, hide_after: 3.0 }
+        Self { find: true, highlight_key: key("win+shift+h"), crosshairs_key: key("win+alt+p"), jump_key: key("win+shift+d"), wrap: WrapWay::Off, hide: HideWhen::Off, hide_after: 3.0, click: Default::default() }
     }
 }
 
@@ -528,8 +559,13 @@ impl Default for ShelfBarCfg {
             meters_side: Side::Right,
             speed_side: Side::Right,
             pills: true,
+            solid: false,
+            transparent: false,
             align: CardsAlign::Left,
             rounded: true,
+            line_align: CardsAlign::Center,
+            smart: false,
+            smart_items: 5,
         }
     }
 }
@@ -548,11 +584,28 @@ pub struct NotificationsCfg {
     /// Pops up also for apps whose banners are off in Windows, so they
     /// show only on the island (#24).
     pub without_banners: bool,
+    /// How long a notification stays on the island (seconds).
+    pub island_seconds: f32,
+    /// How many lines a notification on the island may take.
+    pub island_lines: f32,
+}
+
+/// The most lines of a notification the island goes through.
+pub const NOTIFICATION_LINES_MOST: u8 = 20;
+
+impl NotificationsCfg {
+    pub fn island_ms(&self) -> u64 {
+        (self.island_seconds.clamp(2.0, 30.0) * 1000.0) as u64
+    }
+
+    pub fn island_lines(&self) -> u8 {
+        self.island_lines.round().clamp(1.0, NOTIFICATION_LINES_MOST as f32) as u8
+    }
 }
 
 impl Default for NotificationsCfg {
     fn default() -> Self {
-        Self { enabled: true, muted_apps: Vec::new(), without_banners: false }
+        Self { enabled: true, muted_apps: Vec::new(), without_banners: false, island_seconds: 6.0, island_lines: 8.0 }
     }
 }
 
@@ -909,11 +962,16 @@ impl Default for PreviewCfg {
 pub struct SearchCfg {
     /// Opens the Search tab from any app.
     pub key: Hotkey,
+    /// The key opens Search in a window of its own in the middle of the
+    /// screen, like a launcher, instead of in the island.
+    pub window: bool,
+    /// Files come from Everything (voidtools) when it runs.
+    pub everything: bool,
 }
 
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default() }
+        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), window: true, everything: true }
     }
 }
 
@@ -950,6 +1008,7 @@ pub struct Config {
     pub shelf_bar: ShelfBarCfg,
     pub live_wallpaper: LiveWallCfg,
     pub mouse: MouseCfg,
+    pub drop_shelf: DropShelfCfg,
     pub notifications: NotificationsCfg,
     pub taskmgr: TaskMgrCfg,
     pub taskbar: TaskbarCfg,
@@ -977,6 +1036,7 @@ impl Default for Config {
             shelf_bar: ShelfBarCfg::default(),
             live_wallpaper: LiveWallCfg::default(),
             mouse: MouseCfg::default(),
+            drop_shelf: DropShelfCfg::default(),
             notifications: NotificationsCfg::default(),
             taskmgr: TaskMgrCfg::default(),
             taskbar: TaskbarCfg::default(),

@@ -237,6 +237,15 @@ mod tests {
     }
 
     #[test]
+    fn the_certificate_is_totthodharas() {
+        // The package came from another app once, and Windows then gave
+        // the identity to that app's exe, never to ours.
+        let subject = unsafe { SUBJECT.to_string() }.unwrap();
+        assert!(CERTIFICATE.windows(subject.len()).any(|w| w == subject.as_bytes()));
+        assert!(!CERTIFICATE.windows(10).any(|w| w == b"PixelPerch"));
+    }
+
+    #[test]
     fn a_program_changes_sides_and_back() {
         let setup = include_bytes!("../../res/app.manifest");
         let app = belonging(setup, true).unwrap();

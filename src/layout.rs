@@ -69,17 +69,35 @@ pub enum SizeClass {
     Music,
     /// A brief small popup: an icon with a level or one word.
     Level,
-    /// A brief popup with two lines of text (a notification).
+    /// A brief popup with two lines of text.
     Popup,
+    /// A notification, its app's icon first: this wide (DIP), from the
+    /// music pill's width to the open island's, to fit its words, and one
+    /// or two lines high.
+    Banner(u16, u8),
     Expanded,
 }
 
 impl SizeClass {
-    pub const ALL: [SizeClass; 7] = [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Expanded];
+    pub const ALL: [SizeClass; 8] = [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Banner(u16::MAX, 2), SizeClass::Expanded];
 
     pub fn is_popup(self) -> bool {
-        matches!(self, SizeClass::Level | SizeClass::Popup)
+        matches!(self, SizeClass::Level | SizeClass::Popup | SizeClass::Banner(..))
     }
+}
+
+/// A notification's line, and the room above and below two of them (DIP).
+pub const BANNER_LINE_H: f32 = 17.0;
+pub const BANNER_PAD: f32 = 8.0;
+
+/// A notification's height: one line fits the closed island.
+pub fn banner_h(cfg: &IslandCfg, lines: u8) -> f32 {
+    if lines <= 1 { cfg.collapsed_h } else { cfg.collapsed_h.max(2.0 * BANNER_PAD + lines as f32 * BANNER_LINE_H) }
+}
+
+/// The widest a notification gets: the open island's width (DIP).
+pub fn banner_w_most(cfg: &IslandCfg) -> f32 {
+    cfg.expanded_w.max(OPEN_WIDTH_MIN)
 }
 
 /// Popup sizes, never wider than the open island.
@@ -96,13 +114,18 @@ pub const OPEN_WIDTH_MIN: f32 = 520.0;
 pub const SLIM_H_MIN: f32 = 2.0;
 pub const SLIM_H_MAX: f32 = 12.0;
 
+fn music_w(cfg: &IslandCfg) -> f32 {
+    (cfg.collapsed_w + MUSIC_TITLE_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN))
+}
+
 /// Island size in DIPs for a state.
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
         SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
         SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).min(cfg.collapsed_w), IDLE_HEIGHT.min(cfg.collapsed_h)),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
-        SizeClass::Music => ((cfg.collapsed_w + MUSIC_TITLE_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), cfg.collapsed_h),
+        SizeClass::Music => (music_w(cfg), cfg.collapsed_h),
+        SizeClass::Banner(w, lines) => ((w as f32).clamp(music_w(cfg), banner_w_most(cfg).max(music_w(cfg))), banner_h(cfg, lines)),
         SizeClass::Level | SizeClass::Popup => {
             let (w, h) = if size == SizeClass::Level { LEVEL_SIZE } else { POPUP_SIZE };
             ((w + 2.0 * shoulder_dip(cfg, size)).min(cfg.expanded_w), h)
@@ -177,7 +200,7 @@ pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
 pub fn corner_radius(cfg: &IslandCfg, size: SizeClass, scale: f32) -> f32 {
     let (_, h) = island_size_dip(cfg, size);
     let r = match size {
-        SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music => cfg.radius_collapsed,
+        SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Banner(..) => cfg.radius_collapsed,
         SizeClass::Level | SizeClass::Popup | SizeClass::Expanded => cfg.radius_expanded,
     };
     r.min(h / 2.0) * scale

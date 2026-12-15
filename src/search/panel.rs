@@ -9,7 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow
 use super::index::Files;
 use super::recent::Recent;
 use super::shell::{Shell, show_in_folder};
-use super::{AppItem, Found, News, Target, rank};
+use super::{AppItem, Found, Kind, News, Target, rank_in};
 use crate::clipboard::watch::{Payload, write};
 use crate::config::{Rgba, data_dir};
 use crate::controls::system;
@@ -26,7 +26,12 @@ use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 const FIELD_H: f32 = 34.0;
+/// The row of tabs under the field while something is typed.
+const TABS_H: f32 = 26.0;
 const FIELD_GAP: f32 = 8.0;
+/// The scroll bar beside the results, and the room it takes.
+const BAR_W: f32 = 4.0;
+const BAR_ROOM: f32 = 12.0;
 const ROW_H: f32 = 30.0;
 /// What was opened before, in two columns.
 const RECENT_HEAD: f32 = 22.0;
@@ -62,6 +67,10 @@ pub enum SearchAction {
     /// Take one, or all, off what was opened before.
     Forget(usize),
     ForgetAll,
+    /// Show only one kind of result.
+    Kind(Kind),
+    /// Install or start Everything, for faster files.
+    GetEverything,
 }
 
 #[derive(Default)]
@@ -70,6 +79,10 @@ pub struct SearchPanel {
     apps: Vec<AppItem>,
     /// The files for what is typed (or was, until new ones come).
     files: Vec<String>,
+    /// Which of them are folders.
+    folders: HashSet<String>,
+    /// The tab chosen.
+    kind: Kind,
     /// Windows' search can't be asked.
     no_files: bool,
     asked: u64,
@@ -99,6 +112,15 @@ fn faint(c: Rgba, a: u8) -> Rgba {
 fn recent_fit(room: f32) -> (usize, f32) {
     let rows = ((room / RECENT_ROW).floor() as usize).max(1);
     (rows, room.max(RECENT_ROW) / rows as f32)
+}
+
+/// Where the scroll bar's thumb is in a track `h` long, and how long it is.
+fn thumb(h: f32, top: usize, rows: usize, count: usize) -> (f32, f32) {
+    let count = count.max(1) as f32;
+    let len = (h * rows as f32 / count).clamp(20.0_f32.min(h), h);
+    let room = h - len;
+    let most = (count - rows as f32).max(1.0);
+    (room * (top as f32 / most).min(1.0), len)
 }
 
 /// The first row on view so that `selected` shows among `rows`.
@@ -197,7 +219,7 @@ impl SearchPanel {
         self.failed = false;
         // The same result stays selected when better ones come in above it.
         let was = self.found.get(self.selected).filter(|_| self.selected > 0).cloned();
-        self.found = if self.shows_recent() { self.recent.list().to_vec() } else { rank(&self.apps, &self.files, &self.field.text) };
+        self.found = if self.shows_recent() { self.recent.list().to_vec() } else { rank_in(&self.apps, &self.files, &self.folders, &self.field.text, self.kind) };
         self.selected = was.and_then(|w| self.found.iter().position(|f| *f == w)).unwrap_or(0);
         self.top = scrolled(0, self.selected, self.rows.max(1), self.found.len());
         self.want_icons();
@@ -330,13 +352,51 @@ impl SearchPanel {
         icon.x + ICON + 10.0
     }
 
-    fn draw_hint(&self, p: &mut Painter, r: RectF) {
+    /// All, Apps, Folders, Files, Settings: one at a time.
+    fn draw_tabs(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
+        let theme = p.theme.clone();
+        let mut x = r.x;
+        for k in Kind::EACH {
+            let on = k == self.kind;
+            let st = TextStyle { size: 12.0, weight: if on { 600 } else { 500 }, color: if on { theme.text } else { theme.subtext }, align: Align::Center, ..TextStyle::default() };
+            let w = (p.text_width(tr(k.name()), &st) + 24.0).ceil();
+            let chip = RectF { x, w, ..r };
+            if on {
+                p.round_rect(chip, r.h / 2.0, faint(theme.text, 0x2E));
+            }
+            p.text(tr(k.name()), chip, &st);
+            hits.push(HitRegion { rect: chip, action: Action::Search(SearchAction::Kind(k)), drag: false });
+            x += w + 4.0;
+        }
+        let keys = TextStyle { size: 11.0, color: theme.subtext, align: Align::Right, ..TextStyle::default() };
+        if r.x + r.w - x > 90.0 {
+            p.text(tr("Tab changes"), RectF { x, w: r.x + r.w - x - 6.0, ..r }, &keys);
+        }
+    }
+
+    fn draw_hint(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
         let st = TextStyle { size: 12.5, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
         let y = r.y + r.h / 2.0 - 22.0;
         p.text(tr("Apps, Windows settings and your files, by name"), RectF { y, h: 20.0, ..r }, &st);
         let keys = if self.no_files { tr("Windows' search isn't running, so files are left out") } else { tr("Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes") };
         p.text(keys, RectF { y: y + 22.0, h: 20.0, ..r }, &TextStyle { size: 11.5, ..st });
+        // Files come much faster from Everything: offer it.
+        use super::everything::{Have, have, wanted};
+        let offer = match have() {
+            _ if !wanted() => None,
+            Have::Missing => Some(tr("Find files faster with Everything: click to install it")),
+            Have::Installed => Some(tr("Find files faster with Everything: click to start it")),
+            Have::Getting => Some(tr("Getting Everything…")),
+            Have::Running => None,
+        };
+        if let Some(offer) = offer {
+            let link = TextStyle { size: 11.5, color: theme.accent, ..st };
+            let w = (p.text_width(offer, &link) + 24.0).min(r.w);
+            let at = RectF { x: r.x + (r.w - w) / 2.0, y: y + 50.0, w, h: 24.0 };
+            p.text(offer, at, &link);
+            hits.push(HitRegion { rect: at, action: Action::Search(SearchAction::GetEverything), drag: false });
+        }
     }
 }
 
@@ -346,6 +406,7 @@ impl Panel for SearchPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        super::everything::set_on(ctx.cfg.search.everything);
         let shell = self.shell.get_or_insert_with(|| Shell::start(ctx.tx.clone()));
         // Apps may have been installed since; the old list serves meanwhile.
         shell.apps();
@@ -360,6 +421,8 @@ impl Panel for SearchPanel {
         self.field.release();
         self.field.text.clear();
         self.files.clear();
+        self.folders.clear();
+        self.kind = Kind::All;
         self.found.clear();
         self.selected = 0;
         self.top = 0;
@@ -374,7 +437,11 @@ impl Panel for SearchPanel {
         p.icon(GLYPH_SEARCH, RectF { x: bar.x + 8.0, w: 28.0, ..bar }, 14.0, theme.subtext);
         self.field.draw(p, RectF { x: bar.x + 40.0, w: bar.w - 56.0, ..bar }, tr("Search"), 14.0);
         hits.push(HitRegion { rect: bar, action: Action::Search(SearchAction::Focus), drag: false });
-        let list = RectF { y: area.y + FIELD_H + FIELD_GAP, h: area.h - FIELD_H - FIELD_GAP, ..area };
+        let mut list = RectF { y: area.y + FIELD_H + FIELD_GAP, h: area.h - FIELD_H - FIELD_GAP, ..area };
+        if !self.shows_recent() {
+            self.draw_tabs(p, RectF { h: TABS_H, ..list }, hits);
+            list = RectF { y: list.y + TABS_H + FIELD_GAP, h: list.h - TABS_H - FIELD_GAP, ..list };
+        }
         if self.shows_recent() && !self.found.is_empty() {
             self.rows = recent_fit(list.h - RECENT_HEAD).0;
             self.draw_recent(p, list, hits);
@@ -383,11 +450,19 @@ impl Panel for SearchPanel {
         self.rows = ((list.h / ROW_H).floor() as usize).max(1);
         self.top = scrolled(self.top, self.selected, self.rows, self.found.len());
         if self.found.is_empty() {
-            self.draw_hint(p, list);
+            self.draw_hint(p, list, hits);
             return;
         }
+        let more = self.found.len() > self.rows;
+        let rows_w = if more { list.w - BAR_ROOM } else { list.w };
         for (k, i) in (self.top..self.found.len()).take(self.rows).enumerate() {
-            self.draw_row(p, RectF { y: list.y + k as f32 * ROW_H, h: ROW_H, ..list }, i, hits);
+            self.draw_row(p, RectF { y: list.y + k as f32 * ROW_H, h: ROW_H, w: rows_w, ..list }, i, hits);
+        }
+        if more {
+            let track = RectF { x: list.x + list.w - BAR_W, y: list.y, w: BAR_W, h: self.rows as f32 * ROW_H };
+            let (y, h) = thumb(track.h, self.top, self.rows, self.found.len());
+            p.round_rect(track, BAR_W / 2.0, faint(theme.text, 0x10));
+            p.round_rect(RectF { y: track.y + y, h, ..track }, BAR_W / 2.0, faint(theme.text, 0x50));
         }
     }
 
@@ -395,6 +470,7 @@ impl Panel for SearchPanel {
         let Action::Search(a) = a else { return false };
         match a {
             SearchAction::Focus => self.field.focus(ctx.hwnd),
+            SearchAction::GetEverything => super::everything::get(),
             SearchAction::Open(i) => self.run(*i, false, ctx),
             SearchAction::Show(i) => self.run(*i, true, ctx),
             SearchAction::Forget(i) => {
@@ -407,6 +483,11 @@ impl Panel for SearchPanel {
                 self.recent.clear();
                 self.refresh();
             }
+            SearchAction::Kind(k) => {
+                self.kind = *k;
+                self.selected = 0;
+                self.refresh();
+            }
         }
         true
     }
@@ -417,6 +498,12 @@ impl Panel for SearchPanel {
             // Ctrl+Enter.
             '\n' => self.enter(true, ctx),
             '\u{1b}' if self.field.text.is_empty() => ctx.tx.send(AppEvent::CloseIsland),
+            // Tab: the next kind of result.
+            '\t' => {
+                self.kind = self.kind.next();
+                self.selected = 0;
+                self.refresh();
+            }
             _ => {
                 let (before, chosen) = (self.field.text.clone(), self.field.all_selected());
                 self.field.type_char(c);
@@ -461,10 +548,11 @@ impl Panel for SearchPanel {
                 self.apps = list.clone();
                 self.refresh();
             }
-            News::Files { asked, paths } => {
+            News::Files { asked, paths, folders } => {
                 if *asked != self.asked {
                     return false;
                 }
+                self.folders = folders.iter().cloned().collect();
                 self.no_files = paths.is_none();
                 self.files = paths.clone().unwrap_or_default();
                 self.refresh();
@@ -493,6 +581,13 @@ mod tests {
         assert_eq!(rows, 5);
         assert!((rows as f32 * h - room).abs() < 0.01, "no gap under the last row");
         assert_eq!(recent_fit(10.0).0, 1, "always one row");
+    }
+
+    #[test]
+    fn the_thumb_runs_from_the_top_to_the_foot_of_its_track() {
+        assert_eq!(thumb(100.0, 0, 5, 20), (0.0, 25.0));
+        assert_eq!(thumb(100.0, 15, 5, 20), (75.0, 25.0));
+        assert_eq!(thumb(100.0, 0, 5, 1000).1, 20.0, "never too small to see");
     }
 
     #[test]
@@ -589,6 +684,18 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_search() {
         let mut s = opened(&["Holiday plan.docx", "Budget.xlsx", "Photos", "Evening.mp3", "Notes.txt", "Invoice.pdf", "Report.docx", "Slides.pptx"]);
+        crate::ui::painter::shot::tab(PanelId::Search, |p, area, hits| s.draw(p, area, hits));
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_search_typed() {
+        let mut s = SearchPanel::new();
+        s.apps = vec![AppItem { name: "Notepad".into(), id: "n".into() }];
+        s.field.text = "note".into();
+        s.files = vec![r"C:\Users\me\Documents\notes".into(), r"C:\Users\me\Documents\notes.txt".into()];
+        s.folders = [s.files[0].clone()].into();
+        s.refresh();
         crate::ui::painter::shot::tab(PanelId::Search, |p, area, hits| s.draw(p, area, hits));
     }
 }

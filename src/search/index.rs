@@ -1,4 +1,5 @@
-//! Files by name from Windows' own search index, asked directly.
+//! Files by name: from Everything when it runs (`everything.rs`), else from
+//! Windows' own search index, asked directly.
 
 use std::ffi::c_void;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -16,7 +17,7 @@ use crate::log;
 
 /// Rows looked through at most, and files kept.
 const ROWS: usize = 800;
-const KEEP: usize = 40;
+const KEEP: usize = 60;
 const BATCH: usize = 64;
 /// A path's room in a row, in UTF-16 units.
 const PATH_UNITS: usize = 1024;
@@ -51,6 +52,27 @@ fn question(query: &str) -> Option<String> {
     Some(format!(
         "SELECT TOP {ROWS} System.ItemPathDisplay FROM SystemIndex WHERE SCOPE='file:' AND CONTAINS(System.FileName,'{all}') ORDER BY System.DateModified DESC"
     ))
+}
+
+/// Everything matches letters anywhere in a name and answers the newest
+/// first, so it is asked for more, without the folders left out anyway.
+const EVERYTHING_ROWS: u32 = 3000;
+
+fn everything_words(query: &str) -> Vec<String> {
+    const SKIP: [&str; 8] = ["node_modules", "appdata", "__pycache__", "site-packages", "$recycle.bin", "winsxs", "programdata", "\\.git"];
+    words(query).into_iter().chain(SKIP.iter().map(|s| format!("!\\{}\\", s.trim_start_matches('\\')))).collect()
+}
+
+/// The `KEEP` paths whose names match `query` best; the newest first
+/// among equals. "for me" finds the folder "For Me" before "Performance".
+fn best(found: Vec<String>, query: &str) -> Vec<String> {
+    let mut kept: Vec<(u32, String)> = found
+        .into_iter()
+        .filter(|p| worth_showing(p))
+        .map(|p| (super::score(super::split_path(&p).0, query).unwrap_or(60), p))
+        .collect();
+    kept.sort_by_key(|(s, _)| *s);
+    kept.into_iter().map(|(_, p)| p).take(KEEP).collect()
 }
 
 /// Folders full of files nobody looks for by hand.
@@ -175,13 +197,19 @@ fn run(asked: &Receiver<(u64, String)>, tx: &EventSender) {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
     }
     let mut index: Option<Index> = None;
+    let mut everything = super::everything::Everything::new();
     while let Ok(first) = asked.recv() {
         let (number, query) = asked.try_iter().last().unwrap_or(first);
         let paths = match question(&query) {
             None => Some(Vec::new()),
-            Some(sql) => look(&mut index, &sql).inspect_err(|e| log::debug(&format!("file search failed: {e}"))).ok(),
+            Some(sql) => match everything.as_mut().and_then(|e| e.find(&everything_words(&query), EVERYTHING_ROWS)) {
+                Some(found) => Some(best(found, &query)),
+                None => look(&mut index, &sql).inspect_err(|e| log::debug(&format!("file search failed: {e}"))).ok(),
+            },
         };
-        tx.send(AppEvent::Search(News::Files { asked: number, paths }));
+        // Which are folders, looked at here so the UI never waits on a disk.
+        let folders = paths.iter().flatten().filter(|p| std::path::Path::new(p.as_str()).is_dir()).cloned().collect();
+        tx.send(AppEvent::Search(News::Files { asked: number, paths, folders }));
     }
 }
 
@@ -249,5 +277,32 @@ mod tests {
             let found = look(&mut index, &question(q).unwrap()).expect("index");
             println!("{q}: {} files in {} ms", found.len(), t.elapsed().as_millis());
         }
+    }
+
+    #[test]
+    fn the_name_that_matches_best_comes_before_newer_ones() {
+        let found = vec![r"C:\a\Performance memo.txt".to_string(), r"D:\b\Information.me".to_string(), r"D:\c\For Me".to_string()];
+        assert_eq!(best(found, "for me")[0], r"D:\c\For Me");
+    }
+
+    #[test]
+    fn everything_is_told_to_leave_out_system_folders() {
+        let w = everything_words("for me");
+        assert_eq!(&w[..2], ["for", "me"]);
+        assert!(w.contains(&"!\\appdata\\".to_string()));
+        assert!(w.contains(&"!\\.git\\".to_string()));
+    }
+
+    /// `NP_ASK` is asked of the running Everything; only counts are printed.
+    #[test]
+    #[ignore = "asks the Everything running on this PC"]
+    fn live_everything_puts_the_exact_name_first() {
+        let query = std::env::var("NP_ASK").unwrap_or_else(|_| "windows".into());
+        let mut e = super::super::everything::Everything::new().expect("window");
+        let t = std::time::Instant::now();
+        let found = e.find(&everything_words(&query), EVERYTHING_ROWS).expect("an answer");
+        let kept = best(found.clone(), &query);
+        let exact = kept.iter().position(|p| super::super::split_path(p).0.eq_ignore_ascii_case(query.trim()));
+        println!("asked {} in {:?}, kept {}, exact name at {:?}, a folder: {:?}", found.len(), t.elapsed(), kept.len(), exact, exact.map(|i| std::path::Path::new(&kept[i]).is_dir()));
     }
 }

@@ -28,15 +28,61 @@ const BMP_FILE_HEADER: usize = 14;
 const BI_BITFIELDS: u32 = 3;
 
 /// What to do with a clipboard change: `None` to ignore it, otherwise
-/// whether it is private (a password manager or an app that opted out of
-/// history). `names` are the registered format names present;
-/// `can_include` is the `CanIncludeInClipboardHistory` DWORD when present.
-pub fn capture_decision(paused: bool, names: &[String], can_include: Option<u32>, keep_private: bool) -> Option<bool> {
+/// whether it is private. `names` are the registered format names present;
+/// `can_include` is the `CanIncludeInClipboardHistory` DWORD when present;
+/// `text` what was copied, when it is text.
+///
+/// `owner` is the program that copied (file name, lowercase), when known.
+/// Text expanders paste and are gone before the copy is read, so an
+/// unknown owner is no password manager.
+///
+/// Password managers say so with their own formats. Other programs use the
+/// same formats for anything they paste for you: text expanders put a date
+/// or a phrase there and take it back. So from them only text that looks
+/// like a password counts, as it does for copies merely kept out of
+/// Windows' history.
+pub fn capture_decision(paused: bool, names: &[String], can_include: Option<u32>, keep_private: bool, text: Option<&str>, owner: Option<&str>) -> Option<bool> {
     if paused || names.iter().any(|n| n == INTERNAL_FORMAT) {
         return None;
     }
-    let private = can_include == Some(0) || names.iter().any(|n| PRIVATE_FORMATS.contains(&n.as_str()));
+    let said = names.iter().any(|n| PRIVATE_FORMATS.contains(&n.as_str()));
+    let trusted = owner.is_some_and(is_password_manager) || text.is_none();
+    let secret = text.is_some_and(looks_secret);
+    let private = (said && (trusted || secret)) || (can_include == Some(0) && secret);
     (!private || keep_private).then_some(private)
+}
+
+/// Programs whose private copies are always secrets.
+const PASSWORD_MANAGERS: [&str; 11] =
+    ["1password", "bitwarden", "keepass", "keepassxc", "dashlane", "enpass", "nordpass", "roboform", "lastpass", "keeper", "proton pass"];
+
+fn is_password_manager(exe: &str) -> bool {
+    let name = exe.trim_end_matches(".exe");
+    PASSWORD_MANAGERS.iter().any(|m| name == *m || name.starts_with(&format!("{m}.")) || name.starts_with(&format!("{m}-")))
+}
+
+/// A date written with a month's name: "15-Dec-2026", "Dec/15/2026".
+fn looks_like_date(t: &str) -> bool {
+    const MONTHS: [&str; 12] = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    let parts: Vec<String> = t.split(['-', '/', '.', ',', '_']).filter(|p| !p.is_empty()).map(str::to_lowercase).collect();
+    let month = |p: &str| p.len() >= 3 && MONTHS.iter().any(|m| p.starts_with(m)) && p.chars().all(char::is_alphabetic);
+    let number = |p: &str| p.chars().all(char::is_numeric) || p.trim_end_matches(['s', 't', 'n', 'd', 'r', 'h']).chars().all(char::is_numeric);
+    (2..=4).contains(&parts.len()) && parts.iter().filter(|p| month(p)).count() == 1 && parts.iter().all(|p| month(p) || number(p))
+}
+
+/// One run of a password's length with no spaces, mixing letters, digits
+/// or signs, and not a date, a time, a number, a mail address or a link.
+pub fn looks_secret(t: &str) -> bool {
+    let t = t.trim();
+    if !(6..=128).contains(&t.chars().count()) || t.chars().any(char::is_whitespace) {
+        return false;
+    }
+    let plain = t.chars().all(|c| c.is_numeric() || "-/.:,+".contains(c)) || looks_like_date(t);
+    let lower = t.to_lowercase();
+    let link = lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("www.");
+    let mail = t.split_once('@').is_some_and(|(a, b)| !a.is_empty() && b.contains('.') && !b.contains('@'));
+    let kinds = [t.chars().any(char::is_alphabetic), t.chars().any(char::is_numeric), t.chars().any(|c| !c.is_alphanumeric())];
+    !plain && !link && !mail && kinds.iter().filter(|k| **k).count() >= 2
 }
 
 /// Programs that save their pictures as files themselves: a copy kept in
@@ -214,7 +260,10 @@ fn read_open(paused: bool, keep_private: bool, skip: &[String]) -> Option<(Captu
         .then(|| bytes_of(can))
         .flatten()
         .and_then(|b| b.get(..4).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]])));
-    let private = capture_decision(paused, &format_names(), can_include, keep_private)?;
+    let names = format_names();
+    if paused || names.iter().any(|n| n == INTERNAL_FORMAT) {
+        return None;
+    }
     let has = |f: u32| unsafe { IsClipboardFormatAvailable(f) }.is_ok();
     let png = format("PNG");
     let got = if has(CF_HDROP.0 as u32) {
@@ -228,8 +277,11 @@ fn read_open(paused: bool, keep_private: bool, skip: &[String]) -> Option<(Captu
     } else {
         None
     };
+    let got = got?;
+    let text = if let Captured::Text(t) = &got { Some(t.as_str()) } else { None };
     let app = owner_app();
-    got.filter(|c| keep_copy(app.as_deref(), matches!(c, Captured::Image(_)), skip)).map(|c| (c, private, app))
+    let private = capture_decision(paused, &names, can_include, keep_private, text, app.as_deref())?;
+    keep_copy(app.as_deref(), matches!(got, Captured::Image(_)), skip).then_some((got, private, app))
 }
 
 /// The text on the clipboard, for pasting.
@@ -379,16 +431,45 @@ mod tests {
     #[test]
     fn private_copies_are_kept_marked_or_skipped_by_setting() {
         let ex = |n: &str| vec![n.to_string()];
-        assert_eq!(capture_decision(false, &ex("PNG"), None, true), Some(false));
-        assert_eq!(capture_decision(true, &[], None, true), None, "paused");
-        assert_eq!(capture_decision(false, &ex(INTERNAL_FORMAT), None, true), None, "our own copy back");
+        assert_eq!(capture_decision(false, &ex("PNG"), None, true, None, None), Some(false));
+        assert_eq!(capture_decision(true, &[], None, true, None, None), None, "paused");
+        assert_eq!(capture_decision(false, &ex(INTERNAL_FORMAT), None, true, None, None), None, "our own copy back");
         let pm = ex("ExcludeClipboardContentFromMonitorProcessing");
-        assert_eq!(capture_decision(false, &pm, None, true), Some(true), "password: kept, marked private");
-        assert_eq!(capture_decision(false, &pm, None, false), None, "password: skipped when turned off");
-        assert_eq!(capture_decision(false, &ex("Clipboard Viewer Ignore"), None, true), Some(true));
-        assert_eq!(capture_decision(false, &[], Some(0), true), Some(true));
-        assert_eq!(capture_decision(false, &[], Some(0), false), None);
-        assert_eq!(capture_decision(false, &[], Some(1), false), Some(false));
+        assert_eq!(capture_decision(false, &pm, None, true, Some("a b"), Some("bitwarden.exe")), Some(true), "password: kept, marked private");
+        assert_eq!(capture_decision(false, &pm, None, false, None, None), None, "password: skipped when turned off");
+        assert_eq!(capture_decision(false, &ex("Clipboard Viewer Ignore"), None, true, None, None), Some(true));
+        assert_eq!(capture_decision(false, &[], Some(0), true, Some("Xk9#pQ2!vw"), None), Some(true));
+        assert_eq!(capture_decision(false, &[], Some(0), false, Some("Xk9#pQ2!vw"), None), None);
+        assert_eq!(capture_decision(false, &[], Some(1), false, Some("Xk9#pQ2!vw"), None), Some(false));
+    }
+
+    #[test]
+    fn a_date_kept_out_of_windows_history_is_no_password() {
+        assert_eq!(capture_decision(false, &[], Some(0), true, Some("14 December 2026"), None), Some(false));
+        assert_eq!(capture_decision(false, &[], Some(0), false, Some("14 December 2026"), None), Some(false), "not skipped either");
+        assert_eq!(capture_decision(false, &[], Some(0), true, None, None), Some(false), "a picture");
+        assert!(!looks_secret("hi"));
+        assert!(looks_secret("  hunter22  "));
+    }
+
+    #[test]
+    fn a_text_expanders_date_is_shown_but_a_password_managers_copy_is_not() {
+        let pm = vec!["ExcludeClipboardContentFromMonitorProcessing".to_string()];
+        for t in ["15/12/2026", "2026-12-15", "15.12.2026", "10:45", "15 December 2026", "name@example.com", "https://example.com/a"] {
+            assert_eq!(capture_decision(false, &pm, None, true, Some(t), Some("expander.exe")), Some(false), "{t}");
+            assert_eq!(capture_decision(false, &[], Some(0), true, Some(t), Some("expander.exe")), Some(false), "{t}");
+        }
+        assert_eq!(capture_decision(false, &pm, None, true, Some("Xk9#pQ2!vw"), Some("expander.exe")), Some(true));
+        assert_eq!(capture_decision(false, &pm, None, true, Some("15/12/2026"), Some("keepassxc.exe")), Some(true));
+        assert_eq!(capture_decision(false, &pm, None, true, Some("a b c"), Some("1password.exe")), Some(true));
+        assert!(!looks_secret("Thanks"), "one plain word");
+        for t in ["15-Dec-2026", "Dec/15/2026", "15.December.2026", "১৫/১২/২০২৬", "15th-Dec-2026"] {
+            assert!(!looks_secret(t), "{t}");
+        }
+        assert!(looks_secret("Dec15pass!"));
+        // The expander's window is gone before the copy is read.
+        assert_eq!(capture_decision(false, &pm, None, true, Some("15-Dec-2026"), None), Some(false));
+        assert_eq!(capture_decision(false, &pm, None, true, None, None), Some(true), "a picture from an unknown app");
     }
 
     #[test]

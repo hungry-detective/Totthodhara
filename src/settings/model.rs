@@ -58,7 +58,17 @@ pub enum Control {
     Clocks,
     /// The languages as chips (`general.language`).
     Language,
+    /// The click marks, each playing in a tile of its own (`mouse.click`).
+    ClickStyles,
+    /// Whether Everything runs, and a button to install or start it.
+    Everything,
 }
+
+/// The click marks: their value in the config, their name, and the style.
+pub const CLICK_STYLES: [(&str, &str, crate::mouse::canvas::ClickStyle); 5] = {
+    use crate::mouse::canvas::ClickStyle as S;
+    [("ripple", k!("Ripple"), S::Ripple), ("sparkle", k!("Sparkle"), S::Sparkle), ("burst", k!("Burst"), S::Burst), ("waves", k!("Waves"), S::Waves), ("dot", k!("Dot"), S::Dot)]
+};
 
 pub struct Row {
     pub label: &'static str,
@@ -92,11 +102,11 @@ impl Control {
                 | Control::LiveFile
                 | Control::Updates
                 | Control::Calendars
-                | Control::Language
                 | Control::AiAssistants
                 | Control::AiAdd
                 | Control::Player
                 | Control::Clocks
+                | Control::ClickStyles
         )
     }
 }
@@ -147,7 +157,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("General"),
             glyph: '\u{E713}',
-            subtitle: k!("Startup, updates and where the island shows"),
+            subtitle: k!("Startup, updates and language"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
             rows: vec![
                 row(k!("Start with Windows"), k!("Open Totthodhara when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
@@ -157,6 +167,16 @@ pub fn pages() -> Vec<Page> {
                     k!("Without it, right-click the island for Settings and Quit"),
                     toggle("general", "show_tray_icon", |c| c.general.show_tray_icon),
                 ),
+                row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language).apart(),
+            ],
+        },
+        Page {
+            title: k!("Island"),
+            glyph: '\u{E790}',
+            subtitle: k!("The notch at the top: its look, size and behaviour"),
+            colour: Rgba(0xC9, 0x4F, 0xE0, 0xFF),
+            rows: vec![
+                row(k!("Solid when closed"), k!("Windows behind don't show through; music colours still do"), toggle("island", "solid", |c| c.island.solid)).apart(),
                 row(
                     k!("Screen"),
                     k!("Which monitor shows the island"),
@@ -169,8 +189,26 @@ pub fn pages() -> Vec<Page> {
                             _ => "follow",
                         },
                     },
-                ).apart(),
-                row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
+                ),
+                row(k!("Theme"), k!("Colours of the island and the Clip Bar"), Control::Themes).apart(),
+                row(
+                    k!("Shape"),
+                    k!("Hanging joins the top edge like a laptop notch"),
+                    Control::Choice {
+                        table: "island",
+                        key: "shape",
+                        options: &[("hanging", k!("Hanging")), ("floating", k!("Floating"))],
+                        get: |c| if c.island.shape == Shape::Hanging { "hanging" } else { "floating" },
+                    },
+                ),
+                row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
+                row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
+                row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
+                row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
+                row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
+                row(k!("Open corners"), "", slider("island", "radius_expanded", 12.0, 40.0, 1.0, "", |c| c.island.radius_expanded)),
+                row(k!("Gap from top"), k!("Floating shape only"), slider("island", "top_offset", 0.0, 24.0, 1.0, "", |c| c.island.top_offset)),
+                row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)).apart(),
                 row(
                     k!("Over maximised windows"),
                     k!("Shrink to a thin line so it never covers tabs"),
@@ -212,45 +250,8 @@ pub fn pages() -> Vec<Page> {
                     k!("Previous, play or pause, and next while music plays"),
                     toggle("island", "music_buttons", |c| c.island.music_buttons),
                 ),
-                row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
-            ],
-        },
-        Page {
-            title: k!("Appearance"),
-            glyph: '\u{E790}',
-            subtitle: k!("Theme, shape and size of the island"),
-            colour: Rgba(0xC9, 0x4F, 0xE0, 0xFF),
-            rows: vec![
-                row(k!("Theme"), k!("Colours of the island"), Control::Themes),
-                row(k!("Solid when closed"), k!("Windows behind don't show through; music colours still do"), toggle("island", "solid", |c| c.island.solid)),
-                row(
-                    k!("Shape"),
-                    k!("Hanging joins the top edge like a laptop notch"),
-                    Control::Choice {
-                        table: "island",
-                        key: "shape",
-                        options: &[("hanging", k!("Hanging")), ("floating", k!("Floating"))],
-                        get: |c| if c.island.shape == Shape::Hanging { "hanging" } else { "floating" },
-                    },
-                ),
-                row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
-                row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
-                row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
-                row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
-                row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
-                row(k!("Open corners"), "", slider("island", "radius_expanded", 12.0, 40.0, 1.0, "", |c| c.island.radius_expanded)),
-                row(k!("Gap from top"), k!("Floating shape only"), slider("island", "top_offset", 0.0, 24.0, 1.0, "", |c| c.island.top_offset)),
-            ],
-        },
-        Page {
-            title: k!("Behaviour"),
-            glyph: '\u{E916}',
-            subtitle: k!("How quickly the island opens and closes"),
-            colour: Rgba(0xF5, 0x82, 0x2A, 0xFF),
-            rows: vec![
-                row(k!("Open after hovering"), k!("How long the pointer rests before it opens"), slider("island", "hover_delay_ms", 0.0, 1000.0, 50.0, " ms", |c| c.island.hover_delay_ms as f32)),
+                row(k!("Open after hovering"), k!("How long the pointer rests before it opens"), slider("island", "hover_delay_ms", 0.0, 1000.0, 50.0, " ms", |c| c.island.hover_delay_ms as f32)).apart(),
                 row(k!("Close after leaving"), "", slider("island", "collapse_delay_ms", 100.0, 1500.0, 50.0, " ms", |c| c.island.collapse_delay_ms as f32)),
-                row(k!("Popup time"), k!("How long volume, caps lock… popups stay"), slider("popups", "duration_ms", 800.0, 5000.0, 100.0, " ms", |c| c.popups.duration_ms as f32)),
             ],
         },
         Page {
@@ -265,15 +266,34 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Brightness"), "", toggle("popups", "brightness", |c| c.popups.brightness)),
                 row(k!("Bluetooth devices"), "", toggle("popups", "bluetooth", |c| c.popups.bluetooth)),
                 row(k!("Notifications"), k!("New notifications drop down from the island"), toggle("popups", "notifications", |c| c.popups.notifications)),
+                row(k!("Popup time"), k!("How long volume, caps lock… popups stay"), slider("popups", "duration_ms", 800.0, 5000.0, 100.0, " ms", |c| c.popups.duration_ms as f32)).apart(),
             ],
         },
         Page {
-            title: k!("Shelf bar"),
+            title: k!("Clip Bar"),
             glyph: '\u{E8A1}',
             subtitle: k!("The bar above Windows' taskbar: what you copied, meters and clocks"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
-                row(k!("Show the shelf bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
+                row(k!("Show the Clip Bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
+                row(k!("Smart shelf"), k!("Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar"), toggle("shelf_bar", "smart", |c| c.shelf_bar.smart)),
+                row(k!("Copies it shows"), "", slider("shelf_bar", "smart_items", 3.0, 8.0, 1.0, "", |c| c.shelf_bar.smart_items.clamp(3, 8) as f32)),
+                row(k!("Drop zone while dragging"), k!("Drag files, pictures or text and a place to drop them shows above the bar"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
+                row(k!("Solid when closed"), k!("A thin line until you point at it, like the island; windows reach the taskbar"), toggle("shelf_bar", "solid", |c| c.shelf_bar.solid)).apart(),
+                row(
+                    k!("Closed line sits"),
+                    k!("As wide as the closed island"),
+                    Control::Choice {
+                        table: "shelf_bar",
+                        key: "line_align",
+                        options: &[("left", k!("Left")), ("center", k!("Centre")), ("right", k!("Right"))],
+                        get: |c| match c.shelf_bar.line_align {
+                            CardsAlign::Left => "left",
+                            CardsAlign::Center => "center",
+                            CardsAlign::Right => "right",
+                        },
+                    },
+                ),
                 row(k!("Height"), k!("How tall the bar is"), slider("shelf_bar", "height", 32.0, 64.0, 2.0, "", |c| c.shelf_bar.height_dip())),
                 row(k!("Rounded ends"), "", toggle("shelf_bar", "rounded", |c| c.shelf_bar.rounded)),
                 row(k!("Items on the bar"), k!("The newest copies; the clipboard window has them all"), slider("shelf_bar", "cards", 5.0, 100.0, 5.0, "", |c| c.shelf_bar.cards.clamp(5, 100) as f32)).apart(),
@@ -291,7 +311,6 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
-                row(k!("Drop zone while dragging"), k!("Drag files, pictures or text and a place to drop them shows above the bar"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
                 row(k!("Processor and memory"), k!("How busy the PC is; drag it anywhere on the bar"), toggle("shelf_bar", "meters", |c| c.shelf_bar.meters)).apart(),
                 row(
                     k!("Processor and memory show on"),
@@ -299,7 +318,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "shelf_bar",
                         key: "meters_on",
-                        options: &[("shelf", k!("The shelf bar")), ("taskbar", k!("Windows' taskbar"))],
+                        options: &[("shelf", k!("The Clip Bar")), ("taskbar", k!("Windows' taskbar"))],
                         get: |c| match c.shelf_bar.meters_on {
                             SpeedOn::Shelf => "shelf",
                             SpeedOn::Taskbar => "taskbar",
@@ -315,7 +334,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "shelf_bar",
                         key: "speed_on",
-                        options: &[("shelf", k!("The shelf bar")), ("taskbar", k!("Windows' taskbar"))],
+                        options: &[("shelf", k!("The Clip Bar")), ("taskbar", k!("Windows' taskbar"))],
                         get: |c| match c.shelf_bar.speed_on {
                             SpeedOn::Shelf => "shelf",
                             SpeedOn::Taskbar => "taskbar",
@@ -323,6 +342,43 @@ pub fn pages() -> Vec<Page> {
                     },
                 ),
                 row(k!("Pills behind meters, clocks and speed"), k!("The copied items always have one"), toggle("shelf_bar", "pills", |c| c.shelf_bar.pills)).apart(),
+                row(k!("Transparent"), k!("No glass and no pills; copied items get an outline"), toggle("shelf_bar", "transparent", |c| c.shelf_bar.transparent)),
+            ],
+        },
+        Page {
+            title: k!("Search"),
+            glyph: '\u{E721}',
+            subtitle: k!("Apps, folders, files and settings, from one key"),
+            colour: Rgba(0x5B, 0x6C, 0xF0, 0xFF),
+            rows: vec![
+                row(
+                    k!("Search key"),
+                    k!("Opens Search from any app"),
+                    Control::Choice { table: "search", key: "key", options: SEARCH_KEYS, get: |c| chosen_key(SEARCH_KEYS, c.search.key) },
+                ),
+                row(k!("Floating window"), k!("In the middle of the screen, like a launcher; off opens it in the island"), toggle("search", "window", |c| c.search.window)),
+                row(k!("Files from Everything"), k!("Much faster when Everything (voidtools) runs; else Windows' own index"), toggle("search", "everything", |c| c.search.everything)).apart(),
+                row(k!("Get Everything"), k!("Free, from voidtools; installed by winget, Windows' own installer"), Control::Everything),
+            ],
+        },
+        Page {
+            title: k!("Drop shelf"),
+            glyph: '\u{E896}',
+            subtitle: k!("Shake the mouse while dragging: a shelf comes to hold it"),
+            colour: Rgba(0x13, 0xA1, 0x8E, 0xFF),
+            rows: vec![
+                row(k!("Drop shelf"), k!("Drop files or text on it; drag them all out later in one go"), toggle("drop_shelf", "enabled", |c| c.drop_shelf.enabled)),
+                row(
+                    k!("Side of the screen"),
+                    "",
+                    Control::Choice {
+                        table: "drop_shelf",
+                        key: "side",
+                        options: &[("right", k!("Right")), ("left", k!("Left"))],
+                        get: |c| if c.drop_shelf.side == crate::config::Side::Left { "left" } else { "right" },
+                    },
+                ),
+                row(k!("Move files when dragged out"), k!("Otherwise they are copied; the shelf itself never moves or deletes anything"), toggle("drop_shelf", "moves", |c| c.drop_shelf.moves)),
             ],
         },
         Page {
@@ -363,16 +419,6 @@ pub fn pages() -> Vec<Page> {
                 .filter_map(|name| PanelId::from_config_name(name).map(|id| row(id.title(), panel_words(id), Control::Panel(name))))
                 .chain([
                     row(
-                        k!("Search key"),
-                        k!("Opens the Search tab from any app"),
-                        Control::Choice {
-                            table: "search",
-                            key: "key",
-                            options: SEARCH_KEYS,
-                            get: |c| chosen_key(SEARCH_KEYS, c.search.key),
-                        },
-                    ).apart(),
-                    row(
                         k!("Screenshot key"),
                         k!("Pick an area or a window, from any app"),
                         Control::Choice {
@@ -381,7 +427,7 @@ pub fn pages() -> Vec<Page> {
                             options: SHOT_KEYS,
                             get: |c| chosen_key(SHOT_KEYS, c.screenshots.key),
                         },
-                    ),
+                    ).apart(),
                     row(k!("Copy screenshots"), k!("Ready to paste; each one is saved in your Screenshots folder too"), toggle("screenshots", "copy", |c| c.screenshots.copy)),
                     row(k!("Preview files with Space"), k!("In Explorer and on the desktop; arrow keys go on, Space or Esc closes"), toggle("preview", "enabled", |c| c.preview.enabled)).apart(),
                     row(k!("New wallpaper every day"), k!("From the section you switch \"Daily\" on for in the Wallpapers tab"), toggle("wallpapers", "daily", |c| c.wallpapers.daily)),
@@ -467,9 +513,10 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Find the pointer"), k!("Press Ctrl twice: the screen dims around it"), toggle("mouse", "find", |c| c.mouse.find)),
                 row(
                     k!("Mark clicks"),
-                    k!("This key turns circles where you click on and off"),
+                    k!("This key turns marks where you click on and off"),
                     Control::Choice { table: "mouse", key: "highlight_key", options: HIGHLIGHT_KEYS, get: |c| chosen_key(HIGHLIGHT_KEYS, c.mouse.highlight_key) },
                 ).apart(),
+                row(k!("Click animation"), k!("What a marked click looks like"), Control::ClickStyles),
                 row(
                     k!("Crosshairs"),
                     k!("This key turns lines through the pointer on and off"),
@@ -525,7 +572,9 @@ pub fn pages() -> Vec<Page> {
                     k!("Turn off an app's banners in Windows to see it only here"),
                     toggle("notifications", "without_banners", |c| c.notifications.without_banners),
                 ),
-                row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
+                row(k!("Time on the island"), k!("How long a new notification stays"), slider("notifications", "island_seconds", 2.0, 30.0, 1.0, "s", |c| c.notifications.island_seconds)).apart(),
+                row(k!("Lines on the island"), k!("A longer message is cut after these"), slider("notifications", "island_lines", 1.0, 20.0, 1.0, "", |c| c.notifications.island_lines)),
+                row(k!("Muted apps"), k!("These never pop up"), Control::Muted).apart(),
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Updates"), "", Control::Updates)] },
@@ -592,7 +641,7 @@ mod tests {
 
     #[test]
     fn shelf_bar_page_edits_the_shelf_bar_section() {
-        let page = pages().into_iter().find(|p| p.title == "Shelf bar").expect("Shelf bar page");
+        let page = pages().into_iter().find(|p| p.title == "Clip Bar").expect("Clip Bar page");
         let keys: Vec<&str> = page
             .rows
             .iter()
@@ -603,7 +652,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(keys, ["enabled", "height", "rounded", "cards", "align", "drop_zone", "meters", "meters_on", "show_clocks", "network", "speed_on", "pills"]);
+        assert_eq!(keys, ["enabled", "smart", "smart_items", "drop_zone", "solid", "line_align", "height", "rounded", "cards", "align", "meters", "meters_on", "show_clocks", "network", "speed_on", "pills", "transparent"]);
         assert!(pages().iter().all(|p| p.title != "Taskbar"), "the dock was taken out");
     }
 
@@ -634,11 +683,9 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..12, 12..13]);
-        // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..3, 3..7, 7..10]);
-        let behaviour = cards_of("Behaviour");
-        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
+        assert_eq!(cards_of("General"), [0..3, 3..4]);
+        // The theme card stands alone; sizes and corners each have their own card.
+        assert_eq!(cards_of("Island"), [0..2, 2..3, 3..4, 4..8, 8..11, 11..15, 15..19, 19..21]);
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs[0], 0..PANELS.len(), "tabs on and off share the first card");

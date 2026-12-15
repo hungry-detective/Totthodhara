@@ -37,7 +37,7 @@ use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{CLICK_STYLES, Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, ink, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -50,7 +50,7 @@ use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("TotthodharaSettings");
 const START_W: f32 = 880.0;
-const START_H: f32 = 680.0;
+const START_H: f32 = 720.0;
 const MIN_W: f32 = 720.0;
 const MIN_H: f32 = 460.0;
 /// Room kept free around the window inside the work area (DIP).
@@ -110,6 +110,9 @@ enum Hit {
     Toggle(&'static str, &'static str, bool),
     Choice(&'static str, &'static str, &'static str),
     Language(&'static str),
+    /// The language box, where it is (DIP).
+    LanguageMenu(RectF),
+    GetEverything,
     Slider(usize, RectF),
     Panel(&'static str, bool),
     Theme(String),
@@ -136,6 +139,17 @@ const CHECK_MS: u32 = 250;
 /// Redraws a switch while it slides.
 const TIMER_SLIDE: usize = 3;
 const SLIDE_FRAME_MS: u32 = 15;
+/// While the Mouse page shows its click marks playing.
+/// While Everything is being got, its row is drawn again.
+const TIMER_EVERYTHING: usize = 5;
+const TIMER_PREVIEW: usize = 4;
+const PREVIEW_FRAME_MS: u32 = 33;
+/// A click mark's tile there, and the mark in it (DIP).
+const CLICK_TILE_H: f32 = 96.0;
+const CLICK_MARK: f32 = 64.0;
+/// One mark played slowly, so it can be seen, then a short rest, again and again.
+const CLICK_PLAY_MS: f32 = 1100.0;
+const CLICK_LOOP_MS: u128 = 1500;
 
 struct Win {
     hwnd: HWND,
@@ -241,6 +255,7 @@ fn create(dev: &RenderDevice) -> Result<()> {
             Some(instance.into()),
             None,
         )?;
+        crate::window::own_taskbar_button(hwnd, "Totthodhara.Settings");
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
         let (w, h) = ((START_W * scale) as i32, (START_H * scale) as i32);
         let mut mi = windows::Win32::Graphics::Gdi::MONITORINFO { cbSize: size_of::<windows::Win32::Graphics::Gdi::MONITORINFO>() as u32, ..Default::default() };
@@ -456,6 +471,14 @@ impl Win {
                 self.view.scroll -= delta / 120.0 * WHEEL_STEP;
                 self.redraw();
             }
+            WM_TIMER if wparam.0 == TIMER_EVERYTHING => {
+                if crate::search::everything::have() != crate::search::everything::Have::Getting {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_EVERYTHING);
+                    }
+                }
+                self.redraw();
+            }
             WM_TIMER if wparam.0 == TIMER_APPS => {
                 if !apps::looking() {
                     unsafe {
@@ -470,6 +493,14 @@ impl Win {
                     self.view.flip = None;
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd), TIMER_SLIDE);
+                    }
+                }
+                self.redraw();
+            }
+            WM_TIMER if wparam.0 == TIMER_PREVIEW => {
+                if !self.view.plays() {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_PREVIEW);
                     }
                 }
                 self.redraw();
@@ -563,6 +594,11 @@ impl Win {
     }
 
     fn redraw(&mut self) {
+        if self.view.plays() {
+            unsafe {
+                SetTimer(Some(self.hwnd), TIMER_PREVIEW, PREVIEW_FRAME_MS, None);
+            }
+        }
         let t = self.view.cfg.active_theme();
         let (accent, light) = (t.accent, is_light_theme(t.text));
         if light != widgets::is_light() {
@@ -582,6 +618,28 @@ impl Win {
             log::debug(&format!("settings draw failed: {e}"));
         }
         self.hits = hits;
+    }
+
+    /// The list of languages under their box; the one picked is written.
+    fn pick_language(&mut self, b: RectF) {
+        let list = languages();
+        let chosen = chosen_language(&self.view.cfg.general.language);
+        let lines: Vec<_> = list.iter().enumerate().map(|(i, (code, _))| crate::clipbar::menu::item(if *code == chosen { '\u{E73E}' } else { ' ' }, &language_label(code), i + 1)).collect();
+        let s = self.scale;
+        let mut at = windows::Win32::Foundation::POINT { x: (b.x * s) as i32, y: ((b.y + b.h + 4.0) * s) as i32 };
+        let mut mi = windows::Win32::Graphics::Gdi::MONITORINFO { cbSize: size_of::<windows::Win32::Graphics::Gdi::MONITORINFO>() as u32, ..Default::default() };
+        let screen = unsafe {
+            let _ = windows::Win32::Graphics::Gdi::ClientToScreen(self.hwnd, &mut at);
+            let mon = windows::Win32::Graphics::Gdi::MonitorFromWindow(self.hwnd, windows::Win32::Graphics::Gdi::MONITOR_DEFAULTTONEAREST);
+            let _ = windows::Win32::Graphics::Gdi::GetMonitorInfoW(mon, &mut mi);
+            crate::layout::RectI { left: mi.rcWork.left, top: mi.rcWork.top, right: mi.rcWork.right, bottom: mi.rcWork.bottom }
+        };
+        let theme = self.view.cfg.active_theme();
+        let id = crate::clipbar::menu::pick(&self.dev, &self.text, &theme, &lines, (at.x, at.y), screen, s);
+        match list.get(id.wrapping_sub(1)) {
+            Some((code, _)) if id > 0 => self.write("general", "language", &toml_string(code)),
+            _ => self.redraw(),
+        }
     }
 
     /// What is under (`x`, `y`): the topmost hit.
@@ -628,6 +686,14 @@ impl Win {
             }
             Hit::Theme(name) => self.write("", "theme", &toml_string(&name)),
             Hit::Language(code) => self.write("general", "language", &toml_string(code)),
+            Hit::LanguageMenu(b) => self.pick_language(b),
+            Hit::GetEverything => {
+                crate::search::everything::get();
+                // Says how it goes until it runs.
+                unsafe {
+                    SetTimer(Some(self.hwnd), TIMER_EVERYTHING, 1000, None);
+                }
+            }
             Hit::Unmute(app) => {
                 let list: Vec<String> = self.view.cfg.notifications.muted_apps.iter().filter(|a| **a != app).cloned().collect();
                 self.write("notifications", "muted_apps", &toml_array(&list));
@@ -958,7 +1024,9 @@ impl View {
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
             Control::LiveFile => draw_live_file(p, &self.ptr, r, &self.cfg.live_wallpaper.file, hits),
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
-            Control::Language => self.draw_languages(p, r, hits),
+            Control::Language => self.draw_language_box(p, right, cy, hits),
+            Control::Everything => draw_everything(p, &self.ptr, right, cy, hits),
+            Control::ClickStyles => self.draw_click_styles(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
@@ -1007,6 +1075,48 @@ impl View {
         hits.push((hit, Hit::Slider(i, track)));
     }
 
+    /// Whether the page on view has something moving, so it is drawn again
+    /// and again.
+    fn plays(&self) -> bool {
+        self.pages.get(self.page).is_some_and(|p| p.rows.iter().any(|r| matches!(r.control, Control::ClickStyles)))
+    }
+
+    /// Each click mark in a tile, playing; the chosen one ringed.
+    fn draw_click_styles(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
+        use crate::mouse::canvas::paint_click;
+        thread_local!(static SINCE: Instant = Instant::now());
+        let ms = SINCE.with(|s| s.elapsed().as_millis()) % CLICK_LOOP_MS;
+        let k = ms as f32 / CLICK_PLAY_MS;
+        let n = CLICK_STYLES.len() as f32;
+        let w = ((r.w - 2.0 * INSET - (n - 1.0) * SWATCH_GAP) / n).min(130.0);
+        let (a, colour) = (p.theme.accent, crate::mouse::LEFT_MARK);
+        // Drawn at twice the size and shrunk: sharp at any scale.
+        let px = (CLICK_MARK * 2.0) as i32;
+        let mut pixels = vec![0u32; (px * px) as usize];
+        for (i, &(value, name, style)) in CLICK_STYLES.iter().enumerate() {
+            let tile = RectF { x: r.x + INSET + i as f32 * (w + SWATCH_GAP), y: r.y + 58.0, w, h: CLICK_TILE_H };
+            let look = self.ptr.look(tile);
+            let chosen = self.cfg.mouse.click == style;
+            p.round_rect(tile, R_CARD, if look == Look::Idle { faint(0x0C) } else { lit(0x18, look) });
+            if chosen {
+                p.round_rect_stroke(tile, R_CARD, 2.0, a);
+            } else {
+                p.round_rect_stroke(tile, R_CARD, 1.0, faint(0x18));
+            }
+            let mark = RectF { x: tile.x + (tile.w - CLICK_MARK) / 2.0, y: tile.y + 4.0, w: CLICK_MARK, h: CLICK_MARK };
+            if k < 1.0 {
+                paint_click(&mut pixels, px, k, colour, 2.0, style);
+                let bytes: Vec<u8> = pixels.iter().flat_map(|v| v.to_le_bytes()).collect();
+                if let Some(bmp) = p.bitmap_from(px as u32, px as u32, &bytes) {
+                    p.scaled_image(&bmp, mark);
+                }
+            }
+            let st = TextStyle { size: 12.0, weight: if chosen { 600 } else { 400 }, color: ink(), align: Align::Center, ..TextStyle::default() };
+            p.text(tr(name), RectF { y: tile.y + tile.h - 26.0, h: 18.0, ..tile }, &st);
+            hits.push((tile, Hit::Choice("mouse", "click", value)));
+        }
+    }
+
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
         let in_row = themes_in_row(r.w);
         for (i, name) in self.cfg.theme_names().into_iter().enumerate() {
@@ -1035,20 +1145,16 @@ impl View {
         }
     }
 
-    /// Every language as a chip; "Same as Windows" says which one that is.
-    fn draw_languages(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
-        let in_row = languages_in_row(r.w);
-        // The chips share the card's width.
-        let w = (r.w - 2.0 * INSET - (in_row - 1) as f32 * LANG_GAP) / in_row as f32;
-        let chosen = chosen_language(&self.cfg.general.language);
-        for (i, (code, name)) in languages().into_iter().enumerate() {
-            let x = r.x + INSET + (i % in_row) as f32 * (w + LANG_GAP);
-            let chip = RectF { x, y: r.y + LANG_TOP + (i / in_row) as f32 * LANG_STEP, w, h: LANG_H };
-            let system = code == crate::i18n::SYSTEM;
-            let sub = system.then(|| crate::i18n::windows_lang().native_name());
-            widgets::chip(p, &self.ptr, chip, if system { tr(name) } else { name }, sub, code == chosen);
-            hits.push((chip, Hit::Language(code)));
-        }
+    /// The chosen language in a box; a click opens the list.
+    fn draw_language_box(&self, p: &mut Painter, right: f32, cy: f32, hits: &mut Vec<(RectF, Hit)>) {
+        let b = RectF { x: right - LANG_BOX_W, y: cy - LANG_BOX_H / 2.0, w: LANG_BOX_W, h: LANG_BOX_H };
+        let look = self.ptr.look(b);
+        p.round_rect(b, R_CONTROL, lit(0x0B, look));
+        p.round_rect_stroke(b, R_CONTROL, 1.0, faint(if look == Look::Idle { 0x14 } else { 0x24 }));
+        let st = TextStyle { size: 13.0, color: ink(), ..TextStyle::default() };
+        p.text(&language_label(chosen_language(&self.cfg.general.language)), RectF { x: b.x + 12.0, w: b.w - 44.0, ..b }, &st);
+        p.icon('\u{E70D}', RectF { x: b.x + b.w - 32.0, w: 22.0, ..b }, 11.0, faint(0xB4));
+        hits.push((b, Hit::LanguageMenu(b)));
     }
 
     /// A list of apps as chips, each with × to take it off; `hint` when empty.
@@ -1161,21 +1267,15 @@ const SWATCH_W: f32 = 104.0;
 const SWATCH_GAP: f32 = 14.0;
 const SWATCH_STEP: f32 = 76.0;
 
-/// Language chips: from the row's top to the first, their least width and
-/// their height, and the step from one line of them to the next.
-const LANG_TOP: f32 = 60.0;
-const LANG_W: f32 = 130.0;
-const LANG_H: f32 = 42.0;
-const LANG_GAP: f32 = 10.0;
-const LANG_STEP: f32 = LANG_H + LANG_GAP;
+/// The language box.
+const LANG_BOX_W: f32 = 240.0;
+const LANG_BOX_H: f32 = 32.0;
 
-fn languages_in_row(w: f32) -> usize {
-    ((w - 2.0 * INSET + LANG_GAP) / (LANG_W + LANG_GAP)).max(1.0) as usize
-}
-
-/// The language row's height in a card this wide.
-fn language_height(w: f32) -> f32 {
-    LANG_TOP + languages().len().div_ceil(languages_in_row(w)) as f32 * LANG_STEP - LANG_GAP + 20.0
+/// A language's name; "Same as Windows" says which one that is.
+fn language_label(code: &str) -> String {
+    languages().into_iter().find(|(c, _)| *c == code).map_or_else(String::new, |(c, name)| {
+        if c == crate::i18n::SYSTEM { format!("{} ({})", tr(name), crate::i18n::windows_lang().native_name()) } else { name.to_string() }
+    })
 }
 
 /// How many fit side by side in a row this wide.
@@ -1195,7 +1295,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::LiveFile => 124.0,
         Control::Updates => 112.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
-        Control::Language => language_height(w),
+        Control::ClickStyles => 58.0 + CLICK_TILE_H + 14.0,
         _ if r.desc.is_empty() => ROW_H,
         _ => ROW_DESC_H,
     }
@@ -1332,6 +1432,21 @@ fn pick_file(owner: HWND, kind: &str, spec: windows::core::PCWSTR, title: &str) 
 
 /// Opens a folder or web page. On a thread of its own with COM set up for
 /// the shell: on the window's thread, a web link silently did nothing.
+/// Everything's state, with a button when it isn't running.
+fn draw_everything(p: &mut Painter, ptr: &Pointer, right: f32, cy: f32, hits: &mut Vec<(RectF, Hit)>) {
+    use crate::search::everything::Have;
+    let label = match crate::search::everything::have() {
+        Have::Running => return widgets::switch_words(p, right, cy, tr("Running")),
+        Have::Getting => return widgets::switch_words(p, right, cy, tr("Getting Everything…")),
+        Have::Installed => tr("Start"),
+        Have::Missing => tr("Install"),
+    };
+    let st = TextStyle { size: 13.0, ..TextStyle::default() };
+    let w = p.text_width(label, &st).ceil() + 32.0;
+    let b = widgets::button(p, ptr, right - w, cy - 15.0, label);
+    hits.push((b, Hit::GetEverything));
+}
+
 fn shell_open(path: &str) {
     let path = path.to_string();
     std::thread::spawn(move || unsafe {
@@ -1445,9 +1560,17 @@ mod tests {
         use crate::i18n::{Lang, set};
         for (lang, name) in [(Lang::Ja, "ja"), (Lang::Hi, "hi"), (Lang::De, "de"), (Lang::Ru, "ru"), (Lang::ZhCn, "zh"), (Lang::Ko, "ko")] {
             set(lang);
-            drawn(&format!("settings-taskbar-{name}"), &view("Taskbar", Pointer::default()));
+            drawn(&format!("settings-taskbar-{name}"), &view("Clip Bar", Pointer::default()));
         }
         set(Lang::En);
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_settings_mouse() {
+        // Mid-way through a mark, as it plays.
+        std::thread::sleep(std::time::Duration::from_millis(180));
+        drawn("settings-mouse", &view("Mouse", Pointer::default()));
     }
 
     #[test]
@@ -1484,12 +1607,12 @@ mod tests {
         language.scroll = f32::MAX;
         language.clamp_scroll();
         drawn("settings-language", &language);
-        drawn("settings-appearance", &view("Appearance", at(120.0, 98.0)));
-        drawn("settings-taskbar", &view("Taskbar", Pointer { at: Some((697.0, 282.0)), down: true }));
+        drawn("settings-island", &view("Island", at(120.0, 98.0)));
+        drawn("settings-taskbar", &view("Clip Bar", Pointer { at: Some((697.0, 282.0)), down: true }));
         drawn("settings-tabs", &view("Tabs", at(780.0, 190.0)));
         drawn("settings-data", &view("Data & about", at(330.0, 205.0)));
         drawn("settings-calendar", &view("Calendar", Pointer::default()));
-        let mut narrow = view("Taskbar", at(330.0, 210.0));
+        let mut narrow = view("Clip Bar", at(330.0, 210.0));
         narrow.size = (MIN_W, MIN_H - 32.0);
         let mut hits = Vec::new();
         crate::ui::painter::shot::take("settings-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, true, &mut hits));

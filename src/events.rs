@@ -49,6 +49,10 @@ pub const WM_APP_SHELFBAR_APPBAR: u32 = WM_APP + 16;
 pub const WM_APP_BOARD: u32 = WM_APP + 17;
 /// From the speed meter on Windows' taskbar: its mouse message in wParam.
 pub const WM_APP_SPEED: u32 = WM_APP + 18;
+/// From the drop shelf: as `WM_APP_SHELFBAR`.
+pub const WM_APP_DROPSHELF: u32 = WM_APP + 19;
+/// Mouse on the smart shelf.
+pub const WM_APP_SMART: u32 = WM_APP + 20;
 
 /// What the shelf's drop targets saw.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,6 +129,10 @@ pub enum AppEvent {
     ShelfBarDrop(Vec<String>, Option<String>),
     /// News for the drop zone (`clipbar/zone.rs`).
     DropZone(ZoneNews),
+    /// Something dragged came over the drop shelf (true) or left it.
+    DropShelfOver(bool),
+    /// Files or text dropped on the drop shelf.
+    DropShelfDrop(Vec<String>, Option<String>),
     /// Take a screenshot once the island is out of the way: of the whole
     /// screen, or of what is picked.
     Screenshot { whole: bool },

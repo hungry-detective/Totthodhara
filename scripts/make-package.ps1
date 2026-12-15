@@ -10,7 +10,8 @@
 # everybody has to say Yes to it once more.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$kits = @('E:\Windows Kits\10\bin', 'C:\Program Files (x86)\Windows Kits\10\bin') | Where-Object { Test-Path $_ }
+# Or Microsoft's NuGet package Microsoft.Windows.SDK.BuildTools, unpacked into .tmp\sdkbt.
+$kits = @('E:\Windows Kits\10\bin', 'C:\Program Files (x86)\Windows Kits\10\bin', (Join-Path $root '.tmp\sdkbt\bin')) | Where-Object { Test-Path $_ }
 $bin = $kits | ForEach-Object { Get-ChildItem $_ -Directory } | Where-Object { Test-Path (Join-Path $_.FullName 'x64\makeappx.exe') } |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 if (-not $bin) { throw 'Windows SDK (makeappx.exe) not found' }

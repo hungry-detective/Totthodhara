@@ -10,7 +10,9 @@
 0 min	0분
 1 event	일정 1개
 7 days	7일
+A longer message is cut after these	더 긴 메시지는 이후 잘립니다
 A note before events	일정 전 알림
+A thin line until you point at it, like the island; windows reach the taskbar	아일랜드처럼 가리킬 때까지 얇은 선; 창은 작업 표시줄까지 닿습니다
 A video or picture behind the desktop icons	바탕 화면 아이콘 뒤의 동영상이나 그림
 A video's sound	동영상 소리
 About this PC	이 PC 정보
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	애니
 Any app on this PC, a program you pick, or a website	이 PC의 앱, 직접 고른 프로그램 또는 웹사이트
 App	앱
-Appearance	외관
 Apps	앱
 Apps listed in the Task Manager tab	작업 관리자 탭에 표시되는 앱
 Apps not kept	저장하지 않는 앱
 Apps show up here once they play something.	무언가를 재생하면 앱이 여기에 나타납니다.
 Apps, Windows settings and your files, by name	앱, Windows 설정, 파일을 이름으로 검색
+Apps, folders, files and settings, from one key	앱, 폴더, 파일, 설정을 키 하나로
 Area	영역
+As wide as the closed island	닫힌 아일랜드만큼 넓게
 Auto	자동
 Automatic	자동
 Background	배경
 Before it hides when still	멈춘 뒤 숨기 전까지
-Behaviour	동작
 Black	검정
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth 및 장치
@@ -53,6 +55,7 @@ Brightness	밝기
 Brightness can't be changed on this screen	이 화면에서는 밝기를 변경할 수 없습니다
 Browse…	찾아보기…
 Built-in screen	내장 화면
+Burst	버스트
 Busy	바쁨
 CPU	CPU
 Calendar	캘린더
@@ -78,8 +81,10 @@ Clear history	기록 지우기
 Clear sky	맑음
 Clear unpinned?	고정 안 된 항목을 지울까요?
 Clear?	지울까요?
+Click animation	클릭 애니메이션
 Click to add	클릭하여 추가
 Clicking an item also pastes it where you were typing	항목을 클릭하면 입력하던 곳에 바로 붙여 넣습니다
+Clip Bar	Clip Bar
 Clipboard	클립보드
 Clipboard history	클립보드 기록
 Clipboard history, screenshots and wallpapers	클립보드 기록, 스크린샷, 배경 화면
@@ -92,12 +97,13 @@ Close all windows	모든 창 닫기
 Close window	창 닫기
 Closed corners	닫힘 상태 모서리
 Closed height	닫힘 상태 높이
+Closed line sits	닫힌 선의 위치
 Closed width	닫힘 상태 너비
 Closing…	닫는 중…
 Cloudy	흐림
 Color filters	색 필터
 Colors	색
-Colours of the island	아일랜드 색상
+Colours of the island and the Clip Bar	아일랜드와 Clip Bar의 색
 Connect	연결
 Connected	연결됨
 Connected, secured	연결됨, 보안
@@ -105,6 +111,7 @@ Convert	변환
 Convert files	파일 변환
 Converted	변환됨
 Copied, and kept in the Tools tab	복사됨, 도구 탭에 보관됨
+Copies it shows	표시할 복사 항목
 Copies line up	복사 항목 정렬
 Copy	복사
 Copy screenshots	스크린샷 복사
@@ -136,16 +143,20 @@ Delete it?	삭제할까요?
 Delete settings and history too	설정과 기록도 삭제
 Disconnect	연결 끊기
 Display	디스플레이
+Dot	점
 Download and upload, every second	다운로드와 업로드, 매초
 Drag all	모두 끌기
 Drag files, pictures or text and a place to drop them shows above the bar	파일, 그림, 텍스트를 끌면 바 위에 놓을 곳이 나타납니다
+Drag it out	끌어서 꺼내기
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	영역을 드래그하거나 창을 클릭  ·  Enter: 전체 화면  ·  Esc
 Drive {}	드라이브 {}
 Drives	드라이브
 Drizzle	이슬비
 Drop files here	여기에 파일 놓기
+Drop files or text on it; drag them all out later in one go	파일이나 텍스트를 놓고 나중에 한 번에 꺼냅니다
 Drop here	여기에 놓기
 Drop pictures, videos or documents here	사진, 동영상, 문서를 여기에 놓으세요
+Drop shelf	드롭 선반
 Drop zone while dragging	끌 때 놓을 곳 표시
 Duplicate	복제
 Dynamic Island and dock	다이내믹 아일랜드와 독
@@ -160,19 +171,24 @@ Extend	확장
 Fetched from LRCLIB using only the song title and artist	곡 제목과 아티스트만 사용해 LRCLIB에서 가져옵니다
 File shelf	파일 선반
 Files	파일
+Files from Everything	Everything에서 파일 찾기
 Fill	채우기
 Find an app	앱 찾기
+Find files faster with Everything: click to install it	Everything로 파일을 더 빨리 찾기: 클릭하여 설치
+Find files faster with Everything: click to start it	Everything로 파일을 더 빨리 찾기: 클릭하여 시작
 Find the pointer	포인터 찾기
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL”(또는 프로젝트의 “Project calendar feed”)을 찾으세요.
 Find, mark and move the pointer	포인터 찾기, 표시, 이동
 Fit	맞춤
 Floating	띄우기
 Floating shape only	띄우기 모양에만 적용
+Floating window	떠 있는 창
 Fog	안개
 Folder	폴더
 Folder with 1 item	항목 1개가 있는 폴더
 Folder with 10,000 items or more	항목 10,000개 이상이 있는 폴더
 Folder with {} items	항목 {}개가 있는 폴더
+Folders	폴더
 Follow mouse	마우스 따라가기
 Fonts	글꼴
 For the weather in the Widgets tab	위젯 탭의 날씨에 사용
@@ -181,13 +197,16 @@ Forest	숲
 Format JSON	JSON 정리
 Found 1 event in {} ✓	{}에서 일정 1개를 찾음 ✓
 Found {} events in {} ✓	{1}에서 일정 {0}개를 찾음 ✓
+Free, from voidtools; installed by winget, Windows' own installer	voidtools의 무료 앱; Windows 기본 설치 도구 winget으로 설치됩니다
 From the section you switch "Daily" on for in the Wallpapers tab	배경 화면 탭에서 "매일"을 켠 섹션에서 가져옵니다
 GPU	GPU
 Game Mode	게임 모드
 Games and videos get the whole screen	게임과 동영상이 화면 전체를 사용합니다
 Gap from top	위쪽과의 간격
 General	일반
+Get Everything	Everything 받기
 Get LibreOffice	LibreOffice 받기
+Getting Everything…	Everything 받는 중…
 Getting today's pictures…	오늘의 사진 가져오는 중…
 Ghibli	Ghibli
 GitHub couldn't be asked	GitHub에 확인할 수 없습니다
@@ -204,13 +223,14 @@ Hide in fullscreen	전체 화면에서 숨기기
 Hide the pointer	포인터 숨기기
 Hold it down and drag	누른 채로 끌어 놓으세요
 How busy the PC is; drag it anywhere on the bar	PC가 얼마나 바쁜지. 바 어디로든 끌어 옮길 수 있습니다
+How long a new notification stays	새 알림이 머무는 시간
 How long the pointer rests before it opens	열리기 전 포인터를 올려 둘 시간
 How long volume, caps lock… popups stay	볼륨, Caps Lock… 팝업이 표시되는 시간
-How quickly the island opens and closes	아일랜드가 열리고 닫히는 속도
 How tall the bar is	바의 높이
 How thick the line is over maximised windows	최대화된 창 위에 표시되는 선의 두께
 Images	이미지
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	파일 탐색기와 바탕 화면에서 사용, 화살표 키로 이동, Space 또는 Esc로 닫기
+In the middle of the screen, like a launcher; off opens it in the island	런처처럼 화면 가운데에; 끄면 아일랜드에서 열립니다
 In {} days	{}일 후
 Install	설치
 Install and restart	설치 후 다시 시작
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	설치 중입�
 Installing…	설치 중…
 Into Word it needs Office or LibreOffice	Word로 변환하려면 Office 또는 LibreOffice가 필요합니다
 Into another format	다른 형식으로
+Island	아일랜드
 Island in the music's colour	음악 색상의 아일랜드
 It comes back as soon as the mouse moves	마우스를 움직이면 바로 돌아옵니다
 It couldn't be put in that folder: {}	해당 폴더에 넣을 수 없습니다: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice에서 이 파일을 변환할
 LibreOffice isn't there any more	LibreOffice를 더 이상 찾을 수 없습니다
 LibreOffice took too long	LibreOffice가 너무 오래 걸렸습니다
 Light	밝게
+Lines on the island	아일랜드의 줄 수
 Links	링크
 Live captions	실시간 자막
 Live wallpaper	라이브 배경 화면
@@ -293,6 +315,8 @@ Mostly clear	대체로 맑음
 Mouse	마우스
 Mouse jump	마우스 점프
 Move	이동
+Move files when dragged out	꺼낼 때 파일 이동
+Much faster when Everything (voidtools) runs; else Windows' own index	Everything(voidtools)이 실행 중이면 훨씬 빠름; 아니면 Windows 색인
 Multitasking	멀티태스킹
 Music	음악
 Music buttons on the closed island	닫힌 아일랜드에 음악 버튼
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Wi-Fi 어댑터 없음
 No app has that name.	그 이름의 앱이 없습니다.
 No app is playing sound	소리를 내는 앱이 없습니다
 No app matches	일치하는 앱 없음
+No glass and no pills; copied items get an outline	유리와 알약 모양 없이, 복사한 항목에는 테두리
 No lyrics for this track	이 곡의 가사가 없습니다
 No matches	일치 항목 없음
 No more apps found on this PC.	이 PC에서 더 찾은 앱이 없습니다.
@@ -390,8 +415,9 @@ Open height	열림 상태 높이
 Open network	개방형 네트워크
 Open width	열림 상태 너비
 Open {}	{} 열기
-Opens the Search tab from any app	어느 앱에서나 검색 탭을 엽니다
+Opens Search from any app	어느 앱에서나 검색을 엽니다
 Or drag it from one to the other	또는 한쪽에서 다른 쪽으로 끌어 옮기세요
+Otherwise they are copied; the shelf itself never moves or deletes anything	아니면 복사됩니다. 선반은 직접 옮기거나 지우지 않습니다
 Out at one edge, in at the other	한쪽 가장자리로 나가 반대쪽으로 들어옴
 Over maximised windows	최대화된 창 위에서
 PC screen only	PC 화면만
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	제거 중입니다. Windows에
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	화면 위쪽의 아일랜드에 포인터를 올리면 열립니다. Windows와 함께 시작되며, 이 옵션을 비롯한 모든 항목은 설정에 있습니다.
 Restart	다시 시작
 Right	오른쪽
+Ripple	물결
 Rose	로즈
 Rounded ends	둥근 끝
+Running	실행 중
 Same as Windows	Windows와 동일
 Saved as {}	{}(으)로 저장됨
 Saved just now	방금 저장됨
@@ -472,8 +500,9 @@ Setting up	설정 중
 Settings	설정
 Settings and clipboard history live here	설정과 클립보드 기록이 여기에 저장됩니다
 Settings error	설정 오류
+Shake the mouse while dragging: a shelf comes to hold it	끄는 중에 마우스를 흔들면 보관할 선반이 나타납니다
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	마우스를 흔들면 바 대신 최근 복사 항목이 텍스트 커서나 포인터 옆에 나타납니다
 Shape	모양
-Shelf bar	선반 바
 Show Windows taskbar	Windows 작업 표시줄 표시
 Show Windows' taskbar	Windows 작업 표시줄 표시
 Show desktop	바탕 화면 보기
@@ -481,11 +510,13 @@ Show hidden icons	숨겨진 아이콘 표시
 Show it	폴더에서 보기
 Show notch	노치 표시
 Show notifications	알림 표시
-Show the shelf bar	선반 바 표시
+Show the Clip Bar	Clip Bar 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
+Side of the screen	화면 쪽
 Sign-in options	로그인 옵션
+Smart shelf	스마트 선반
 Snow	눈
 Solid when closed	닫혔을 때 불투명
 Some files are still in use: {}	일부 파일이 아직 사용 중입니다: {}
@@ -494,12 +525,13 @@ Sort lines	줄 정렬
 Sound	소리
 Sound output	소리 출력
 Space	우주
+Sparkle	반짝임
 Speakers	스피커
 Start	시작
 Start settings	시작 설정
 Start with Windows	Windows와 함께 시작
 Startup apps	시작 앱
-Startup, updates and where the island shows	시작, 업데이트, 아일랜드 표시 위치
+Startup, updates and language	시작, 업데이트, 언어
 Sticky keys	고정 키
 Sticky keys aren't available	고정 키를 사용할 수 없습니다
 Still for	멈춘 시간
@@ -508,6 +540,7 @@ Storage	저장소
 Stretch	늘이기
 Sunset	노을
 Synced lyrics	동기화된 가사
+Tab changes	Tab으로 전환
 Tabs	탭
 Take it away	없애기
 Task Manager	작업 관리자
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	이 
 That picture couldn't be written	이 사진을 저장할 수 없습니다
 That time is over	이미 지난 시간입니다
 The Apps tab is full: take one away to add another.	앱 탭이 가득 찼습니다. 하나를 없애고 추가하세요.
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	아일랜드의 앱 탭이 실행하는 앱
 The bar above Windows' taskbar: what you copied, meters and clocks	작업 표시줄 위의 바: 복사한 것, 미터, 시계
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
@@ -541,9 +575,9 @@ The copied items always have one	복사한 항목에는 항상 있습니다
 The last ones show here	최근 항목이 여기에 표시됩니다
 The link didn't answer: check the internet connection, or copy it again.	링크가 응답하지 않습니다: 인터넷 연결을 확인하거나 다시 복사하세요.
 The newest copies; the clipboard window has them all	최신 복사 항목. 클립보드 창에 모두 있습니다
+The notch at the top: its look, size and behaviour	위쪽 노치: 모양, 크기, 동작
 The one playing	재생 중인 것
 The picture service didn't answer	사진 서비스가 응답하지 않습니다
-The shelf bar	선반 바
 The shelf is full	선반이 가득 찼습니다
 The update could not be unpacked	업데이트의 압축을 풀 수 없습니다
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
@@ -553,7 +587,6 @@ The weather service didn't answer	날씨 서비스가 응답하지 않습니다
 The window couldn't be opened.	창을 열 수 없습니다.
 Their copies stay out of the history	해당 복사본은 기록에 남지 않습니다
 Theme	테마
-Theme, shape and size of the island	아일랜드의 테마, 모양, 크기
 Themes	테마
 Then go to another folder or app and drag them out again	그런 다음 다른 폴더나 앱으로 가서 다시 끌어 놓으세요
 There is no room for the pictures	사진을 저장할 공간이 없습니다
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	이 파일이 완전하지 않습니다(이름 
 This is Totthodhara {}	Totthodhara {}입니다
 This is the newest	최신 버전입니다
 This key shows your screens small: click where the pointer should go	화면을 작게 보여 줍니다: 포인터를 보낼 곳을 클릭
-This key turns circles where you click on and off	클릭한 곳의 원을 켜고 끕니다
 This key turns lines through the pointer on and off	포인터를 지나는 선을 켜고 끕니다
+This key turns marks where you click on and off	이 키로 클릭 표시를 켜고 끕니다
 This needs Microsoft Office or LibreOffice	Microsoft Office 또는 LibreOffice가 필요합니다
 Thunderstorm	뇌우
+Time on the island	아일랜드 표시 시간
 Time zones	시간대
 Time's up	시간 종료
 Timer	타이머
@@ -601,6 +635,7 @@ Totthodhara on GitHub	GitHub의 Totthodhara
 Touchpad	터치패드
 Town or city	도시 또는 지역
 Transform and paste	변환 후 붙여넣기
+Transparent	투명
 Trim spaces	공백 제거
 Troubleshoot	문제 해결
 Try again	다시 시도
@@ -641,8 +676,10 @@ Volume per app	앱별 볼륨
 Wait for this one first	먼저 이 작업이 끝날 때까지 기다리세요
 Wallpaper	배경 화면
 Wallpapers	배경 화면
+Waves	파도
 Weather	날씨
 Website	웹사이트
+What a marked click looks like	표시된 클릭의 모양
 What drops down from the island	아일랜드에서 내려오는 항목
 What the closed island shows	닫힌 아일랜드에 표시할 내용
 What you copy, kept for later	복사한 항목을 나중을 위해 보관
@@ -728,6 +765,7 @@ under 1 min	1분 미만
 {} is ready	{} 준비됨
 {} is taken by another app. Pick other keys in Settings, Mouse.	{}은(는) 다른 앱이 사용 중입니다. 설정의 마우스에서 다른 키를 고르세요.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{}은(는) 다른 앱에서 사용 중입니다. 설정의 탭에서 다른 키를 선택하세요.
+{} items: drag them out	{}개: 끌어서 꺼내기
 {} min	{}분
 {} more, scroll here	{}개 더 있음, 여기서 스크롤
 {} on the shelf	선반에 {}개

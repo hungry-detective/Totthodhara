@@ -3,7 +3,9 @@
 0 min
 1 event
 7 days
+A longer message is cut after these
 A note before events
+A thin line until you point at it, like the island; windows reach the taskbar
 A video or picture behind the desktop icons
 A video's sound
 About this PC
@@ -24,18 +26,18 @@ Alt+Space
 Anime
 Any app on this PC, a program you pick, or a website
 App
-Appearance
 Apps
 Apps listed in the Task Manager tab
 Apps not kept
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
+Apps, folders, files and settings, from one key
 Area
+As wide as the closed island
 Auto
 Automatic
 Background
 Before it hides when still
-Behaviour
 Black
 Bluetooth
 Bluetooth and devices
@@ -46,6 +48,7 @@ Brightness
 Brightness can't be changed on this screen
 Browse…
 Built-in screen
+Burst
 Busy
 CPU
 Calendar
@@ -71,8 +74,10 @@ Clear history
 Clear sky
 Clear unpinned?
 Clear?
+Click animation
 Click to add
 Clicking an item also pastes it where you were typing
+Clip Bar
 Clipboard
 Clipboard history
 Clipboard history, screenshots and wallpapers
@@ -85,12 +90,13 @@ Close all windows
 Close window
 Closed corners
 Closed height
+Closed line sits
 Closed width
 Closing…
 Cloudy
 Color filters
 Colors
-Colours of the island
+Colours of the island and the Clip Bar
 Connect
 Connected
 Connected, secured
@@ -98,6 +104,7 @@ Convert
 Convert files
 Converted
 Copied, and kept in the Tools tab
+Copies it shows
 Copies line up
 Copy
 Copy screenshots
@@ -129,16 +136,20 @@ Delete it?
 Delete settings and history too
 Disconnect
 Display
+Dot
 Download and upload, every second
 Drag all
 Drag files, pictures or text and a place to drop them shows above the bar
+Drag it out
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
 Drives
 Drizzle
 Drop files here
+Drop files or text on it; drag them all out later in one go
 Drop here
 Drop pictures, videos or documents here
+Drop shelf
 Drop zone while dragging
 Duplicate
 Dynamic Island and dock
@@ -153,19 +164,24 @@ Extend
 Fetched from LRCLIB using only the song title and artist
 File shelf
 Files
+Files from Everything
 Fill
 Find an app
+Find files faster with Everything: click to install it
+Find files faster with Everything: click to start it
 Find the pointer
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Find, mark and move the pointer
 Fit
 Floating
 Floating shape only
+Floating window
 Fog
 Folder
 Folder with 1 item
 Folder with 10,000 items or more
 Folder with {} items
+Folders
 Follow mouse
 Fonts
 For the weather in the Widgets tab
@@ -174,13 +190,16 @@ Forest
 Format JSON
 Found 1 event in {} ✓
 Found {} events in {} ✓
+Free, from voidtools; installed by winget, Windows' own installer
 From the section you switch "Daily" on for in the Wallpapers tab
 GPU
 Game Mode
 Games and videos get the whole screen
 Gap from top
 General
+Get Everything
 Get LibreOffice
+Getting Everything…
 Getting today's pictures…
 Ghibli
 GitHub couldn't be asked
@@ -197,13 +216,14 @@ Hide in fullscreen
 Hide the pointer
 Hold it down and drag
 How busy the PC is; drag it anywhere on the bar
+How long a new notification stays
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
-How quickly the island opens and closes
 How tall the bar is
 How thick the line is over maximised windows
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
+In the middle of the screen, like a launcher; off opens it in the island
 In {} days
 Install
 Install and restart
@@ -213,6 +233,7 @@ Installing. Windows asks for your permission for notifications…
 Installing…
 Into Word it needs Office or LibreOffice
 Into another format
+Island
 Island in the music's colour
 It comes back as soon as the mouse moves
 It couldn't be put in that folder: {}
@@ -245,6 +266,7 @@ LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
 Light
+Lines on the island
 Links
 Live captions
 Live wallpaper
@@ -286,6 +308,8 @@ Mostly clear
 Mouse
 Mouse jump
 Move
+Move files when dragged out
+Much faster when Everything (voidtools) runs; else Windows' own index
 Multitasking
 Music
 Music buttons on the closed island
@@ -313,6 +337,7 @@ No Wi-Fi adapter
 No app has that name.
 No app is playing sound
 No app matches
+No glass and no pills; copied items get an outline
 No lyrics for this track
 No matches
 No more apps found on this PC.
@@ -383,8 +408,9 @@ Open height
 Open network
 Open width
 Open {}
-Opens the Search tab from any app
+Opens Search from any app
 Or drag it from one to the other
+Otherwise they are copied; the shelf itself never moves or deletes anything
 Out at one edge, in at the other
 Over maximised windows
 PC screen only
@@ -441,8 +467,10 @@ Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
 Right
+Ripple
 Rose
 Rounded ends
+Running
 Same as Windows
 Saved as {}
 Saved just now
@@ -465,8 +493,9 @@ Setting up
 Settings
 Settings and clipboard history live here
 Settings error
+Shake the mouse while dragging: a shelf comes to hold it
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar
 Shape
-Shelf bar
 Show Windows taskbar
 Show Windows' taskbar
 Show desktop
@@ -474,11 +503,13 @@ Show hidden icons
 Show it
 Show notch
 Show notifications
-Show the shelf bar
+Show the Clip Bar
 Show tray icon
 Showers
 Shrink to a thin line so it never covers tabs
+Side of the screen
 Sign-in options
+Smart shelf
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -487,12 +518,13 @@ Sort lines
 Sound
 Sound output
 Space
+Sparkle
 Speakers
 Start
 Start settings
 Start with Windows
 Startup apps
-Startup, updates and where the island shows
+Startup, updates and language
 Sticky keys
 Sticky keys aren't available
 Still for
@@ -501,6 +533,7 @@ Storage
 Stretch
 Sunset
 Synced lyrics
+Tab changes
 Tabs
 Take it away
 Task Manager
@@ -526,6 +559,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.
 That picture couldn't be written
 That time is over
 The Apps tab is full: take one away to add another.
+The Clip Bar
 The apps the island's Apps tab starts
 The bar above Windows' taskbar: what you copied, meters and clocks
 The clipboard has no link or program path.
@@ -534,9 +568,9 @@ The copied items always have one
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
 The newest copies; the clipboard window has them all
+The notch at the top: its look, size and behaviour
 The one playing
 The picture service didn't answer
-The shelf bar
 The shelf is full
 The update could not be unpacked
 The update couldn't be put in place. Nothing has changed.
@@ -546,7 +580,6 @@ The weather service didn't answer
 The window couldn't be opened.
 Their copies stay out of the history
 Theme
-Theme, shape and size of the island
 Themes
 Then go to another folder or app and drag them out again
 There is no room for the pictures
@@ -565,10 +598,11 @@ This file isn't whole ({} names)
 This is Totthodhara {}
 This is the newest
 This key shows your screens small: click where the pointer should go
-This key turns circles where you click on and off
 This key turns lines through the pointer on and off
+This key turns marks where you click on and off
 This needs Microsoft Office or LibreOffice
 Thunderstorm
+Time on the island
 Time zones
 Time's up
 Timer
@@ -594,6 +628,7 @@ Totthodhara on GitHub
 Touchpad
 Town or city
 Transform and paste
+Transparent
 Trim spaces
 Troubleshoot
 Try again
@@ -634,8 +669,10 @@ Volume per app
 Wait for this one first
 Wallpaper
 Wallpapers
+Waves
 Weather
 Website
+What a marked click looks like
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
@@ -721,6 +758,7 @@ under 1 min
 {} is ready
 {} is taken by another app. Pick other keys in Settings, Mouse.
 {} is taken by another app. Pick other keys in Settings, Tabs.
+{} items: drag them out
 {} min
 {} more, scroll here
 {} on the shelf

@@ -10,7 +10,9 @@
 0 min	0 dk
 1 event	1 etkinlik
 7 days	7 gün
+A longer message is cut after these	Daha uzun bir ileti bundan sonra kesilir
 A note before events	Etkinliklerden önce hatırlatma
+A thin line until you point at it, like the island; windows reach the taskbar	Üzerine gelene kadar ince bir çizgi, ada gibi; pencereler görev çubuğuna kadar uzanır
 A video or picture behind the desktop icons	Masaüstü simgelerinin arkasında bir video veya resim
 A video's sound	Videonun sesi
 About this PC	Hakkında
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	Anime
 Any app on this PC, a program you pick, or a website	Bu bilgisayardaki herhangi bir uygulama, seçtiğiniz bir program veya bir web sitesi
 App	Uygulama
-Appearance	Görünüm
 Apps	Uygulamalar
 Apps listed in the Task Manager tab	Görev Yöneticisi sekmesinde listelenen uygulamalar
 Apps not kept	Saklanmayan uygulamalar
 Apps show up here once they play something.	Uygulamalar bir şey çaldığında burada görünür.
 Apps, Windows settings and your files, by name	Uygulamalar, Windows ayarları ve dosyalarınız, ada göre
+Apps, folders, files and settings, from one key	Uygulamalar, klasörler, dosyalar ve ayarlar tek tuşla
 Area	Alan
+As wide as the closed island	Kapalı ada kadar geniş
 Auto	Otomatik
 Automatic	Otomatik
 Background	Arka plan
 Before it hides when still	Durduğunda gizlenmeden önce
-Behaviour	Davranış
 Black	Siyah
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth ve cihazlar
@@ -53,6 +55,7 @@ Brightness	Parlaklık
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Browse…	Gözat…
 Built-in screen	Dahili ekran
+Burst	Patlama
 Busy	Meşgul
 CPU	CPU
 Calendar	Takvim
@@ -78,8 +81,10 @@ Clear history	Geçmişi temizle
 Clear sky	Açık
 Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
+Click animation	Tıklama animasyonu
 Click to add	Eklemek için tıklayın
 Clicking an item also pastes it where you were typing	Bir öğeye tıklamak onu yazdığınız yere de yapıştırır
+Clip Bar	Clip Bar
 Clipboard	Pano
 Clipboard history	Pano geçmişi
 Clipboard history, screenshots and wallpapers	Pano geçmişi, ekran görüntüleri ve duvar kağıtları
@@ -92,12 +97,13 @@ Close all windows	Tüm pencereleri kapat
 Close window	Pencereyi kapat
 Closed corners	Köşeler (kapalı)
 Closed height	Yükseklik (kapalı)
+Closed line sits	Kapalı çizginin yeri
 Closed width	Genişlik (kapalı)
 Closing…	Kapatılıyor…
 Cloudy	Bulutlu
 Color filters	Renk filtreleri
 Colors	Renkler
-Colours of the island	Adanın renkleri
+Colours of the island and the Clip Bar	Ada ve Clip Bar renkleri
 Connect	Bağlan
 Connected	Bağlı
 Connected, secured	Bağlı, güvenli
@@ -105,6 +111,7 @@ Convert	Dönüştür
 Convert files	Dosyaları dönüştür
 Converted	Dönüştürüldü
 Copied, and kept in the Tools tab	Kopyalandı ve Araçlar sekmesinde saklandı
+Copies it shows	Gösterilen kopyalar
 Copies line up	Kopyaların hizası
 Copy	Kopyala
 Copy screenshots	Ekran görüntülerini kopyala
@@ -136,16 +143,20 @@ Delete it?	Silinsin mi?
 Delete settings and history too	Ayarları ve geçmişi de sil
 Disconnect	Bağlantıyı kes
 Display	Ekran
+Dot	Nokta
 Download and upload, every second	İndirme ve yükleme, her saniye
 Drag all	Tümünü sürükle
 Drag files, pictures or text and a place to drop them shows above the bar	Dosya, resim veya metin sürükleyin; çubuğun üstünde bırakma yeri çıkar
+Drag it out	Dışarı sürükleyin
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bir alanı sürükleyerek seçin veya bir pencereye tıklayın  ·  Enter her şeyi alır  ·  Esc
 Drive {}	Sürücü {}
 Drives	Sürücüler
 Drizzle	Çisenti
 Drop files here	Dosyaları buraya bırakın
+Drop files or text on it; drag them all out later in one go	Dosya veya metin bırakın; sonra hepsini tek seferde sürükleyin
 Drop here	Buraya bırakın
 Drop pictures, videos or documents here	Resim, video veya belgeleri buraya bırakın
+Drop shelf	Bırakma rafı
 Drop zone while dragging	Sürüklerken bırakma alanı
 Duplicate	Çoğalt
 Dynamic Island and dock	Dynamic Island ve dock
@@ -160,19 +171,24 @@ Extend	Genişlet
 Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
 File shelf	Dosya rafı
 Files	Dosyalar
+Files from Everything	Dosyalar Everything'den
 Fill	Doldur
 Find an app	Uygulama bul
+Find files faster with Everything: click to install it	Everything ile dosyaları daha hızlı bulun: yüklemek için tıklayın
+Find files faster with Everything: click to start it	Everything ile dosyaları daha hızlı bulun: başlatmak için tıklayın
 Find the pointer	İşaretçiyi bul
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
 Find, mark and move the pointer	İşaretçiyi bul, işaretle ve taşı
 Fit	Sığdır
 Floating	Yüzen
 Floating shape only	Yalnızca yüzen biçimde
+Floating window	Yüzen pencere
 Fog	Sis
 Folder	Klasör
 Folder with 1 item	1 öğe içeren klasör
 Folder with 10,000 items or more	10.000 veya daha fazla öğe içeren klasör
 Folder with {} items	{} öğe içeren klasör
+Folders	Klasörler
 Follow mouse	Fareyi izle
 Fonts	Yazı tipleri
 For the weather in the Widgets tab	Pencere öğeleri sekmesindeki hava durumu için
@@ -181,13 +197,16 @@ Forest	Orman
 Format JSON	JSON biçimlendir
 Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
+Free, from voidtools; installed by winget, Windows' own installer	Ücretsiz, voidtools’tan; Windows’un kendi yükleyicisi winget ile kurulur
 From the section you switch "Daily" on for in the Wallpapers tab	Duvar kağıtları sekmesinde “Günlük” seçeneğini açtığınız bölümden
 GPU	GPU
 Game Mode	Oyun Modu
 Games and videos get the whole screen	Oyunlar ve videolar tüm ekranı kullanır
 Gap from top	Üste uzaklık
 General	Genel
+Get Everything	Everything’i edinin
 Get LibreOffice	LibreOffice'i edinin
+Getting Everything…	Everything ediniliyor…
 Getting today's pictures…	Bugünün resimleri alınıyor…
 Ghibli	Ghibli
 GitHub couldn't be asked	GitHub'a ulaşılamadı
@@ -204,13 +223,14 @@ Hide in fullscreen	Tam ekranda gizle
 Hide the pointer	İşaretçiyi gizle
 Hold it down and drag	Basılı tutup sürükleyin
 How busy the PC is; drag it anywhere on the bar	Bilgisayarın ne kadar meşgul olduğu; çubukta istediğiniz yere sürükleyin
+How long a new notification stays	Yeni bildirimin ne kadar kalacağı
 How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
 How long volume, caps lock… popups stay	Ses düzeyi, Caps Lock… açılır pencerelerinin ekranda kalma süresi
-How quickly the island opens and closes	Adanın ne kadar hızlı açılıp kapandığı
 How tall the bar is	Çubuğun yüksekliği
 How thick the line is over maximised windows	Ekranı kaplayan pencerelerin üstündeki çizginin kalınlığı
 Images	Resimler
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dosya Gezgini'nde ve masaüstünde; ok tuşlarıyla ilerlenir, Space veya Esc kapatır
+In the middle of the screen, like a launcher; off opens it in the island	Ekranın ortasında, başlatıcı gibi; kapalıysa adada açılır
 In {} days	{} gün sonra
 Install	Yükle
 Install and restart	Yükle ve yeniden başlat
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	Yükleniyor. W
 Installing…	Yükleniyor…
 Into Word it needs Office or LibreOffice	Word'e dönüştürmek için Office veya LibreOffice gerekir
 Into another format	Başka bir biçime
+Island	Ada
 Island in the music's colour	Müziğin renginde ada
 It comes back as soon as the mouse moves	Fare oynar oynamaz geri gelir
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice bu dosyayı dönüştüremedi
 LibreOffice isn't there any more	LibreOffice artık yüklü değil
 LibreOffice took too long	LibreOffice çok uzun sürdü
 Light	Açık
+Lines on the island	Adadaki satırlar
 Links	Bağlantılar
 Live captions	Canlı altyazılar
 Live wallpaper	Canlı duvar kağıdı
@@ -293,6 +315,8 @@ Mostly clear	Çoğunlukla açık
 Mouse	Fare
 Mouse jump	Fare atlama
 Move	Taşı
+Move files when dragged out	Dışarı sürüklenince dosyaları taşı
+Much faster when Everything (voidtools) runs; else Windows' own index	Everything (voidtools) çalışıyorsa çok daha hızlı; yoksa Windows dizini
 Multitasking	Çoklu görev
 Music	Müzik
 Music buttons on the closed island	Kapalı adada müzik düğmeleri
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Wi-Fi bağdaştırıcısı yok
 No app has that name.	Bu adda bir uygulama yok.
 No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
+No glass and no pills; copied items get an outline	Cam ve hap yok; kopyalananlar çerçeve alır
 No lyrics for this track	Bu parça için şarkı sözü yok
 No matches	Eşleşme yok
 No more apps found on this PC.	Bu bilgisayarda başka uygulama bulunamadı.
@@ -390,8 +415,9 @@ Open height	Yükseklik (açık)
 Open network	Açık ağ
 Open width	Genişlik (açık)
 Open {}	{} sayfasını aç
-Opens the Search tab from any app	Arama sekmesini her uygulamadan açar
+Opens Search from any app	Her uygulamadan aramayı açar
 Or drag it from one to the other	Ya da birinden diğerine sürükleyin
+Otherwise they are copied; the shelf itself never moves or deletes anything	Yoksa kopyalanır; raf kendisi hiçbir şeyi taşımaz veya silmez
 Out at one edge, in at the other	Bir kenardan çıkar, diğerinden girer
 Over maximised windows	Ekranı kaplayan pencerelerin üstünde
 PC screen only	Yalnızca bilgisayar ekranı
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	Kaldırılıyor. Windows iznini
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Açmak için işaretçiyi ekranın üstündeki adanın üzerinde bekletin. Windows ile başlar; bu ve diğer her şey Ayarlar'dadır.
 Restart	Yeniden başlat
 Right	Sağ
+Ripple	Dalga
 Rose	Gül
 Rounded ends	Yuvarlak uçlar
+Running	Çalışıyor
 Same as Windows	Windows ile aynı
 Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
@@ -472,8 +500,9 @@ Setting up	Ayarlanıyor
 Settings	Ayarlar
 Settings and clipboard history live here	Ayarlar ve pano geçmişi burada durur
 Settings error	Ayar hatası
+Shake the mouse while dragging: a shelf comes to hold it	Sürüklerken fareyi sallayın: tutmak için bir raf gelir
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Fareyi sallayın: en yeni kopyalarınız çubuk yerine metin imlecinin ya da işaretçinin yanında görünür
 Shape	Şekil
-Shelf bar	Raf çubuğu
 Show Windows taskbar	Windows görev çubuğunu göster
 Show Windows' taskbar	Windows görev çubuğunu göster
 Show desktop	Masaüstünü göster
@@ -481,11 +510,13 @@ Show hidden icons	Gizli simgeleri göster
 Show it	Göster
 Show notch	Çentiği göster
 Show notifications	Bildirimleri göster
-Show the shelf bar	Raf çubuğunu göster
+Show the Clip Bar	Clip Bar'ı göster
 Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
 Shrink to a thin line so it never covers tabs	Sekmeleri hiç kapatmaması için ince bir çizgiye küçülür
+Side of the screen	Ekranın tarafı
 Sign-in options	Oturum açma seçenekleri
+Smart shelf	Akıllı raf
 Snow	Kar
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
@@ -494,12 +525,13 @@ Sort lines	Satırları sırala
 Sound	Ses
 Sound output	Ses çıkışı
 Space	Uzay
+Sparkle	Parıltı
 Speakers	Hoparlörler
 Start	Başlat
 Start settings	Başlat ayarları
 Start with Windows	Windows ile başlat
 Startup apps	Başlangıç uygulamaları
-Startup, updates and where the island shows	Başlangıç, güncellemeler ve adanın görüneceği yer
+Startup, updates and language	Başlangıç, güncellemeler ve dil
 Sticky keys	Yapışkan Tuşlar
 Sticky keys aren't available	Yapışkan Tuşlar kullanılamıyor
 Still for	Hareketsiz süre
@@ -508,6 +540,7 @@ Storage	Depolama
 Stretch	Uzat
 Sunset	Gün batımı
 Synced lyrics	Eşitlenmiş şarkı sözleri
+Tab changes	Tab değiştirir
 Tabs	Sekmeler
 Take it away	Kaldır
 Task Manager	Görev Yöneticisi
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu b
 That picture couldn't be written	Bu resim yazılamadı
 That time is over	Bu saat geçti
 The Apps tab is full: take one away to add another.	Uygulamalar sekmesi dolu: başka eklemek için birini kaldırın.
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	Adanın Uygulamalar sekmesinin başlattığı uygulamalar
 The bar above Windows' taskbar: what you copied, meters and clocks	Görev çubuğunun üstündeki çubuk: kopyaladıklarınız, göstergeler ve saatler
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
@@ -541,9 +575,9 @@ The copied items always have one	Kopyalanan öğelerde her zaman vardır
 The last ones show here	Son kullanılanlar burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The newest copies; the clipboard window has them all	En yeni kopyalar; pano penceresinde hepsi var
+The notch at the top: its look, size and behaviour	Üstteki çentik: görünüm, boyut ve davranış
 The one playing	Çalan
 The picture service didn't answer	Resim hizmeti yanıt vermedi
-The shelf bar	Raf çubuğu
 The shelf is full	Raf dolu
 The update could not be unpacked	Güncelleme açılamadı
 The update couldn't be put in place. Nothing has changed.	Güncelleme yerleştirilemedi. Hiçbir şey değişmedi.
@@ -553,7 +587,6 @@ The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.
 Their copies stay out of the history	Kopyaları geçmişe girmez
 Theme	Tema
-Theme, shape and size of the island	Adanın teması, şekli ve boyutu
 Themes	Temalar
 Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
 There is no room for the pictures	Resimler için yer yok
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	Bu dosya eksik ({} ad)
 This is Totthodhara {}	Bu, Totthodhara {}
 This is the newest	Bu en yeni sürüm
 This key shows your screens small: click where the pointer should go	Bu tuş ekranları küçük gösterir: işaretçinin gideceği yere tıklayın
-This key turns circles where you click on and off	Bu tuş tıklanan yerdeki halkaları açıp kapatır
 This key turns lines through the pointer on and off	Bu tuş işaretçiden geçen çizgileri açıp kapatır
+This key turns marks where you click on and off	Bu tuş tıklama işaretlerini açıp kapatır
 This needs Microsoft Office or LibreOffice	Bunun için Microsoft Office veya LibreOffice gerekir
 Thunderstorm	Gök gürültülü fırtına
+Time on the island	Adada kalma süresi
 Time zones	Saat dilimleri
 Time's up	Süre doldu
 Timer	Zamanlayıcı
@@ -601,6 +635,7 @@ Totthodhara on GitHub	GitHub'da Totthodhara
 Touchpad	Dokunmatik yüzey
 Town or city	İlçe veya şehir
 Transform and paste	Dönüştür ve yapıştır
+Transparent	Saydam
 Trim spaces	Boşlukları kırp
 Troubleshoot	Sorun giderme
 Try again	Yeniden dene
@@ -641,8 +676,10 @@ Volume per app	Uygulama başına ses düzeyi
 Wait for this one first	Önce bunun bitmesini bekleyin
 Wallpaper	Duvar kağıdı
 Wallpapers	Duvar kağıtları
+Waves	Dalgalar
 Weather	Hava durumu
 Website	Web sitesi
+What a marked click looks like	İşaretli tıklamanın görünümü
 What drops down from the island	Adadan aşağı açılanlar
 What the closed island shows	Kapalı adanın gösterdiği
 What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
@@ -728,6 +765,7 @@ under 1 min	1 dk'dan az
 {} is ready	{} hazır
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar, Fare’den başka tuşlar seçin.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar, Sekmeler'den başka tuşlar seçin.
+{} items: drag them out	{} öğe: dışarı sürükleyin
 {} min	{} dk
 {} more, scroll here	{} tane daha, buradan kaydırın
 {} on the shelf	Rafta {}

@@ -51,6 +51,18 @@ pub fn place(anchor: RectI, work: RectI, scale: f32) -> RectI {
     RectI { left, top: bottom - h, right: left + w, bottom }
 }
 
+/// Search as a launcher: wide, in the middle of `work`.
+pub const LAUNCHER_W: f32 = 640.0;
+pub const LAUNCHER_H: f32 = 470.0;
+pub fn place_launcher(work: RectI, scale: f32) -> RectI {
+    let px = |v: f32| (v * scale).round() as i32;
+    let w = px(LAUNCHER_W).min(work.width() - px(2.0 * GAP));
+    let h = px(LAUNCHER_H).min(work.height() - px(2.0 * GAP));
+    let left = work.left + (work.width() - w) / 2;
+    let top = work.top + ((work.height() - h) / 2).max(px(GAP));
+    RectI { left, top, right: left + w, bottom: top + h }
+}
+
 /// The part under the title where the clipboard tab draws (DIP).
 pub fn body(w: f32, h: f32) -> RectF {
     RectF { x: PAD, y: HEAD_H + 2.0, w: w - 2.0 * PAD, h: h - HEAD_H - 2.0 - PAD }
@@ -71,6 +83,8 @@ pub fn close_rect(w: f32) -> RectF {
 
 pub struct Board {
     pub hwnd: HWND,
+    /// The tab it shows: the clipboard, or Search when opened as a launcher.
+    pub which: crate::panels::PanelId,
     visual: IslandVisual,
     /// Where it is (screen px).
     pub rect: RectI,
@@ -114,7 +128,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 }
 
 impl Board {
-    pub fn open(dev: &RenderDevice, theme: &Theme, owner: HWND, rect: RectI, scale: f32) -> Result<Board> {
+    pub fn open(dev: &RenderDevice, theme: &Theme, owner: HWND, rect: RectI, scale: f32, which: crate::panels::PanelId) -> Result<Board> {
         register_class();
         OWNER.store(owner.0 as isize, SeqCst);
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
@@ -133,7 +147,7 @@ impl Board {
             Ok(visual)
         })();
         match built {
-            Ok(visual) => Ok(Board { hwnd, visual, rect, scale, hits: Vec::new(), press: None, before: None, over_close: false }),
+            Ok(visual) => Ok(Board { hwnd, which, visual, rect, scale, hits: Vec::new(), press: None, before: None, over_close: false }),
             Err(e) => {
                 unsafe {
                     let _ = DestroyWindow(hwnd);

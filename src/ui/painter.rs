@@ -269,6 +269,7 @@ impl Painter<'_> {
     }
 
     /// Text of several lines, `w` wide, from the top down.
+    /// (`count_lines` measures the same without a painter.)
     pub fn lines(&self, s: &str, w: f32, st: &TextStyle) -> Option<IDWriteTextLayout> {
         let f = self.format(st.size, st.weight, Family::Text, Align::Left, false)?;
         let wide: Vec<u16> = s.encode_utf16().collect();
@@ -515,6 +516,87 @@ impl Painter<'_> {
         let x = r.x + r.w * value.clamp(0.0, 1.0);
         self.circle(x, r.y + r.h / 2.0, (r.h / 2.0).min(8.0), self.theme.text);
     }
+}
+
+
+thread_local! {
+    static MEASURE: RefCell<Option<IDWriteFactory>> = const { RefCell::new(None) };
+}
+
+/// `s` wrapped at `w` (DIP) in the text font, one string a line, as
+/// `Painter::lines` would break it. Line breaks in `s` are kept as breaks.
+pub fn wrap_lines(s: &str, w: f32, size: f32, weight: u16) -> Vec<String> {
+    let wide: Vec<u16> = s.encode_utf16().collect();
+    let Some(layout) = measure_layout(&wide, w, size, weight) else { return vec![s.to_string()] };
+    let mut n = 0u32;
+    unsafe {
+        let _ = layout.GetLineMetrics(None, &mut n);
+        let mut m = vec![windows::Win32::Graphics::DirectWrite::DWRITE_LINE_METRICS::default(); n as usize];
+        if layout.GetLineMetrics(Some(&mut m), &mut n).is_err() {
+            return vec![s.to_string()];
+        }
+        let mut at = 0usize;
+        let mut out = Vec::new();
+        for l in m {
+            let end = (at + l.length as usize).min(wide.len());
+            let line = String::from_utf16_lossy(&wide[at..end]);
+            let line = line.trim_end_matches(['\r', '\n']).trim_end().to_string();
+            if !line.is_empty() {
+                out.push(line);
+            }
+            at = end;
+        }
+        if out.is_empty() { vec![s.trim().to_string()] } else { out }
+    }
+}
+
+fn measure_layout(wide: &[u16], w: f32, size: f32, weight: u16) -> Option<IDWriteTextLayout> {
+    MEASURE.with(|m| {
+        let mut m = m.borrow_mut();
+        if m.is_none() {
+            *m = unsafe { windows::Win32::Graphics::DirectWrite::DWriteCreateFactory(windows::Win32::Graphics::DirectWrite::DWRITE_FACTORY_TYPE_SHARED) }.ok();
+        }
+        let f = m.as_ref()?;
+        let family = if crate::support::windows_11() { w!("Segoe UI Variable Text") } else { w!("Segoe UI") };
+        let lang = crate::i18n::current();
+        unsafe {
+            let format = f.CreateTextFormat(family, None, DWRITE_FONT_WEIGHT(weight as i32), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, size, &HSTRING::from(lang.locale())).ok()?;
+            let _ = format.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
+            f.CreateTextLayout(wide, &format, w.max(1.0), 0.0).ok()
+        }
+    })
+}
+
+/// How wide `s` is on one line in the text font (DIP).
+pub fn line_width(s: &str, size: f32, weight: u16) -> f32 {
+    let wide: Vec<u16> = s.encode_utf16().collect();
+    let Some(layout) = measure_layout(&wide, 100_000.0, size, weight) else { return s.chars().count() as f32 * size * 0.55 };
+    let mut m = windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS::default();
+    if unsafe { layout.GetMetrics(&mut m) }.is_ok() { m.width } else { s.chars().count() as f32 * size * 0.55 }
+}
+
+/// How many lines `s` takes wrapped at `w` (DIP) in the text font, as
+/// `Painter::lines` draws it: for sizing before anything is drawn.
+pub fn count_lines(s: &str, w: f32, size: f32, weight: u16) -> usize {
+    MEASURE.with(|m| {
+        let mut m = m.borrow_mut();
+        if m.is_none() {
+            *m = unsafe { windows::Win32::Graphics::DirectWrite::DWriteCreateFactory(windows::Win32::Graphics::DirectWrite::DWRITE_FACTORY_TYPE_SHARED) }.ok();
+        }
+        let Some(f) = m.as_ref() else { return 1 };
+        let family = if crate::support::windows_11() { w!("Segoe UI Variable Text") } else { w!("Segoe UI") };
+        let lang = crate::i18n::current();
+        unsafe {
+            let Ok(format) = f.CreateTextFormat(family, None, DWRITE_FONT_WEIGHT(weight as i32), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, size, &HSTRING::from(lang.locale())) else {
+                return 1;
+            };
+            let _ = format.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
+            let wide: Vec<u16> = s.encode_utf16().collect();
+            let Ok(layout) = f.CreateTextLayout(&wide, &format, w.max(1.0), 0.0) else { return 1 };
+            let mut tm = windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS::default();
+            if layout.GetMetrics(&mut tm).is_ok() { tm.lineCount.max(1) as usize } else { 1 }
+        }
+    })
 }
 
 /// Draws without a window, for tests; a picture of it is kept in the folder

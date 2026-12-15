@@ -125,6 +125,35 @@ fn patiently(act: impl Fn() -> io::Result<()>) -> io::Result<()> {
     }
 }
 
+/// Makes the running program one of the package, in its place, when it is
+/// not yet: a portable copy (the zip, or one copied by hand) is built as a
+/// setup, and Windows gives the identity only to the program the manifest
+/// names. A running exe can't be written, but it can be renamed; the old
+/// one goes at the next start (`tidy`). Whether it changed.
+pub fn become_app() -> Result<bool, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let bytes = std::fs::read(&exe).map_err(|e| trf("This file can't be read: {}", &[&e]))?;
+    let app = identity::belonging(&bytes, true)?;
+    if app == bytes {
+        return Ok(false);
+    }
+    let dir = exe.parent().ok_or("no folder")?;
+    let (new, old) = (dir.join(NEW), dir.join(OLD));
+    let unfit = |e: io::Error| trf("It couldn't be put in that folder: {}", &[&e]);
+    std::fs::write(&new, &app).map_err(unfit)?;
+    let _ = std::fs::remove_file(&old);
+    if let Err(e) = std::fs::rename(&exe, &old) {
+        let _ = std::fs::remove_file(&new);
+        return Err(unfit(e));
+    }
+    if let Err(e) = std::fs::rename(&new, &exe) {
+        let _ = std::fs::rename(&old, &exe);
+        let _ = std::fs::remove_file(&new);
+        return Err(unfit(e));
+    }
+    Ok(true)
+}
+
 /// At the app's start: what it took the place of goes.
 pub fn tidy(dir: &Path) {
     let old = dir.join(OLD);

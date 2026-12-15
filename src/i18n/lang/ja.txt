@@ -10,7 +10,9 @@
 0 min	0 分
 1 event	1 件の予定
 7 days	7 日間
+A longer message is cut after these	これより長いメッセージは省略されます
 A note before events	予定の前に通知
+A thin line until you point at it, like the island; windows reach the taskbar	アイランドのように、ポイントするまで細い線。ウィンドウはタスクバーまで届きます
 A video or picture behind the desktop icons	デスクトップのアイコンの後ろに動画か画像
 A video's sound	動画の音
 About this PC	バージョン情報
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	アニメ
 Any app on this PC, a program you pick, or a website	この PC のアプリ、選んだプログラム、または Web サイト
 App	アプリ
-Appearance	外観
 Apps	アプリ
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
 Apps not kept	保存しないアプリ
 Apps show up here once they play something.	何かを再生するとアプリがここに表示されます。
 Apps, Windows settings and your files, by name	アプリ、Windows の設定、ファイルを名前で検索
+Apps, folders, files and settings, from one key	アプリ、フォルダー、ファイル、設定をひとつのキーで
 Area	範囲
+As wide as the closed island	閉じたアイランドと同じ幅
 Auto	自動
 Automatic	自動
 Background	背景
 Before it hides when still	止まってから隠れるまで
-Behaviour	動作
 Black	ブラック
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth とデバイス
@@ -53,6 +55,7 @@ Brightness	明るさ
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Browse…	参照…
 Built-in screen	内蔵ディスプレイ
+Burst	バースト
 Busy	予定あり
 CPU	CPU
 Calendar	カレンダー
@@ -78,8 +81,10 @@ Clear history	履歴を消去
 Clear sky	快晴
 Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
+Click animation	クリックのアニメーション
 Click to add	クリックして追加
 Clicking an item also pastes it where you were typing	項目をクリックすると、入力中の場所にも貼り付けます
+Clip Bar	Clip Bar
 Clipboard	クリップボード
 Clipboard history	クリップボードの履歴
 Clipboard history, screenshots and wallpapers	クリップボードの履歴、スクリーンショット、壁紙
@@ -92,12 +97,13 @@ Close all windows	すべてのウィンドウを閉じる
 Close window	ウィンドウを閉じる
 Closed corners	閉じたときの角
 Closed height	閉じたときの高さ
+Closed line sits	閉じた線の位置
 Closed width	閉じたときの幅
 Closing…	閉じています…
 Cloudy	くもり
 Color filters	カラー フィルター
 Colors	色
-Colours of the island	アイランドの色
+Colours of the island and the Clip Bar	アイランドと Clip Bar の色
 Connect	接続
 Connected	接続済み
 Connected, secured	接続済み、セキュリティ保護あり
@@ -105,6 +111,7 @@ Convert	変換
 Convert files	ファイルを変換
 Converted	変換しました
 Copied, and kept in the Tools tab	コピーしました。ツール タブにも保存されています
+Copies it shows	表示するコピー数
 Copies line up	コピーの並べ方
 Copy	コピー
 Copy screenshots	スクリーンショットをコピー
@@ -136,16 +143,20 @@ Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
 Disconnect	切断
 Display	ディスプレイ
+Dot	ドット
 Download and upload, every second	ダウンロードとアップロード、毎秒
 Drag all	すべてドラッグ
 Drag files, pictures or text and a place to drop them shows above the bar	ファイル・画像・テキストをドラッグすると、バーの上に置き場所が出ます
+Drag it out	ドラッグして取り出す
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	範囲をドラッグするか、ウィンドウをクリック  ·  Enter で全体  ·  Esc
 Drive {}	ドライブ {}
 Drives	ドライブ
 Drizzle	霧雨
 Drop files here	ここにファイルをドロップ
+Drop files or text on it; drag them all out later in one go	ファイルやテキストを置き、後でまとめて取り出せます
 Drop here	ここにドロップ
 Drop pictures, videos or documents here	ここに画像、動画、ドキュメントをドロップ
+Drop shelf	ドロップシェルフ
 Drop zone while dragging	ドラッグ中のドロップ場所
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
@@ -160,19 +171,24 @@ Extend	拡張
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
 File shelf	ファイル シェルフ
 Files	ファイル
+Files from Everything	Everything からファイルを
 Fill	全体に広げる
 Find an app	アプリを検索
+Find files faster with Everything: click to install it	Everything でファイルをもっと速く検索：クリックしてインストール
+Find files faster with Everything: click to start it	Everything でファイルをもっと速く検索：クリックして起動
 Find the pointer	ポインターを探す
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
 Find, mark and move the pointer	ポインターを探す、示す、動かす
 Fit	合わせる
 Floating	フローティング
 Floating shape only	フローティングのみ
+Floating window	フローティングウィンドウ
 Fog	霧
 Folder	フォルダー
 Folder with 1 item	フォルダー（1 個の項目）
 Folder with 10,000 items or more	フォルダー（10,000 個以上の項目）
 Folder with {} items	フォルダー（{} 個の項目）
+Folders	フォルダー
 Follow mouse	マウスに追従
 Fonts	フォント
 For the weather in the Widgets tab	ウィジェット タブの天気用
@@ -181,13 +197,16 @@ Forest	フォレスト
 Format JSON	JSON を整形
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
+Free, from voidtools; installed by winget, Windows' own installer	voidtools の無料アプリ。Windows 標準のインストーラー winget で入れます
 From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
 GPU	GPU
 Game Mode	ゲーム モード
 Games and videos get the whole screen	ゲームや動画は画面全体に表示
 Gap from top	上端からの間隔
 General	全般
+Get Everything	Everything を入手
 Get LibreOffice	LibreOffice を入手
+Getting Everything…	Everything を入手中…
 Getting today's pictures…	今日の画像を取得中…
 Ghibli	ジブリ
 GitHub couldn't be asked	GitHub に問い合わせできませんでした
@@ -204,13 +223,14 @@ Hide in fullscreen	全画面表示で隠す
 Hide the pointer	ポインターを隠す
 Hold it down and drag	押したままドラッグ
 How busy the PC is; drag it anywhere on the bar	PC の負荷。バー上の好きな場所へドラッグできます
+How long a new notification stays	新しい通知を表示する時間
 How long the pointer rests before it opens	開くまでポインターを置いておく時間
 How long volume, caps lock… popups stay	音量や Caps Lock などのポップアップの表示時間
-How quickly the island opens and closes	アイランドが開閉する速さ
 How tall the bar is	バーの高さ
 How thick the line is over maximised windows	最大化ウィンドウ上での線の太さ
 Images	画像
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	エクスプローラーとデスクトップで。矢印キーで次へ、Space または Esc で閉じる
+In the middle of the screen, like a launcher; off opens it in the island	ランチャーのように画面中央に。オフならアイランドで開きます
 In {} days	{} 日後
 Install	インストール
 Install and restart	インストールして再起動
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	インスト�
 Installing…	インストール中…
 Into Word it needs Office or LibreOffice	Word への変換には Office か LibreOffice が必要です
 Into another format	別の形式に
+Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It comes back as soon as the mouse moves	マウスを動かすとすぐ戻ります
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice でそのファイルを変�
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
 Light	ライト
+Lines on the island	アイランドでの行数
 Links	リンク
 Live captions	ライブ キャプション
 Live wallpaper	ライブ壁紙
@@ -293,6 +315,8 @@ Mostly clear	おおむね晴れ
 Mouse	マウス
 Mouse jump	マウスジャンプ
 Move	移動
+Move files when dragged out	取り出すときにファイルを移動
+Much faster when Everything (voidtools) runs; else Windows' own index	Everything（voidtools）が動いていればずっと高速。なければ Windows のインデックス
 Multitasking	マルチタスク
 Music	音楽
 Music buttons on the closed island	閉じたアイランドに音楽ボタン
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Wi-Fi アダプターがありません
 No app has that name.	その名前のアプリはありません。
 No app is playing sound	音を再生しているアプリはありません
 No app matches	一致するアプリはありません
+No glass and no pills; copied items get an outline	ガラスもピルもなし。コピーした項目には枠線
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
 No more apps found on this PC.	この PC に他のアプリは見つかりません。
@@ -390,8 +415,9 @@ Open height	開いたときの高さ
 Open network	オープン ネットワーク
 Open width	開いたときの幅
 Open {}	{} を開く
-Opens the Search tab from any app	どのアプリからでも検索タブを開きます
+Opens Search from any app	どのアプリからでも検索を開きます
 Or drag it from one to the other	またはドラッグで移動
+Otherwise they are copied; the shelf itself never moves or deletes anything	それ以外はコピー。棚自体は何も移動・削除しません
 Out at one edge, in at the other	片方の端から出て反対から入る
 Over maximised windows	ウィンドウ最大化時
 PC screen only	PC 画面のみ
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	削除しています。Windows
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
 Right	右
+Ripple	波紋
 Rose	ローズ
 Rounded ends	角を丸める
+Running	実行中
 Same as Windows	Windows と同じ
 Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
@@ -472,8 +500,9 @@ Setting up	設定中
 Settings	設定
 Settings and clipboard history live here	設定とクリップボードの履歴がここに保存されます
 Settings error	設定エラー
+Shake the mouse while dragging: a shelf comes to hold it	ドラッグ中にマウスを振ると、置いておく棚が現れます
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	マウスを振ると、バーの代わりに最新のコピーが文字カーソルかポインターのそばに出ます
 Shape	形状
-Shelf bar	シェルフバー
 Show Windows taskbar	Windows タスクバーを表示
 Show Windows' taskbar	Windows のタスクバーを表示
 Show desktop	デスクトップの表示
@@ -481,11 +510,13 @@ Show hidden icons	隠れているインジケーターを表示
 Show it	ファイルを表示
 Show notch	ノッチを表示
 Show notifications	通知を表示
-Show the shelf bar	シェルフバーを表示
+Show the Clip Bar	Clip Bar を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
+Side of the screen	画面の側
 Sign-in options	サインイン オプション
+Smart shelf	スマートシェルフ
 Snow	雪
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
@@ -494,12 +525,13 @@ Sort lines	行を並べ替え
 Sound	サウンド
 Sound output	サウンド出力
 Space	宇宙
+Sparkle	きらめき
 Speakers	スピーカー
 Start	スタート
 Start settings	スタートの設定
 Start with Windows	Windows と一緒に起動
 Startup apps	スタートアップ アプリ
-Startup, updates and where the island shows	起動、更新、アイランドの表示場所
+Startup, updates and language	起動、更新、言語
 Sticky keys	固定キー
 Sticky keys aren't available	固定キーは利用できません
 Still for	静止時間
@@ -508,6 +540,7 @@ Storage	ストレージ
 Stretch	引き伸ばし
 Sunset	サンセット
 Synced lyrics	同期歌詞
+Tab changes	Tab で切り替え
 Tabs	タブ
 Take it away	外す
 Task Manager	タスク マネージャー
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	そ�
 That picture couldn't be written	その画像を書き込めませんでした
 That time is over	その時刻は過ぎています
 The Apps tab is full: take one away to add another.	アプリタブがいっぱいです。追加するには 1 つ外してください。
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	アイランドのアプリタブで起動するアプリ
 The bar above Windows' taskbar: what you copied, meters and clocks	タスクバーの上のバー：コピーしたもの、メーター、時計
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
@@ -541,9 +575,9 @@ The copied items always have one	コピーした項目には常にあります
 The last ones show here	最近の項目がここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The newest copies; the clipboard window has them all	最新のコピー。クリップボードの窓にすべてあります
+The notch at the top: its look, size and behaviour	上部のノッチ：見た目、サイズ、動作
 The one playing	再生中のもの
 The picture service didn't answer	画像サービスから応答がありません
-The shelf bar	シェルフバー
 The shelf is full	シェルフがいっぱいです
 The update could not be unpacked	更新を展開できませんでした
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
@@ -553,7 +587,6 @@ The weather service didn't answer	天気サービスから応答がありませ�
 The window couldn't be opened.	ウィンドウを開けませんでした。
 Their copies stay out of the history	そのコピーは履歴に残りません
 Theme	テーマ
-Theme, shape and size of the island	アイランドのテーマ、形状、サイズ
 Themes	テーマ
 Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
 There is no room for the pictures	画像を保存する空き容量がありません
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	このファイルは不完全です（名前 {
 This is Totthodhara {}	Totthodhara {} です
 This is the newest	最新バージョンです
 This key shows your screens small: click where the pointer should go	画面を小さく表示し、行き先をクリック
-This key turns circles where you click on and off	クリック位置の円をオン・オフ
 This key turns lines through the pointer on and off	ポインターを通る線をオン・オフ
+This key turns marks where you click on and off	このキーでクリック位置の印をオン・オフ
 This needs Microsoft Office or LibreOffice	Microsoft Office または LibreOffice が必要です
 Thunderstorm	雷雨
+Time on the island	アイランドでの表示時間
 Time zones	タイムゾーン
 Time's up	時間です
 Timer	タイマー
@@ -601,6 +635,7 @@ Totthodhara on GitHub	GitHub の Totthodhara
 Touchpad	タッチパッド
 Town or city	市区町村
 Transform and paste	変換して貼り付け
+Transparent	透明
 Trim spaces	空白を削除
 Troubleshoot	トラブルシューティング
 Try again	再試行
@@ -641,8 +676,10 @@ Volume per app	アプリごとの音量
 Wait for this one first	この処理が終わるまでお待ちください
 Wallpaper	壁紙
 Wallpapers	壁紙
+Waves	波
 Weather	天気
 Website	Web サイト
+What a marked click looks like	クリックの印の見た目
 What drops down from the island	アイランドから表示するもの
 What the closed island shows	閉じたアイランドに表示するもの
 What you copy, kept for later	コピーした内容を後で使えるよう保持
@@ -728,6 +765,7 @@ under 1 min	1 分未満
 {} is ready	{} の準備ができました
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} は別のアプリが使用中です。設定の「マウス」で別のキーを選んでください。
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} は別のアプリで使われています。[設定] の [タブ] で別のキーを選んでください。
+{} items: drag them out	{} 個：ドラッグして取り出す
 {} min	{} 分
 {} more, scroll here	あと {} 件、ここでスクロール
 {} on the shelf	シェルフに {} 件

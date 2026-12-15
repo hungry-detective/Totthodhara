@@ -32,6 +32,18 @@ pub const TIMER_PEEK: usize = 41;
 pub const TIMER_PEEK_WATCH: usize = 42;
 /// Looks whether the drop zone can go: the drag has left it, the button is up.
 pub const TIMER_ZONE: usize = 43;
+/// Opens a closed line the pointer rests on, and closes it once it has left.
+pub const TIMER_SLIM: usize = 44;
+/// Watches the smart shelf, to let it go.
+pub const TIMER_SMART: usize = 45;
+/// Often, so a quick click elsewhere is seen; only while it shows.
+const SMART_WATCH_MS: u32 = 40;
+/// The pointer off it this long (ms), it goes.
+const SMART_AWAY_MS: u64 = 3000;
+/// How long the pointer rests on the line before it opens, and how often an
+/// open one looks whether the pointer has gone (ms).
+const SLIM_DWELL_MS: u32 = 160;
+const SLIM_WATCH_MS: u32 = 300;
 const ZONE_WATCH_MS: u32 = 300;
 const PEEK_WATCH_MS: u32 = 80;
 /// Pictures decoded for previews, kept for the next look.
@@ -90,8 +102,20 @@ pub struct ShelfState {
     /// The drop zone, while something is dragged.
     zone: Option<crate::clipbar::zone::Zone>,
     shake: crate::clipbar::zone::Shake,
+    /// Shaking with no button held, for the smart shelf.
+    smart_shake: crate::clipbar::zone::Shake,
+    /// The newest copies under the text cursor.
+    smart: Option<crate::clipbar::smart::Smart>,
+    /// Where the left button last went down in another app, and its window.
+    last_click: Option<(i32, i32, isize)>,
+    /// The drop shelf at a side of the screen, while it holds or waits.
+    dropshelf: Option<crate::clipbar::dropshelf::DropShelf>,
     /// Meters and speed on Windows' taskbar, when they are kept there.
     task: Vec<crate::clipbar::taskspeed::TaskSpeed>,
+    /// A fullscreen app is in front: everything of the bar's hides.
+    fullscreen: bool,
+    /// Looks the open line has found the pointer away from it.
+    slim_away: u8,
     /// Meters, clocks or speed being dragged.
     drag: Option<GroupDrag>,
     /// The clipboard window, while open.
@@ -140,9 +164,19 @@ impl App {
             return;
         }
         let theme = self.cfg.current.active_theme().clone();
+        // The smart shelf brings the copies where the typing is: the bar
+        // itself is not wanted then, but its meters on the taskbar are.
+        if cfg.smart && self.shelf.bar.take().is_some() {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_SHELF);
+            }
+        }
         match &mut self.shelf.bar {
+            _ if cfg.smart => {}
             Some(b) => {
-                b.set_theme(&theme);
+                b.set_theme(&theme, cfg.transparent);
+                b.set_line(&self.dev, self.cfg.current.island.collapsed_w, cfg.line_align);
+                b.set_slim(&self.dev, cfg.solid);
                 b.set_height(&self.dev, cfg.height_dip());
                 b.set_rounded(cfg.rounded);
                 b.align = cfg.align;
@@ -197,6 +231,7 @@ impl App {
             left: left.into_iter().filter(shown).collect(),
             right: right.into_iter().filter(shown).collect(),
             pills: cfg.pills,
+            transparent: cfg.transparent,
         };
         let theme = self.cfg.current.active_theme().clone();
         if let Some(b) = &mut self.shelf.bar {
@@ -252,7 +287,9 @@ impl App {
     }
 
     fn draw_task_speed(&mut self) {
-        let rects: Vec<Option<RectI>> = self.shelf.task.iter().map(|t| self.task_rect(t.group)).collect();
+        // Hidden over a fullscreen app, as Windows' taskbar itself is.
+        let full = self.shelf.fullscreen;
+        let rects: Vec<Option<RectI>> = self.shelf.task.iter().map(|t| if full { None } else { self.task_rect(t.group) }).collect();
         let m = self.shelf.sample.unwrap_or_default();
         for (t, rect) in self.shelf.task.iter_mut().zip(rects) {
             t.keep_on_top(&self.dev, rect);
@@ -389,12 +426,17 @@ impl App {
         if let Some(b) = &mut self.shelf.bar {
             b.set_fullscreen(on);
         }
+        if self.shelf.fullscreen != on {
+            self.shelf.fullscreen = on;
+            self.draw_task_speed();
+        }
     }
 
     pub(super) fn shelf_theme(&mut self) {
         let theme = self.cfg.current.active_theme().clone();
+        let transparent = self.cfg.current.shelf_bar.transparent;
         if let Some(b) = &mut self.shelf.bar {
-            b.set_theme(&theme);
+            b.set_theme(&theme, transparent);
         }
     }
 
@@ -460,23 +502,365 @@ impl App {
         }
     }
 
-    /// Shaking the mouse with its button held brings the drop zone.
+    /// Opens the line the pointer rests on; closes an open one the pointer
+    /// has left, unless something on it is still pressed or dragged.
+    pub(super) fn watch_slim(&mut self) {
+        let (x, y) = cursor();
+        let busy = self.shelf.press.is_some() || self.shelf.drag.is_some();
+        let Some(b) = &mut self.shelf.bar else {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
+            }
+            return;
+        };
+        let r = b.rect;
+        // A little room around it, so the edge doesn't flicker.
+        let near = x >= r.left - 2 && x < r.right + 2 && y >= r.top - 4 && y < r.bottom + 4;
+        let stop = if b.is_line() {
+            if near {
+                b.set_open(&self.dev, true);
+                self.shelf.slim_away = 0;
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_SLIM, SLIM_WATCH_MS, None);
+                }
+                self.redraw_shelf_bar();
+                false
+            } else {
+                true
+            }
+        } else if !b.is_open() {
+            true
+        } else if near || busy {
+            self.shelf.slim_away = 0;
+            false
+        } else {
+            self.shelf.slim_away += 1;
+            if self.shelf.slim_away >= 2 {
+                b.set_open(&self.dev, false);
+                self.hide_shelf_peek();
+                self.redraw_shelf_bar();
+                true
+            } else {
+                false
+            }
+        };
+        if stop {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
+            }
+        }
+    }
+
+    /// Shaking the mouse with its button held brings the drop shelf, or
+    /// the drop zone above the bar when the shelf is off.
     pub(super) fn feel_for_shake(&mut self, pt: POINT) {
-        if !self.cfg.current.shelf_bar.drop_zone || self.shelf.bar.is_none() {
+        let shelf_on = self.cfg.current.drop_shelf.enabled;
+        let zone_on = self.cfg.current.shelf_bar.drop_zone && self.shelf.bar.is_some();
+        let smart_on = self.cfg.current.shelf_bar.smart;
+        if !shelf_on && !zone_on && !smart_on {
             return;
         }
         let held = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x01) } as u16 & 0x8000 != 0;
-        let scale = self.shelf.bar.as_ref().map_or(1.0, |b| b.screen().1);
+        let scale = screen_at(pt).map_or(1.0, |m| m.scale);
+        if smart_on && held {
+            let fg = unsafe { GetForegroundWindow() };
+            if fg != self.hwnd() && self.shelf.smart.as_ref().is_none_or(|s| s.hwnd != fg) {
+                self.shelf.last_click = Some((pt.x, pt.y, fg.0 as isize));
+            }
+        }
+        // No button held: the smart shelf, where text is being typed.
+        if smart_on && self.shelf.smart.is_none() && self.shelf.smart_shake.feed(pt.x as f32, !held, Self::now_ms(), scale) {
+            self.open_smart(pt);
+        }
+        if !shelf_on && !zone_on {
+            return;
+        }
+        // Shaken, but nothing was dropped on it: it goes with the button.
+        if !held && self.shelf.dropshelf.as_ref().is_some_and(|s| s.held.is_empty() && !s.over) {
+            self.close_drop_shelf();
+        }
         if self.shelf.shake.feed(pt.x as f32, held, Self::now_ms(), scale) {
-            self.open_drop_zone((pt.x, pt.y));
+            if shelf_on {
+                self.open_drop_shelf(pt);
+            } else {
+                self.open_drop_zone((pt.x, pt.y));
+            }
+        }
+    }
+
+    /// Shows the newest copies by the text cursor of the app in front, or
+    /// by the pointer when it has none.
+    fn open_smart(&mut self, pt: POINT) {
+        let (fg, class) = watch::foreground();
+        if fg.is_invalid() || fg == self.hwnd() || !watch::should_paste(true, class.as_deref(), false) {
+            return;
+        }
+        let n = self.cfg.current.shelf_bar.smart_items.clamp(3, crate::clipbar::smart::MOST);
+        let dev = self.dev.clone();
+        let cards = self.panels.iter_mut().find_map(|p| p.shelf_cards(&dev, n)).unwrap_or_default();
+        if cards.is_empty() {
+            return;
+        }
+        let scale = screen_at(pt).map_or(1.0, |m| m.scale);
+        // The gesture alone brings it: by the text cursor when there is
+        // one, else where the pointer is.
+        let half = (12.0 * scale) as i32;
+        let at_pointer = RectI { left: pt.x, top: pt.y - half, right: pt.x + 1, bottom: pt.y + half };
+        let anchor = match crate::clipbar::smart::caret((pt.x, pt.y), scale) {
+            Some(caret) => {
+                let click = self.shelf.last_click.filter(|c| c.2 == fg.0 as isize).map(|c| (c.0, c.1));
+                crate::clipbar::smart::near_click(caret, click, scale)
+            }
+            None => at_pointer,
+        };
+        let Some(m) = screen_at(POINT { x: anchor.left, y: anchor.top }) else { return };
+        let work = crate::monitors::work_area(m.rect).unwrap_or(m.rect);
+        let rect = crate::clipbar::smart::place(anchor, work, cards.len(), m.scale);
+        let theme = self.cfg.current.active_theme().clone();
+        match crate::clipbar::smart::Smart::open(&self.dev, &theme, self.hwnd(), cards, rect, m.scale, fg, Self::now_ms()) {
+            Ok(mut s) => {
+                s.draw(&self.dev, &self.text, &theme);
+                // Forget clicks from before it came.
+                for k in [0x01, 0x02, 0x04, 0x1B] {
+                    unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(k) };
+                }
+                self.shelf.smart = Some(s);
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_SMART, SMART_WATCH_MS, None);
+                }
+            }
+            Err(e) => log::debug(&format!("smart shelf failed: {e}")),
+        }
+    }
+
+    pub(super) fn close_smart(&mut self) {
+        self.shelf.smart = None;
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd()), TIMER_SMART);
+        }
+    }
+
+    /// The smart shelf goes when the typing goes elsewhere, the pointer
+    /// leaves it, or it was never wanted.
+    pub(super) fn watch_smart(&mut self) {
+        let Some(s) = &mut self.shelf.smart else {
+            return self.close_smart();
+        };
+        // Its right-click menu is up: the list stays beside it.
+        if s.menu {
+            return;
+        }
+        let (x, y) = cursor();
+        let (fg, _) = watch::foreground();
+        let r = s.rect;
+        let on_it = x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+        s.away = if on_it { 0 } else { s.away.saturating_add(1) };
+        // A click anywhere else, or Escape, lets it go.
+        // The low bit also catches a click quicker than one look.
+        let down = |k: i32| unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(k) } as u16 & 0x8001 != 0;
+        let clicked_away = !on_it && (down(0x01) || down(0x02) || down(0x04));
+        if clicked_away || down(0x1B) {
+            return self.close_smart();
+        }
+        // The pointer off it for a few seconds: not wanted.
+        let away = s.away as u64 * SMART_WATCH_MS as u64 >= SMART_AWAY_MS;
+        if fg != s.target || away {
+            self.close_smart();
+        }
+    }
+
+    pub(super) fn on_smart_message(&mut self, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        let msg = (wp.0 & 0xFFFF) as u32;
+        let Some(s) = &mut self.shelf.smart else { return LRESULT(0) };
+        let (_, y) = s.dip(lp);
+        let row = crate::clipbar::smart::row_at(y, s.cards.len());
+        match msg {
+            WM_MOUSEMOVE => {
+                s.visited = true;
+                if !s.tracking {
+                    let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: s.hwnd, dwHoverTime: 0 };
+                    s.tracking = unsafe { TrackMouseEvent(&mut t).is_ok() };
+                }
+                if s.hover != row {
+                    s.hover = row;
+                    let theme = self.cfg.current.active_theme().clone();
+                    s.draw(&self.dev, &self.text, &theme);
+                }
+            }
+            WM_MOUSELEAVE => {
+                s.tracking = false;
+                s.hover = None;
+                let theme = self.cfg.current.active_theme().clone();
+                s.draw(&self.dev, &self.text, &theme);
+            }
+            WM_RBUTTONUP => {
+                // The same menu as on the bar, with the list kept beside it;
+                // it goes once something is chosen.
+                let card = row.and_then(|i| s.cards.get(i)).cloned();
+                s.menu = true;
+                let chosen = match card {
+                    Some(c) => self.menu_for_card(c),
+                    None => {
+                        self.bar_menu();
+                        1
+                    }
+                };
+                if chosen != 0 {
+                    self.close_smart();
+                } else if let Some(s) = &mut self.shelf.smart {
+                    s.menu = false;
+                    s.away = 0;
+                    s.hover = None;
+                    // The click that closed the menu is no click away.
+                    for k in [0x01, 0x02, 0x04, 0x1B] {
+                        unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(k) };
+                    }
+                    let theme = self.cfg.current.active_theme().clone();
+                    s.draw(&self.dev, &self.text, &theme);
+                }
+            }
+            WM_LBUTTONUP => {
+                let id = row.and_then(|i| s.cards.get(i)).map(|c| c.id);
+                self.close_smart();
+                if let Some(id) = id {
+                    // Pasted where the words go, whatever the click setting.
+                    let paste = self.cfg.current.clipboard.paste_on_click;
+                    self.cfg.current.clipboard.paste_on_click = true;
+                    self.clip_action(ClipAction::Copy(id));
+                    self.cfg.current.clipboard.paste_on_click = paste;
+                }
+            }
+            _ => {}
+        }
+        LRESULT(0)
+    }
+
+    /// Opens the drop shelf at the chosen side of the screen under `pt`.
+    fn open_drop_shelf(&mut self, pt: POINT) {
+        if self.shelf.dropshelf.is_some() {
+            return;
+        }
+        let Some(m) = screen_at(pt) else { return };
+        let work = crate::monitors::work_area(m.rect).unwrap_or(m.rect);
+        let right = self.cfg.current.drop_shelf.side == crate::config::Side::Right;
+        let rect = crate::clipbar::dropshelf::place(work, right, m.scale);
+        let theme = self.cfg.current.active_theme().clone();
+        match crate::clipbar::dropshelf::DropShelf::open(&self.dev, &theme, self.hwnd(), self.tx.clone(), rect, m.scale) {
+            Ok(mut s) => {
+                s.draw(&self.dev, &self.text, &theme);
+                self.shelf.dropshelf = Some(s);
+            }
+            Err(e) => log::debug(&format!("drop shelf failed: {e}")),
+        }
+    }
+
+    pub(super) fn close_drop_shelf(&mut self) {
+        self.shelf.dropshelf = None;
+    }
+
+    fn draw_drop_shelf(&mut self) {
+        let theme = self.cfg.current.active_theme().clone();
+        if let Some(s) = &mut self.shelf.dropshelf {
+            s.draw(&self.dev, &self.text, &theme);
+        }
+    }
+
+    pub(super) fn on_drop_shelf_over(&mut self, on: bool) {
+        if let Some(s) = &mut self.shelf.dropshelf {
+            s.over = on;
+        }
+        self.draw_drop_shelf();
+    }
+
+    pub(super) fn on_drop_shelf_drop(&mut self, files: Vec<String>, text: Option<String>) {
+        if let Some(s) = &mut self.shelf.dropshelf {
+            s.over = false;
+            s.held.add(files, text);
+        }
+        self.draw_drop_shelf();
+    }
+
+    /// A mouse message from the drop shelf.
+    pub(super) fn on_drop_shelf_message(&mut self, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        use crate::clipbar::dropshelf::{DRAG_DIP, close_rect};
+        let msg = (wp.0 & 0xFFFF) as u32;
+        let Some(s) = &mut self.shelf.dropshelf else { return LRESULT(0) };
+        let (x, y) = s.dip(lp);
+        let on_close = !s.held.is_empty() && close_rect().contains(x, y);
+        match msg {
+            WM_MOUSEMOVE => {
+                if !s.tracking {
+                    let mut t = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: s.hwnd, dwHoverTime: 0 };
+                    s.tracking = unsafe { TrackMouseEvent(&mut t).is_ok() };
+                }
+                let redraw = on_close != s.over_close;
+                s.over_close = on_close;
+                if let Some((px, py)) = s.press
+                    && ((x - px).powi(2) + (y - py).powi(2)).sqrt() > DRAG_DIP
+                {
+                    s.press = None;
+                    self.drag_out_of_drop_shelf();
+                    return LRESULT(0);
+                }
+                if redraw {
+                    self.draw_drop_shelf();
+                }
+            }
+            WM_MOUSELEAVE => {
+                s.tracking = false;
+                s.over_close = false;
+                s.press = None;
+                self.draw_drop_shelf();
+            }
+            WM_LBUTTONDOWN => {
+                s.press = (!on_close && !s.held.is_empty()).then_some((x, y));
+            }
+            WM_LBUTTONUP => {
+                s.press = None;
+                if on_close {
+                    self.close_drop_shelf();
+                }
+            }
+            _ => {}
+        }
+        LRESULT(0)
+    }
+
+    /// Everything on the drop shelf goes out in one drag; once it has
+    /// landed somewhere the shelf goes.
+    fn drag_out_of_drop_shelf(&mut self) {
+        use crate::clipboard::dragout::{self, DragPayload};
+        use windows::Win32::System::Ole::DROPEFFECT_COPY;
+        let Some(s) = &self.shelf.dropshelf else { return };
+        let held = s.held.clone();
+        let allowed = if self.cfg.current.drop_shelf.moves { dragout::MOVE } else { DROPEFFECT_COPY };
+        let text = held.text_out();
+        let done = if held.files.is_empty() { dragout::drag(DragPayload::Text(&text), DROPEFFECT_COPY) } else { dragout::drag(DragPayload::Files(&held.files), allowed) };
+        let Some(s) = &mut self.shelf.dropshelf else { return };
+        match done {
+            Ok(Some(e)) if e.0 != 0 => {
+                self.close_drop_shelf();
+                return;
+            }
+            // Explorer moves files itself and says nothing was done.
+            Ok(_) => s.held.forget_missing(|p| std::path::Path::new(p).exists()),
+            Err(e) => log::debug(&format!("drop shelf drag failed: {e}")),
+        }
+        if s.held.is_empty() {
+            self.close_drop_shelf();
+        } else {
+            self.draw_drop_shelf();
         }
     }
 
     /// Opens the clipboard window above the grid button, or closes it.
     pub(super) fn open_clip_window(&mut self) {
-        if self.shelf.board.is_some() {
+        if let Some(b) = &self.shelf.board {
+            let was = b.which;
             self.close_clip_window();
-            return;
+            if was == PanelId::Clipboard {
+                return;
+            }
         }
         let Some(bar) = &self.shelf.bar else { return };
         let (screen, scale) = bar.screen();
@@ -484,7 +868,7 @@ impl App {
         let work = crate::monitors::work_area(screen).unwrap_or(screen);
         let rect = crate::clipbar::board::place(anchor, RectI { bottom: work.bottom.min(bar.rect.top), ..work }, scale);
         let theme = self.cfg.current.active_theme().clone();
-        match crate::clipbar::board::Board::open(&self.dev, &theme, self.hwnd(), rect, scale) {
+        match crate::clipbar::board::Board::open(&self.dev, &theme, self.hwnd(), rect, scale, PanelId::Clipboard) {
             Ok(b) => {
                 self.shelf.board = Some(b);
                 let hwnd = self.tx.hwnd();
@@ -505,15 +889,62 @@ impl App {
                 let _ = SetForegroundWindow(h);
             }
         }
+        let which = b.which;
         drop(b);
         // The island may show the same tab: it keeps its state then.
-        let island_has_it = self.size == crate::layout::SizeClass::Expanded && self.panels.get(self.active).is_some_and(|p| p.id() == PanelId::Clipboard);
+        let island_has_it = self.size == crate::layout::SizeClass::Expanded && self.panels.get(self.active).is_some_and(|p| p.id() == which);
         if !island_has_it {
             let hwnd = self.tx.hwnd();
-            for p in self.panels.iter_mut().filter(|p| p.id() == PanelId::Clipboard) {
+            for p in self.panels.iter_mut().filter(|p| p.id() == which) {
                 let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
                 p.on_close(&mut ctx);
             }
+        }
+    }
+
+    /// Opens Search in a window of its own in the middle of the screen
+    /// under the pointer, typing at once; pressed again, closes it.
+    pub(super) fn open_search_window(&mut self) {
+        if let Some(b) = &self.shelf.board {
+            let was = b.which;
+            self.close_clip_window();
+            if was == PanelId::Search {
+                return;
+            }
+        }
+        if !self.panels.iter().any(|p| p.id() == PanelId::Search) {
+            return;
+        }
+        let mut pt = windows::Win32::Foundation::POINT::default();
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut pt);
+        }
+        let Some(m) = screen_at(pt) else { return };
+        let work = crate::monitors::work_area(m.rect).unwrap_or(m.rect);
+        let rect = crate::clipbar::board::place_launcher(work, m.scale);
+        let theme = self.cfg.current.active_theme().clone();
+        // The island may have Search open: it lets go of it first.
+        if self.panels.get(self.active).is_some_and(|p| p.id() == PanelId::Search) && self.size == crate::layout::SizeClass::Expanded {
+            self.collapse();
+        }
+        match crate::clipbar::board::Board::open(&self.dev, &theme, self.hwnd(), rect, m.scale, PanelId::Search) {
+            Ok(b) => {
+                self.shelf.board = Some(b);
+                self.with_clip_panel(|p, ctx| {
+                    p.on_open(ctx);
+                    p.on_action(&Action::Search(crate::search::panel::SearchAction::Focus), ctx)
+                });
+                self.board_keyboard();
+                self.draw_board();
+            }
+            Err(e) => log::debug(&format!("search window failed: {e}")),
+        }
+    }
+
+    /// What was picked in the search window has opened.
+    pub(super) fn close_search_window(&mut self) {
+        if self.shelf.board.as_ref().is_some_and(|b| b.which == PanelId::Search) {
+            self.close_clip_window();
         }
     }
 
@@ -523,13 +954,14 @@ impl App {
         let theme = self.cfg.current.active_theme().clone();
         let (w, h) = b.size_dip();
         let over = b.over_close;
+        let which = b.which;
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = crate::ui::painter::draw_on(b.surface(), &self.dev.dwrite, &self.text, &theme, b.scale, |p| {
-            let title = tr("Clipboard");
+            let title = if which == PanelId::Search { tr("Search") } else { tr("Clipboard") };
             crate::clipbar::board::draw_head(p, w, &theme, title, over);
             let title_w = p.text_width(title, &crate::ui::painter::TextStyle { size: 14.0, weight: 600, ..Default::default() }).ceil();
-            if let Some(cp) = panels.iter_mut().find(|p| p.id() == PanelId::Clipboard) {
+            if let Some(cp) = panels.iter_mut().find(|p| p.id() == which) {
                 cp.draw_window(p, crate::clipbar::board::head_room(w, title_w), crate::clipbar::board::body(w, h), &mut hits);
             }
         });
@@ -542,8 +974,9 @@ impl App {
     /// Runs `f` on the clipboard tab; whether it wants a redraw.
     fn with_clip_panel(&mut self, f: impl FnOnce(&mut dyn crate::panels::Panel, &mut Ctx) -> bool) -> bool {
         let hwnd = self.tx.hwnd();
+        let which = self.shelf.board.as_ref().map_or(PanelId::Clipboard, |b| b.which);
         let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
-        match self.panels.iter_mut().find(|p| p.id() == PanelId::Clipboard) {
+        match self.panels.iter_mut().find(|p| p.id() == which) {
             Some(p) => f(p.as_mut(), &mut ctx),
             None => false,
         }
@@ -552,13 +985,17 @@ impl App {
     /// The clipboard window takes the keyboard while a search is typed,
     /// and gives it back to the app from before once it is done.
     fn board_keyboard(&mut self) {
-        let wants = self.panels.iter().find(|p| p.id() == PanelId::Clipboard).is_some_and(|p| p.holds_open());
+        let which = self.shelf.board.as_ref().map_or(PanelId::Clipboard, |b| b.which);
+        let wants = self.panels.iter().find(|p| p.id() == which).is_some_and(|p| p.holds_open());
         let Some(b) = &mut self.shelf.board else { return };
         unsafe {
             if wants && b.before.is_none() {
                 b.before = Some(GetForegroundWindow());
                 let _ = SetForegroundWindow(b.hwnd);
-            } else if !wants && let Some(h) = b.before.take() {
+            } else if !wants && let Some(h) = b.before.take()
+                // Search let go because something opened: that keeps the front.
+                && b.which != PanelId::Search
+            {
                 let _ = SetForegroundWindow(h);
             }
         }
@@ -661,7 +1098,13 @@ impl App {
                 }
             }
             // Another window came to the front: the keyboard is not ours.
-            WM_ACTIVATE if high == 0 => b.before = None,
+            // A launcher goes then, as launchers do.
+            WM_ACTIVATE if high == 0 => {
+                b.before = None;
+                if b.which == PanelId::Search {
+                    self.close_clip_window();
+                }
+            }
             _ => {}
         }
         LRESULT(0)
@@ -675,6 +1118,17 @@ impl App {
             return LRESULT(0);
         }
         let (x, y) = cursor();
+        // On a closed line the pointer only has to rest a moment.
+        if self.shelf.bar.as_ref().is_some_and(|b| b.is_line()) {
+            if msg == WM_MOUSEMOVE {
+                unsafe {
+                    SetTimer(Some(self.hwnd()), TIMER_SLIM, SLIM_DWELL_MS, None);
+                }
+            }
+            if msg != crate::events::WM_APP_SHELFBAR_APPBAR {
+                return LRESULT(0);
+            }
+        }
         let hit = self.shelf.bar.as_ref().and_then(|b| b.hit(x, y));
         let theme = self.cfg.current.active_theme().clone();
         match msg {
@@ -858,7 +1312,10 @@ impl App {
     /// The shelf's own menu at the pointer; the chosen line's id, or 0.
     fn shelf_menu(&mut self, lines: &[menu::Line]) -> usize {
         let theme = self.cfg.current.active_theme().clone();
-        let Some((screen, scale)) = self.shelf.bar.as_ref().map(|b| b.screen()) else { return 0 };
+        // From the bar, or the screen under the pointer when the smart
+        // shelf stands in for it.
+        let (x, y) = cursor();
+        let Some((screen, scale)) = self.shelf.bar.as_ref().map(|b| b.screen()).or_else(|| screen_at(POINT { x, y }).map(|m| (m.rect, m.scale))) else { return 0 };
         // The menu takes the foreground; the app being typed in gets it back.
         let before = unsafe { GetForegroundWindow() };
         let id = menu::pick(&self.dev, &self.text, &theme, lines, cursor(), screen, scale);
@@ -894,6 +1351,12 @@ impl App {
     /// Right-click on a card: pin, copy, transform, delete.
     fn card_menu(&mut self, id: u64) {
         let Some(card) = self.shelf.bar.as_ref().and_then(|b| b.card(id)).cloned() else { return };
+        self.menu_for_card(card);
+    }
+
+    /// Pin, copy, transform, delete, for a card of the bar or the smart shelf.
+    fn menu_for_card(&mut self, card: crate::clipbar::Card) -> usize {
+        let id = card.id;
         let mut lines = vec![
             menu::item(if card.pinned { '\u{E77A}' } else { '\u{E718}' }, if card.pinned { tr("Unpin") } else { tr("Pin") }, ID_PIN),
             menu::item('\u{E8C8}', tr("Copy"), ID_COPY),
@@ -934,6 +1397,7 @@ impl App {
             }
             _ => {}
         }
+        chosen
     }
 
     /// Puts `text` on the clipboard and pastes it where the user is typing.
@@ -947,4 +1411,10 @@ impl App {
             watch::send_paste();
         }
     }
+}
+
+/// The screen under a point.
+fn screen_at(pt: POINT) -> Option<crate::monitors::MonitorInfo> {
+    use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromPoint};
+    crate::monitors::info_for(unsafe { MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST) })
 }

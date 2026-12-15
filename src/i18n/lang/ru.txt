@@ -10,7 +10,9 @@
 0 min	0 мин
 1 event	1 событие
 7 days	7 дней
+A longer message is cut after these	Более длинное сообщение обрезается
 A note before events	Напоминание перед событиями
+A thin line until you point at it, like the island; windows reach the taskbar	Тонкая линия, пока на неё не наведёте, как остров; окна доходят до панели задач
 A video or picture behind the desktop icons	Видео или картинка за значками рабочего стола
 A video's sound	Звук видео
 About this PC	О системе
@@ -31,18 +33,18 @@ Alt+Space	Alt+Пробел
 Anime	Аниме
 Any app on this PC, a program you pick, or a website	Любое приложение на этом ПК, выбранная программа или сайт
 App	Приложение
-Appearance	Внешний вид
 Apps	Приложения
 Apps listed in the Task Manager tab	Приложения на вкладке «Диспетчер задач»
 Apps not kept	Приложения без сохранения
 Apps show up here once they play something.	Приложения появятся здесь, когда что-то воспроизведут.
 Apps, Windows settings and your files, by name	Приложения, параметры Windows и ваши файлы по имени
+Apps, folders, files and settings, from one key	Приложения, папки, файлы и параметры одной клавишей
 Area	Область
+As wide as the closed island	Шириной с закрытый остров
 Auto	Авто
 Automatic	Автоматически
 Background	Фон
 Before it hides when still	До скрытия в покое
-Behaviour	Поведение
 Black	Черная
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth и устройства
@@ -53,6 +55,7 @@ Brightness	Яркость
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Browse…	Обзор…
 Built-in screen	Встроенный экран
+Burst	Вспышка
 Busy	Занят
 CPU	ЦП
 Calendar	Календарь
@@ -78,8 +81,10 @@ Clear history	Очистить историю
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
+Click animation	Анимация щелчка
 Click to add	Нажмите, чтобы добавить
 Clicking an item also pastes it where you were typing	Щелчок по элементу также вставляет его туда, где вы печатали
+Clip Bar	Clip Bar
 Clipboard	Буфер обмена
 Clipboard history	Журнал буфера обмена
 Clipboard history, screenshots and wallpapers	Журнал буфера обмена, снимки экрана и обои
@@ -92,12 +97,13 @@ Close all windows	Закрыть все окна
 Close window	Закрыть окно
 Closed corners	Углы в закрытом виде
 Closed height	Высота в закрытом виде
+Closed line sits	Закрытая линия стоит
 Closed width	Ширина в закрытом виде
 Closing…	Закрытие…
 Cloudy	Облачно
 Color filters	Цветовые фильтры
 Colors	Цвета
-Colours of the island	Цвета острова
+Colours of the island and the Clip Bar	Цвета острова и Clip Bar
 Connect	Подключиться
 Connected	Подключено
 Connected, secured	Подключено, защищено
@@ -105,6 +111,7 @@ Convert	Преобразовать
 Convert files	Преобразовать файлы
 Converted	Преобразовано
 Copied, and kept in the Tools tab	Скопировано и сохранено на вкладке «Инструменты»
+Copies it shows	Сколько копий показывать
 Copies line up	Выравнивание копий
 Copy	Копировать
 Copy screenshots	Копировать снимки экрана
@@ -136,16 +143,20 @@ Delete it?	Удалить?
 Delete settings and history too	Также удалить параметры и журнал
 Disconnect	Отключиться
 Display	Дисплей
+Dot	Точка
 Download and upload, every second	Загрузка и отдача, каждую секунду
 Drag all	Перетащить все
 Drag files, pictures or text and a place to drop them shows above the bar	Перетащите файлы, картинки или текст — над панелью появится место, куда их бросить
+Drag it out	Перетащите наружу
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Выделите область или щелкните окно  ·  Enter — весь экран  ·  Esc
 Drive {}	Диск {}
 Drives	Диски
 Drizzle	Морось
 Drop files here	Перетащите файлы сюда
+Drop files or text on it; drag them all out later in one go	Бросьте на неё файлы или текст, потом вытащите всё разом
 Drop here	Бросьте сюда
 Drop pictures, videos or documents here	Перетащите сюда изображения, видео или документы
+Drop shelf	Полка для перетаскивания
 Drop zone while dragging	Зона сброса при перетаскивании
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
@@ -160,19 +171,24 @@ Extend	Расширить
 Fetched from LRCLIB using only the song title and artist	Загружается из LRCLIB только по названию песни и исполнителю
 File shelf	Полка файлов
 Files	Файлы
+Files from Everything	Файлы из Everything
 Fill	Заполнить
 Find an app	Найти приложение
+Find files faster with Everything: click to install it	Ищите файлы быстрее с Everything: нажмите, чтобы установить
+Find files faster with Everything: click to start it	Ищите файлы быстрее с Everything: нажмите, чтобы запустить
 Find the pointer	Найти указатель
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
 Find, mark and move the pointer	Найти, отметить и переместить указатель
 Fit	По размеру
 Floating	Плавающий
 Floating shape only	Только для плавающей формы
+Floating window	Плавающее окно
 Fog	Туман
 Folder	Папка
 Folder with 1 item	Папка: 1 элемент
 Folder with 10,000 items or more	Папка: 10 000 элементов и больше
 Folder with {} items	Папка, элементов: {}
+Folders	Папки
 Follow mouse	Следовать за мышью
 Fonts	Шрифты
 For the weather in the Widgets tab	Для погоды на вкладке «Виджеты»
@@ -181,13 +197,16 @@ Forest	Лес
 Format JSON	Форматировать JSON
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
+Free, from voidtools; installed by winget, Windows' own installer	Бесплатно, от voidtools; устанавливается через winget, установщик Windows
 From the section you switch "Daily" on for in the Wallpapers tab	Из раздела, для которого включено «Ежедневно» на вкладке «Обои»
 GPU	ГП
 Game Mode	Игровой режим
 Games and videos get the whole screen	Игры и видео занимают весь экран
 Gap from top	Отступ сверху
 General	Общие
+Get Everything	Установить Everything
 Get LibreOffice	Скачать LibreOffice
+Getting Everything…	Установка Everything…
 Getting today's pictures…	Загрузка изображений дня…
 Ghibli	Ghibli
 GitHub couldn't be asked	Не удалось связаться с GitHub
@@ -204,13 +223,14 @@ Hide in fullscreen	Скрывать в полноэкранном режиме
 Hide the pointer	Скрывать указатель
 Hold it down and drag	Зажмите и перетащите
 How busy the PC is; drag it anywhere on the bar	Загрузка ПК; перетащите в любое место панели
+How long a new notification stays	Сколько держится новое уведомление
 How long the pointer rests before it opens	Сколько держать указатель до открытия
 How long volume, caps lock… popups stay	Сколько видны окна громкости, Caps Lock…
-How quickly the island opens and closes	Как быстро остров открывается и закрывается
 How tall the bar is	Высота панели
 How thick the line is over maximised windows	Толщина линии над развернутыми окнами
 Images	Изображения
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	В проводнике и на рабочем столе; стрелки — дальше, Пробел или Esc — закрыть
+In the middle of the screen, like a launcher; off opens it in the island	Посреди экрана, как лаунчер; выкл. — открывается в острове
 In {} days	Через {} дн.
 Install	Установить
 Install and restart	Установить и перезапустить
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	Установ
 Installing…	Установка…
 Into Word it needs Office or LibreOffice	Для Word нужен Office или LibreOffice
 Into another format	В другой формат
+Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It comes back as soon as the mouse moves	Возвращается, как только мышь двинется
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice не удалось прео�
 LibreOffice isn't there any more	LibreOffice больше не найден
 LibreOffice took too long	LibreOffice слишком долго не отвечал
 Light	Светлая
+Lines on the island	Строк на острове
 Links	Ссылки
 Live captions	Динамические субтитры
 Live wallpaper	Живые обои
@@ -293,6 +315,8 @@ Mostly clear	Преимущественно ясно
 Mouse	Мышь
 Mouse jump	Прыжок мыши
 Move	Переместить
+Move files when dragged out	Перемещать файлы при перетаскивании
+Much faster when Everything (voidtools) runs; else Windows' own index	Гораздо быстрее, когда работает Everything (voidtools); иначе индекс Windows
 Multitasking	Многозадачность
 Music	Музыка
 Music buttons on the closed island	Кнопки музыки на закрытом острове
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Нет адаптера Wi-Fi
 No app has that name.	Нет приложения с таким названием.
 No app is playing sound	Ни одно приложение не воспроизводит звук
 No app matches	Нет подходящих приложений
+No glass and no pills; copied items get an outline	Без стекла и плашек; у скопированного — контур
 No lyrics for this track	Нет текста для этой песни
 No matches	Нет совпадений
 No more apps found on this PC.	Других приложений на этом ПК не найдено.
@@ -390,8 +415,9 @@ Open height	Высота в открытом виде
 Open network	Открытая сеть
 Open width	Ширина в открытом виде
 Open {}	Открыть {}
-Opens the Search tab from any app	Открывает вкладку «Поиск» из любого приложения
+Opens Search from any app	Открывает поиск из любого приложения
 Or drag it from one to the other	Или перетащите с одного на другое
+Otherwise they are copied; the shelf itself never moves or deletes anything	Иначе они копируются; сама полка ничего не перемещает и не удаляет
 Out at one edge, in at the other	Уходит за один край, появляется у другого
 Over maximised windows	Над развернутыми окнами
 PC screen only	Только экран компьютера
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	Удаление. Windows мо�
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Наведите указатель на остров вверху экрана, чтобы открыть его. Он запускается вместе с Windows; это и все остальное настраивается в его параметрах.
 Restart	Перезапустить
 Right	Справа
+Ripple	Круг
 Rose	Роза
 Rounded ends	Скруглённые края
+Running	Запущено
 Same as Windows	Как в Windows
 Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
@@ -472,8 +500,9 @@ Setting up	Настройка
 Settings	Параметры
 Settings and clipboard history live here	Здесь хранятся параметры и журнал буфера обмена
 Settings error	Ошибка параметров
+Shake the mouse while dragging: a shelf comes to hold it	Встряхните мышь при перетаскивании — появится полка
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Встряхните мышь: последние копии появятся у текстового курсора или указателя вместо панели
 Shape	Форма
-Shelf bar	Панель-полка
 Show Windows taskbar	Показать панель задач Windows
 Show Windows' taskbar	Показать панель задач Windows
 Show desktop	Показать рабочий стол
@@ -481,11 +510,13 @@ Show hidden icons	Показать скрытые значки
 Show it	Показать
 Show notch	Показать вырез
 Show notifications	Показывать уведомления
-Show the shelf bar	Показывать панель-полку
+Show the Clip Bar	Показывать Clip Bar
 Show tray icon	Показывать значок в трее
 Showers	Ливни
 Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
+Side of the screen	Сторона экрана
 Sign-in options	Варианты входа
+Smart shelf	Умная полка
 Snow	Снег
 Solid when closed	Непрозрачный в закрытом виде
 Some files are still in use: {}	Некоторые файлы еще используются: {}
@@ -494,12 +525,13 @@ Sort lines	Сортировать строки
 Sound	Звук
 Sound output	Вывод звука
 Space	Космос
+Sparkle	Искры
 Speakers	Динамики
 Start	Пуск
 Start settings	Параметры меню «Пуск»
 Start with Windows	Запускать вместе с Windows
 Startup apps	Автозагрузка
-Startup, updates and where the island shows	Запуск, обновления и где показывается остров
+Startup, updates and language	Запуск, обновления и язык
 Sticky keys	Залипание клавиш
 Sticky keys aren't available	Залипание клавиш недоступно
 Still for	В покое
@@ -508,6 +540,7 @@ Storage	Память
 Stretch	Растянуть
 Sunset	Закат
 Synced lyrics	Синхронизированный текст
+Tab changes	Tab — переключить
 Tabs	Вкладки
 Take it away	Убрать
 Task Manager	Диспетчер задач
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Эт
 That picture couldn't be written	Не удалось записать изображение
 That time is over	Это время уже прошло
 The Apps tab is full: take one away to add another.	Вкладка «Приложения» заполнена: уберите одно, чтобы добавить другое.
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	Приложения, которые запускает вкладка «Приложения» острова
 The bar above Windows' taskbar: what you copied, meters and clocks	Панель над панелью задач: скопированное, датчики и часы
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
@@ -541,9 +575,9 @@ The copied items always have one	У скопированного она есть
 The last ones show here	Здесь показываются последние
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The newest copies; the clipboard window has them all	Последние копии; в окне буфера обмена — все
+The notch at the top: its look, size and behaviour	Вырез сверху: вид, размер и поведение
 The one playing	Тот, что играет
 The picture service didn't answer	Сервис изображений не ответил
-The shelf bar	Панель-полка
 The shelf is full	Полка заполнена
 The update could not be unpacked	Не удалось распаковать обновление
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
@@ -553,7 +587,6 @@ The weather service didn't answer	Сервис погоды не ответил
 The window couldn't be opened.	Не удалось открыть окно.
 Their copies stay out of the history	Их копии не попадают в журнал
 Theme	Тема
-Theme, shape and size of the island	Тема, форма и размер острова
 Themes	Темы
 Then go to another folder or app and drag them out again	Затем перейдите в другую папку или приложение и перетащите их туда
 There is no room for the pictures	Недостаточно места для изображений
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	Файл поврежден (имен: {})
 This is Totthodhara {}	Это Totthodhara {}
 This is the newest	Это последняя версия
 This key shows your screens small: click where the pointer should go	Клавиша показывает экраны в миниатюре: щёлкните, куда переместить указатель
-This key turns circles where you click on and off	Клавиша включает и выключает круги в местах щелчков
 This key turns lines through the pointer on and off	Клавиша включает и выключает линии через указатель
+This key turns marks where you click on and off	Эта клавиша включает и выключает отметки щелчков
 This needs Microsoft Office or LibreOffice	Для этого нужен Microsoft Office или LibreOffice
 Thunderstorm	Гроза
+Time on the island	Время на острове
 Time zones	Часовые пояса
 Time's up	Время вышло
 Timer	Таймер
@@ -601,6 +635,7 @@ Totthodhara on GitHub	Totthodhara на GitHub
 Touchpad	Сенсорная панель
 Town or city	Город или населенный пункт
 Transform and paste	Преобразовать и вставить
+Transparent	Прозрачная
 Trim spaces	Убрать пробелы
 Troubleshoot	Устранение неполадок
 Try again	Повторить
@@ -641,8 +676,10 @@ Volume per app	Громкость приложений
 Wait for this one first	Сначала дождитесь завершения этого
 Wallpaper	Обои
 Wallpapers	Обои
+Waves	Волны
 Weather	Погода
 Website	Сайт
+What a marked click looks like	Как выглядит отмеченный щелчок
 What drops down from the island	Что выпадает из острова
 What the closed island shows	Что показывает закрытый остров
 What you copy, kept for later	Скопированное, сохраненное на потом
@@ -728,6 +765,7 @@ under 1 min	менее 1 мин
 {} is ready	Версия {} готова
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} занято другим приложением. Выберите другие клавиши в Настройках, Мышь.
 {} is taken by another app. Pick other keys in Settings, Tabs.	Сочетание {} занято другим приложением. Выберите другие клавиши в Параметрах, раздел «Вкладки».
+{} items: drag them out	Элементов: {} — перетащите наружу
 {} min	{} мин
 {} more, scroll here	Еще {}, прокрутите
 {} on the shelf	На полке: {}

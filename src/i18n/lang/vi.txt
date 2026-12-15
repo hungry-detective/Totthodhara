@@ -10,7 +10,9 @@
 0 min	0 phút
 1 event	1 sự kiện
 7 days	7 ngày
+A longer message is cut after these	Tin nhắn dài hơn sẽ bị cắt sau số dòng này
 A note before events	Nhắc nhở trước sự kiện
+A thin line until you point at it, like the island; windows reach the taskbar	Một đường mảnh cho đến khi bạn trỏ vào, như đảo; cửa sổ chạm tới thanh tác vụ
 A video or picture behind the desktop icons	Video hoặc ảnh phía sau biểu tượng màn hình
 A video's sound	Âm thanh của video
 About this PC	Giới thiệu
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	Anime
 Any app on this PC, a program you pick, or a website	Bất kỳ ứng dụng nào trên PC, chương trình bạn chọn hoặc trang web
 App	Ứng dụng
-Appearance	Giao diện
 Apps	Ứng dụng
 Apps listed in the Task Manager tab	Ứng dụng hiển thị trong tab Trình quản lý tác vụ
 Apps not kept	Ứng dụng không lưu
 Apps show up here once they play something.	Ứng dụng sẽ hiện ở đây khi phát gì đó.
 Apps, Windows settings and your files, by name	Ứng dụng, cài đặt Windows và tệp của bạn, theo tên
+Apps, folders, files and settings, from one key	Ứng dụng, thư mục, tệp và cài đặt chỉ bằng một phím
 Area	Vùng
+As wide as the closed island	Rộng bằng đảo khi đóng
 Auto	Tự động
 Automatic	Tự động
 Background	Nền
 Before it hides when still	Trước khi ẩn khi đứng yên
-Behaviour	Hành vi
 Black	Đen
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth & thiết bị
@@ -53,6 +55,7 @@ Brightness	Độ sáng
 Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
 Browse…	Duyệt…
 Built-in screen	Màn hình tích hợp
+Burst	Bùng nổ
 Busy	Bận
 CPU	CPU
 Calendar	Lịch
@@ -78,8 +81,10 @@ Clear history	Xóa lịch sử
 Clear sky	Trời quang
 Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
+Click animation	Hiệu ứng nhấp
 Click to add	Nhấp để thêm
 Clicking an item also pastes it where you were typing	Nhấp vào một mục cũng sẽ dán nó vào nơi bạn đang gõ
+Clip Bar	Clip Bar
 Clipboard	Bảng nhớ tạm
 Clipboard history	Lịch sử bảng nhớ tạm
 Clipboard history, screenshots and wallpapers	Lịch sử bảng nhớ tạm, ảnh chụp màn hình và hình nền
@@ -92,12 +97,13 @@ Close all windows	Đóng tất cả cửa sổ
 Close window	Đóng cửa sổ
 Closed corners	Góc khi đóng
 Closed height	Chiều cao khi đóng
+Closed line sits	Vị trí đường kẻ khi đóng
 Closed width	Chiều rộng khi đóng
 Closing…	Đang đóng…
 Cloudy	Nhiều mây
 Color filters	Bộ lọc màu
 Colors	Màu sắc
-Colours of the island	Màu sắc của island
+Colours of the island and the Clip Bar	Màu của đảo và Clip Bar
 Connect	Kết nối
 Connected	Đã kết nối
 Connected, secured	Đã kết nối, có bảo mật
@@ -105,6 +111,7 @@ Convert	Chuyển đổi
 Convert files	Chuyển đổi tệp
 Converted	Đã chuyển đổi
 Copied, and kept in the Tools tab	Đã sao chép và lưu trong tab Công cụ
+Copies it shows	Số bản sao hiển thị
 Copies line up	Căn các bản sao
 Copy	Sao chép
 Copy screenshots	Sao chép ảnh chụp màn hình
@@ -136,16 +143,20 @@ Delete it?	Xóa mục này?
 Delete settings and history too	Xóa cả cài đặt và lịch sử
 Disconnect	Ngắt kết nối
 Display	Hiển thị
+Dot	Chấm
 Download and upload, every second	Tải xuống và tải lên, mỗi giây
 Drag all	Kéo tất cả
 Drag files, pictures or text and a place to drop them shows above the bar	Kéo tệp, ảnh hoặc văn bản và chỗ thả sẽ hiện phía trên thanh
+Drag it out	Kéo ra ngoài
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
 Drive {}	Ổ đĩa {}
 Drives	Ổ đĩa
 Drizzle	Mưa phùn
 Drop files here	Thả tệp vào đây
+Drop files or text on it; drag them all out later in one go	Thả tệp hoặc văn bản lên; sau đó kéo tất cả ra một lần
 Drop here	Thả vào đây
 Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
+Drop shelf	Kệ thả
 Drop zone while dragging	Vùng thả khi kéo
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
@@ -160,19 +171,24 @@ Extend	Mở rộng
 Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
 File shelf	Ngăn tệp
 Files	Tệp
+Files from Everything	Tệp từ Everything
 Fill	Lấp đầy
 Find an app	Tìm ứng dụng
+Find files faster with Everything: click to install it	Tìm tệp nhanh hơn với Everything: bấm để cài đặt
+Find files faster with Everything: click to start it	Tìm tệp nhanh hơn với Everything: bấm để khởi động
 Find the pointer	Tìm con trỏ
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
 Find, mark and move the pointer	Tìm, đánh dấu và di chuyển con trỏ
 Fit	Vừa khít
 Floating	Nổi
 Floating shape only	Chỉ dạng nổi
+Floating window	Cửa sổ nổi
 Fog	Sương mù
 Folder	Thư mục
 Folder with 1 item	Thư mục có 1 mục
 Folder with 10,000 items or more	Thư mục có từ 10.000 mục trở lên
 Folder with {} items	Thư mục có {} mục
+Folders	Thư mục
 Follow mouse	Theo chuột
 Fonts	Phông chữ
 For the weather in the Widgets tab	Cho thời tiết trong tab Tiện ích
@@ -181,13 +197,16 @@ Forest	Rừng
 Format JSON	Định dạng JSON
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
+Free, from voidtools; installed by winget, Windows' own installer	Miễn phí, của voidtools; cài bằng winget, trình cài đặt của Windows
 From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
 GPU	GPU
 Game Mode	Chế độ trò chơi
 Games and videos get the whole screen	Trò chơi và video chiếm toàn màn hình
 Gap from top	Khoảng cách từ trên
 General	Chung
+Get Everything	Tải Everything
 Get LibreOffice	Tải LibreOffice
+Getting Everything…	Đang tải Everything…
 Getting today's pictures…	Đang lấy ảnh hôm nay…
 Ghibli	Ghibli
 GitHub couldn't be asked	Không thể hỏi GitHub
@@ -204,13 +223,14 @@ Hide in fullscreen	Ẩn khi toàn màn hình
 Hide the pointer	Ẩn con trỏ
 Hold it down and drag	Giữ và kéo
 How busy the PC is; drag it anywhere on the bar	Mức bận của PC; kéo đến bất kỳ đâu trên thanh
+How long a new notification stays	Thông báo mới hiển thị trong bao lâu
 How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
 How long volume, caps lock… popups stay	Thời gian hiện các popup âm lượng, caps lock…
-How quickly the island opens and closes	Tốc độ island mở và đóng
 How tall the bar is	Độ cao của thanh
 How thick the line is over maximised windows	Độ dày của đường kẻ trên các cửa sổ phóng to
 Images	Ảnh
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Trong Explorer và trên màn hình nền; phím mũi tên để chuyển tiếp, Space hoặc Esc để đóng
+In the middle of the screen, like a launcher; off opens it in the island	Ở giữa màn hình, như trình khởi chạy; tắt thì mở trong đảo
 In {} days	Sau {} ngày
 Install	Cài đặt
 Install and restart	Cài đặt và khởi động lại
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	Đang cài đ�
 Installing…	Đang cài đặt…
 Into Word it needs Office or LibreOffice	Để chuyển sang Word cần có Office hoặc LibreOffice
 Into another format	Sang định dạng khác
+Island	Đảo
 Island in the music's colour	Island theo màu của bản nhạc
 It comes back as soon as the mouse moves	Hiện lại ngay khi chuột di chuyển
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice không thể chuyển đổi 
 LibreOffice isn't there any more	LibreOffice không còn ở đó nữa
 LibreOffice took too long	LibreOffice mất quá nhiều thời gian
 Light	Sáng
+Lines on the island	Số dòng trên đảo
 Links	Liên kết
 Live captions	Phụ đề trực tiếp
 Live wallpaper	Hình nền động
@@ -293,6 +315,8 @@ Mostly clear	Phần lớn trời quang
 Mouse	Chuột
 Mouse jump	Nhảy chuột
 Move	Di chuyển
+Move files when dragged out	Di chuyển tệp khi kéo ra
+Much faster when Everything (voidtools) runs; else Windows' own index	Nhanh hơn nhiều khi Everything (voidtools) chạy; nếu không thì dùng chỉ mục Windows
 Multitasking	Đa nhiệm
 Music	Nhạc
 Music buttons on the closed island	Nút nhạc trên đảo khi đóng
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
 No app has that name.	Không có ứng dụng nào có tên đó.
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
+No glass and no pills; copied items get an outline	Không kính, không viên; mục đã sao chép có viền
 No lyrics for this track	Không có lời cho bài hát này
 No matches	Không có kết quả khớp
 No more apps found on this PC.	Không tìm thấy thêm ứng dụng trên PC này.
@@ -390,8 +415,9 @@ Open height	Chiều cao khi mở
 Open network	Mạng mở
 Open width	Chiều rộng khi mở
 Open {}	Mở {}
-Opens the Search tab from any app	Mở tab Tìm kiếm từ mọi ứng dụng
+Opens Search from any app	Mở Tìm kiếm từ bất kỳ ứng dụng nào
 Or drag it from one to the other	Hoặc kéo từ chỗ này sang chỗ kia
+Otherwise they are copied; the shelf itself never moves or deletes anything	Nếu không thì được sao chép; kệ không bao giờ tự di chuyển hay xóa gì
 Out at one edge, in at the other	Ra ở một cạnh, vào ở cạnh kia
 Over maximised windows	Trên cửa sổ phóng to
 PC screen only	Chỉ màn hình PC
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể x
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
 Restart	Khởi động lại
 Right	Phải
+Ripple	Gợn sóng
 Rose	Hồng
 Rounded ends	Bo tròn hai đầu
+Running	Đang chạy
 Same as Windows	Giống Windows
 Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
@@ -472,8 +500,9 @@ Setting up	Đang thiết lập
 Settings	Cài đặt
 Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
 Settings error	Lỗi cài đặt
+Shake the mouse while dragging: a shelf comes to hold it	Lắc chuột khi kéo: một chiếc kệ hiện ra để giữ
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Lắc chuột: các bản sao mới nhất hiện cạnh con trỏ văn bản hoặc con trỏ chuột, thay cho thanh
 Shape	Hình dạng
-Shelf bar	Thanh kệ
 Show Windows taskbar	Hiện thanh tác vụ Windows
 Show Windows' taskbar	Hiện thanh tác vụ của Windows
 Show desktop	Hiện màn hình nền
@@ -481,11 +510,13 @@ Show hidden icons	Hiện biểu tượng ẩn
 Show it	Hiện nó
 Show notch	Hiện notch
 Show notifications	Hiện thông báo
-Show the shelf bar	Hiện thanh kệ
+Show the Clip Bar	Hiện Clip Bar
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
+Side of the screen	Cạnh màn hình
 Sign-in options	Tùy chọn đăng nhập
+Smart shelf	Kệ thông minh
 Snow	Tuyết
 Solid when closed	Đặc khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
@@ -494,12 +525,13 @@ Sort lines	Sắp xếp dòng
 Sound	Âm thanh
 Sound output	Đầu ra âm thanh
 Space	Vũ trụ
+Sparkle	Lấp lánh
 Speakers	Loa
 Start	Bắt đầu
 Start settings	Cài đặt Bắt đầu
 Start with Windows	Chạy cùng Windows
 Startup apps	Ứng dụng khởi động
-Startup, updates and where the island shows	Khởi động, cập nhật và nơi island hiển thị
+Startup, updates and language	Khởi động, cập nhật và ngôn ngữ
 Sticky keys	Phím cố định
 Sticky keys aren't available	Phím cố định không khả dụng
 Still for	Đứng yên trong
@@ -508,6 +540,7 @@ Storage	Lưu trữ
 Stretch	Kéo giãn
 Sunset	Hoàng hôn
 Synced lyrics	Lời bài hát đồng bộ
+Tab changes	Tab để chuyển
 Tabs	Tab
 Take it away	Bỏ đi
 Task Manager	Trình quản lý tác vụ
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Liê
 That picture couldn't be written	Không thể ghi ảnh đó
 That time is over	Thời điểm đó đã qua
 The Apps tab is full: take one away to add another.	Thẻ Ứng dụng đã đầy: bỏ một cái để thêm cái khác.
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	Các ứng dụng mà thẻ Ứng dụng của đảo mở
 The bar above Windows' taskbar: what you copied, meters and clocks	Thanh phía trên thanh tác vụ: những gì bạn đã sao chép, đồng hồ đo và đồng hồ
 The clipboard has no link or program path.	Bộ nhớ tạm không có liên kết hay đường dẫn chương trình.
@@ -541,9 +575,9 @@ The copied items always have one	Các mục đã sao chép luôn có
 The last ones show here	Những mục gần nhất hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The newest copies; the clipboard window has them all	Các bản sao mới nhất; cửa sổ bảng tạm có tất cả
+The notch at the top: its look, size and behaviour	Phần tai thỏ phía trên: giao diện, kích thước và hành vi
 The one playing	Cái đang phát
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
-The shelf bar	Thanh kệ
 The shelf is full	Ngăn tệp đã đầy
 The update could not be unpacked	Không thể giải nén bản cập nhật
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
@@ -553,7 +587,6 @@ The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 The window couldn't be opened.	Không thể mở cửa sổ.
 Their copies stay out of the history	Bản sao của chúng không vào lịch sử
 Theme	Chủ đề
-Theme, shape and size of the island	Chủ đề, hình dạng và kích thước của island
 Themes	Chủ đề
 Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 There is no room for the pictures	Không đủ chỗ cho các ảnh
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	Tệp này không đầy đủ ({} tên)
 This is Totthodhara {}	Đây là Totthodhara {}
 This is the newest	Đây là bản mới nhất
 This key shows your screens small: click where the pointer should go	Phím này hiện màn hình thu nhỏ: nhấp vào nơi con trỏ cần đến
-This key turns circles where you click on and off	Phím này bật/tắt vòng tròn nơi bạn nhấp
 This key turns lines through the pointer on and off	Phím này bật/tắt đường kẻ qua con trỏ
+This key turns marks where you click on and off	Phím này bật tắt dấu nhấp chuột
 This needs Microsoft Office or LibreOffice	Cần có Microsoft Office hoặc LibreOffice
 Thunderstorm	Dông
+Time on the island	Thời gian trên đảo
 Time zones	Múi giờ
 Time's up	Hết giờ
 Timer	Hẹn giờ
@@ -601,6 +635,7 @@ Totthodhara on GitHub	Totthodhara trên GitHub
 Touchpad	Bàn di chuột
 Town or city	Thị trấn hoặc thành phố
 Transform and paste	Chuyển đổi và dán
+Transparent	Trong suốt
 Trim spaces	Cắt khoảng trắng
 Troubleshoot	Khắc phục sự cố
 Try again	Thử lại
@@ -641,8 +676,10 @@ Volume per app	Âm lượng theo ứng dụng
 Wait for this one first	Hãy đợi mục này xong trước
 Wallpaper	Hình nền
 Wallpapers	Hình nền
+Waves	Sóng
 Weather	Thời tiết
 Website	Trang web
+What a marked click looks like	Cách hiển thị một lần nhấp được đánh dấu
 What drops down from the island	Những gì trượt xuống từ island
 What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
@@ -728,6 +765,7 @@ under 1 min	dưới 1 phút
 {} is ready	{} đã sẵn sàng
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} đang được ứng dụng khác dùng. Chọn phím khác trong Cài đặt, Chuột.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} đang được ứng dụng khác sử dụng. Hãy chọn phím khác trong Cài đặt, Tab.
+{} items: drag them out	{} mục: kéo ra ngoài
 {} min	{} phút
 {} more, scroll here	{} mục nữa, cuộn ở đây
 {} on the shelf	{} trên ngăn tệp

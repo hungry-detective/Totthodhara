@@ -10,7 +10,9 @@
 0 min	0 Min.
 1 event	1 Termin
 7 days	7 Tage
+A longer message is cut after these	Eine längere Nachricht wird danach gekürzt
 A note before events	Hinweis vor Terminen
+A thin line until you point at it, like the island; windows reach the taskbar	Eine dünne Linie, bis Sie darauf zeigen, wie die Insel; Fenster reichen bis zur Taskleiste
 A video or picture behind the desktop icons	Ein Video oder Bild hinter den Desktopsymbolen
 A video's sound	Der Ton eines Videos
 About this PC	Info
@@ -31,18 +33,18 @@ Alt+Space	Alt+Leertaste
 Anime	Anime
 Any app on this PC, a program you pick, or a website	Jede App auf diesem PC, ein gewähltes Programm oder eine Website
 App	App
-Appearance	Darstellung
 Apps	Apps
 Apps listed in the Task Manager tab	Apps im Tab „Task-Manager“
 Apps not kept	Nicht gespeicherte Apps
 Apps show up here once they play something.	Apps erscheinen hier, sobald sie etwas abspielen.
 Apps, Windows settings and your files, by name	Apps, Windows-Einstellungen und Ihre Dateien nach Namen
+Apps, folders, files and settings, from one key	Apps, Ordner, Dateien und Einstellungen mit einer Taste
 Area	Bereich
+As wide as the closed island	So breit wie die geschlossene Insel
 Auto	Auto
 Automatic	Automatisch
 Background	Hintergrund
 Before it hides when still	Bevor er sich im Stillstand ausblendet
-Behaviour	Verhalten
 Black	Schwarz
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth und Geräte
@@ -53,6 +55,7 @@ Brightness	Helligkeit
 Brightness can't be changed on this screen	Helligkeit ist auf diesem Bildschirm nicht änderbar
 Browse…	Durchsuchen…
 Built-in screen	Integrierter Bildschirm
+Burst	Explosion
 Busy	Gebucht
 CPU	CPU
 Calendar	Kalender
@@ -78,8 +81,10 @@ Clear history	Verlauf löschen
 Clear sky	Klar
 Clear unpinned?	Nicht angeheftete löschen?
 Clear?	Löschen?
+Click animation	Klick-Animation
 Click to add	Zum Hinzufügen klicken
 Clicking an item also pastes it where you were typing	Ein Klick auf ein Element fügt es auch dort ein, wo Sie geschrieben haben
+Clip Bar	Clip Bar
 Clipboard	Zwischenablage
 Clipboard history	Zwischenablageverlauf
 Clipboard history, screenshots and wallpapers	Zwischenablageverlauf, Screenshots und Hintergründe
@@ -92,12 +97,13 @@ Close all windows	Alle Fenster schließen
 Close window	Fenster schließen
 Closed corners	Ecken (geschlossen)
 Closed height	Höhe (geschlossen)
+Closed line sits	Die geschlossene Linie sitzt
 Closed width	Breite (geschlossen)
 Closing…	Wird geschlossen…
 Cloudy	Bewölkt
 Color filters	Farbfilter
 Colors	Farben
-Colours of the island	Farben der Insel
+Colours of the island and the Clip Bar	Farben der Insel und der Clip Bar
 Connect	Verbinden
 Connected	Verbunden
 Connected, secured	Verbunden, gesichert
@@ -105,6 +111,7 @@ Convert	Konvertieren
 Convert files	Dateien konvertieren
 Converted	Konvertiert
 Copied, and kept in the Tools tab	Kopiert und im Tab „Tools“ gespeichert
+Copies it shows	Gezeigte Kopien
 Copies line up	Kopien ausrichten
 Copy	Kopieren
 Copy screenshots	Screenshots kopieren
@@ -136,16 +143,20 @@ Delete it?	Löschen?
 Delete settings and history too	Auch Einstellungen und Verlauf löschen
 Disconnect	Trennen
 Display	Bildschirm
+Dot	Punkt
 Download and upload, every second	Download und Upload, jede Sekunde
 Drag all	Alle ziehen
 Drag files, pictures or text and a place to drop them shows above the bar	Ziehen Sie Dateien, Bilder oder Text, und über der Leiste erscheint ein Ablageort
+Drag it out	Herausziehen
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bereich aufziehen oder Fenster anklicken  ·  Eingabe nimmt alles  ·  Esc
 Drive {}	Laufwerk {}
 Drives	Laufwerke
 Drizzle	Nieselregen
 Drop files here	Dateien hier ablegen
+Drop files or text on it; drag them all out later in one go	Dateien oder Text darauf ablegen; später alles auf einmal herausziehen
 Drop here	Hier ablegen
 Drop pictures, videos or documents here	Bilder, Videos oder Dokumente hier ablegen
+Drop shelf	Ablageregal
 Drop zone while dragging	Ablagefläche beim Ziehen
 Duplicate	Duplizieren
 Dynamic Island and dock	Dynamic Island und Dock
@@ -160,19 +171,24 @@ Extend	Erweitern
 Fetched from LRCLIB using only the song title and artist	Von LRCLIB, nur anhand von Titel und Interpret
 File shelf	Dateiablage
 Files	Dateien
+Files from Everything	Dateien aus Everything
 Fill	Füllen
 Find an app	Eine App finden
+Find files faster with Everything: click to install it	Dateien schneller finden mit Everything: zum Installieren klicken
+Find files faster with Everything: click to start it	Dateien schneller finden mit Everything: zum Starten klicken
 Find the pointer	Mauszeiger finden
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
 Find, mark and move the pointer	Mauszeiger finden, markieren und bewegen
 Fit	Anpassen
 Floating	Schwebend
 Floating shape only	Nur schwebende Form
+Floating window	Schwebendes Fenster
 Fog	Nebel
 Folder	Ordner
 Folder with 1 item	Ordner mit 1 Element
 Folder with 10,000 items or more	Ordner mit 10.000 oder mehr Elementen
 Folder with {} items	Ordner mit {} Elementen
+Folders	Ordner
 Follow mouse	Maus folgen
 Fonts	Schriftarten
 For the weather in the Widgets tab	Für das Wetter im Tab „Widgets“
@@ -181,13 +197,16 @@ Forest	Wald
 Format JSON	JSON formatieren
 Found 1 event in {} ✓	1 Termin in {} gefunden ✓
 Found {} events in {} ✓	{} Termine in {} gefunden ✓
+Free, from voidtools; installed by winget, Windows' own installer	Kostenlos, von voidtools; installiert mit winget, dem Installationsprogramm von Windows
 From the section you switch "Daily" on for in the Wallpapers tab	Aus dem Bereich, für den Sie im Tab „Hintergründe“ „Täglich“ aktivieren
 GPU	GPU
 Game Mode	Spielmodus
 Games and videos get the whole screen	Spiele und Videos nutzen den ganzen Bildschirm
 Gap from top	Abstand oben
 General	Allgemein
+Get Everything	Everything holen
 Get LibreOffice	LibreOffice herunterladen
+Getting Everything…	Everything wird geholt…
 Getting today's pictures…	Bilder von heute werden geladen…
 Ghibli	Ghibli
 GitHub couldn't be asked	GitHub ist nicht erreichbar
@@ -204,13 +223,14 @@ Hide in fullscreen	Im Vollbild ausblenden
 Hide the pointer	Mauszeiger ausblenden
 Hold it down and drag	Gedrückt halten und ziehen
 How busy the PC is; drag it anywhere on the bar	Wie ausgelastet der PC ist; überallhin auf der Leiste ziehbar
+How long a new notification stays	Wie lange eine neue Mitteilung bleibt
 How long the pointer rests before it opens	Verweildauer des Zeigers vor dem Öffnen
 How long volume, caps lock… popups stay	Anzeigedauer der Popups (Lautstärke, Feststelltaste…)
-How quickly the island opens and closes	Wie schnell die Insel öffnet und schließt
 How tall the bar is	Wie hoch die Leiste ist
 How thick the line is over maximised windows	Dicke der Linie über maximierten Fenstern
 Images	Bilder
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Im Explorer und auf dem Desktop; Pfeiltasten blättern, Leertaste oder Esc schließt
+In the middle of the screen, like a launcher; off opens it in the island	In der Bildschirmmitte, wie ein Launcher; aus öffnet es in der Insel
 In {} days	In {} Tagen
 Install	Installieren
 Install and restart	Installieren und neu starten
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	Installation l
 Installing…	Wird installiert…
 Into Word it needs Office or LibreOffice	Für Word ist Office oder LibreOffice nötig
 Into another format	In ein anderes Format
+Island	Insel
 Island in the music's colour	Insel in der Farbe der Musik
 It comes back as soon as the mouse moves	Er kommt zurück, sobald sich die Maus bewegt
 It couldn't be put in that folder: {}	Konnte nicht in diesen Ordner gelegt werden: {}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice konnte die Datei nicht konver
 LibreOffice isn't there any more	LibreOffice ist nicht mehr vorhanden
 LibreOffice took too long	LibreOffice hat zu lange gebraucht
 Light	Hell
+Lines on the island	Zeilen auf der Insel
 Links	Links
 Live captions	Liveuntertitel
 Live wallpaper	Live-Hintergrund
@@ -293,6 +315,8 @@ Mostly clear	Überwiegend klar
 Mouse	Maus
 Mouse jump	Mauszeiger springen
 Move	Verschieben
+Move files when dragged out	Dateien beim Herausziehen verschieben
+Much faster when Everything (voidtools) runs; else Windows' own index	Viel schneller, wenn Everything (voidtools) läuft; sonst der Windows-Index
 Multitasking	Multitasking
 Music	Musik
 Music buttons on the closed island	Musiktasten auf der geschlossenen Insel
@@ -320,6 +344,7 @@ No Wi-Fi adapter	Kein WLAN-Adapter
 No app has that name.	Keine App hat diesen Namen.
 No app is playing sound	Keine App gibt Ton aus
 No app matches	Keine App passt
+No glass and no pills; copied items get an outline	Kein Glas und keine Pillen; kopierte Elemente bekommen einen Rahmen
 No lyrics for this track	Kein Songtext für diesen Titel
 No matches	Keine Treffer
 No more apps found on this PC.	Keine weiteren Apps auf diesem PC gefunden.
@@ -390,8 +415,9 @@ Open height	Höhe (offen)
 Open network	Offenes Netzwerk
 Open width	Breite (offen)
 Open {}	{} öffnen
-Opens the Search tab from any app	Öffnet den Tab „Suche“ aus jeder App
+Opens Search from any app	Öffnet die Suche aus jeder App
 Or drag it from one to the other	Oder ziehen Sie sie von einem zum anderen
+Otherwise they are copied; the shelf itself never moves or deletes anything	Sonst werden sie kopiert; das Regal selbst verschiebt oder löscht nie etwas
 Out at one edge, in at the other	An einem Rand hinaus, am anderen herein
 Over maximised windows	Über maximierten Fenstern
 PC screen only	Nur PC-Bildschirm
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	Wird entfernt. Windows fragt ev
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. Totthodhara startet mit Windows; das und alles andere finden Sie in den Einstellungen.
 Restart	Neu starten
 Right	Rechts
+Ripple	Welle
 Rose	Rosé
 Rounded ends	Abgerundete Enden
+Running	Läuft
 Same as Windows	Wie Windows
 Saved as {}	Gespeichert als {}
 Saved just now	Gerade gespeichert
@@ -472,8 +500,9 @@ Setting up	Wird eingerichtet
 Settings	Einstellungen
 Settings and clipboard history live here	Hier liegen Einstellungen und Zwischenablageverlauf
 Settings error	Einstellungsfehler
+Shake the mouse while dragging: a shelf comes to hold it	Maus beim Ziehen schütteln: ein Regal nimmt es auf
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Maus schütteln: die neuesten Kopien erscheinen an der Schreibmarke oder am Mauszeiger, statt der Leiste
 Shape	Form
-Shelf bar	Regalleiste
 Show Windows taskbar	Windows-Taskleiste anzeigen
 Show Windows' taskbar	Windows-Taskleiste anzeigen
 Show desktop	Desktop anzeigen
@@ -481,11 +510,13 @@ Show hidden icons	Ausgeblendete Symbole anzeigen
 Show it	Anzeigen
 Show notch	Notch anzeigen
 Show notifications	Benachrichtigungen anzeigen
-Show the shelf bar	Regalleiste zeigen
+Show the Clip Bar	Clip Bar anzeigen
 Show tray icon	Tray-Symbol anzeigen
 Showers	Schauer
 Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, damit sie keine Tabs verdeckt
+Side of the screen	Bildschirmseite
 Sign-in options	Anmeldeoptionen
+Smart shelf	Smartes Regal
 Snow	Schnee
 Solid when closed	Deckend, wenn geschlossen
 Some files are still in use: {}	Einige Dateien werden noch verwendet: {}
@@ -494,12 +525,13 @@ Sort lines	Zeilen sortieren
 Sound	Sound
 Sound output	Audioausgabe
 Space	Weltraum
+Sparkle	Funkeln
 Speakers	Lautsprecher
 Start	Start
 Start settings	Starteinstellungen
 Start with Windows	Mit Windows starten
 Startup apps	Autostart-Apps
-Startup, updates and where the island shows	Autostart, Updates und Anzeigeort der Insel
+Startup, updates and language	Start, Updates und Sprache
 Sticky keys	Einrastfunktion
 Sticky keys aren't available	Einrastfunktion nicht verfügbar
 Still for	Still seit
@@ -508,6 +540,7 @@ Storage	Speicher
 Stretch	Strecken
 Sunset	Abendrot
 Synced lyrics	Synchronisierte Songtexte
+Tab changes	Tab wechselt
 Tabs	Tabs
 Take it away	Entfernen
 Task Manager	Task-Manager
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Dies
 That picture couldn't be written	Das Bild konnte nicht geschrieben werden
 That time is over	Diese Zeit ist vorbei
 The Apps tab is full: take one away to add another.	Der Apps-Tab ist voll: Entfernen Sie eine, um eine andere hinzuzufügen.
+The Clip Bar	Die Clip Bar
 The apps the island's Apps tab starts	Die Apps, die der Apps-Tab der Insel startet
 The bar above Windows' taskbar: what you copied, meters and clocks	Die Leiste über der Taskleiste: Kopiertes, Anzeigen und Uhren
 The clipboard has no link or program path.	Die Zwischenablage enthält keinen Link und keinen Programmpfad.
@@ -541,9 +575,9 @@ The copied items always have one	Die kopierten Einträge haben immer einen
 The last ones show here	Die letzten erscheinen hier
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
 The newest copies; the clipboard window has them all	Die neuesten Kopien; das Zwischenablage-Fenster hat alle
+The notch at the top: its look, size and behaviour	Die Notch oben: Aussehen, Größe und Verhalten
 The one playing	Der gerade spielt
 The picture service didn't answer	Der Bilderdienst antwortet nicht
-The shelf bar	Die Regalleiste
 The shelf is full	Die Ablage ist voll
 The update could not be unpacked	Das Update konnte nicht entpackt werden
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
@@ -553,7 +587,6 @@ The weather service didn't answer	Der Wetterdienst antwortet nicht
 The window couldn't be opened.	Das Fenster konnte nicht geöffnet werden.
 Their copies stay out of the history	Ihre Kopien bleiben aus dem Verlauf
 Theme	Design
-Theme, shape and size of the island	Design, Form und Größe der Insel
 Themes	Designs
 Then go to another folder or app and drag them out again	Dann in einen anderen Ordner oder eine App wechseln und sie wieder herausziehen
 There is no room for the pictures	Kein Platz für die Bilder
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	Diese Datei ist unvollständig ({} Namen)
 This is Totthodhara {}	Das ist Totthodhara {}
 This is the newest	Das ist die neueste Version
 This key shows your screens small: click where the pointer should go	Diese Taste zeigt deine Bildschirme klein: klicke, wohin der Zeiger soll
-This key turns circles where you click on and off	Diese Taste schaltet Kreise an Klickstellen ein und aus
 This key turns lines through the pointer on and off	Diese Taste schaltet Linien durch den Zeiger ein und aus
+This key turns marks where you click on and off	Diese Taste schaltet Markierungen beim Klicken ein und aus
 This needs Microsoft Office or LibreOffice	Dafür ist Microsoft Office oder LibreOffice nötig
 Thunderstorm	Gewitter
+Time on the island	Zeit auf der Insel
 Time zones	Zeitzonen
 Time's up	Zeit abgelaufen
 Timer	Timer
@@ -601,6 +635,7 @@ Totthodhara on GitHub	Totthodhara auf GitHub
 Touchpad	Touchpad
 Town or city	Ort oder Stadt
 Transform and paste	Umwandeln und einfügen
+Transparent	Transparent
 Trim spaces	Leerzeichen entfernen
 Troubleshoot	Problembehandlung
 Try again	Erneut versuchen
@@ -641,8 +676,10 @@ Volume per app	Lautstärke pro App
 Wait for this one first	Erst diesen Vorgang abwarten
 Wallpaper	Hintergrund
 Wallpapers	Hintergründe
+Waves	Wellen
 Weather	Wetter
 Website	Website
+What a marked click looks like	Wie ein markierter Klick aussieht
 What drops down from the island	Was aus der Insel herunterklappt
 What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
@@ -728,6 +765,7 @@ under 1 min	unter 1 Min.
 {} is ready	{} ist bereit
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} wird von einer anderen App verwendet. Wähle andere Tasten unter Einstellungen, Maus.
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} wird von einer anderen App verwendet. Wählen Sie andere Tasten unter Einstellungen, Tabs.
+{} items: drag them out	{} Elemente: herausziehen
 {} min	{} Min.
 {} more, scroll here	{} weitere, hier scrollen
 {} on the shelf	{} in der Ablage

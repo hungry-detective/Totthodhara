@@ -10,7 +10,9 @@
 0 min	0 分钟
 1 event	1 个日程
 7 days	7 天
+A longer message is cut after these	更长的消息会在此后截断
 A note before events	日程前提醒
+A thin line until you point at it, like the island; windows reach the taskbar	指向前只是一条细线，就像灵动岛；窗口可延伸到任务栏
 A video or picture behind the desktop icons	桌面图标后面的视频或图片
 A video's sound	视频的声音
 About this PC	系统信息
@@ -31,18 +33,18 @@ Alt+Space	Alt+Space
 Anime	动漫
 Any app on this PC, a program you pick, or a website	此电脑上的任意应用、你选的程序或网站
 App	应用
-Appearance	外观
 Apps	应用
 Apps listed in the Task Manager tab	任务管理器标签页中显示的应用数
 Apps not kept	不保留的应用
 Apps show up here once they play something.	应用播放内容后会显示在这里。
 Apps, Windows settings and your files, by name	按名称查找应用、Windows 设置和文件
+Apps, folders, files and settings, from one key	一个键找到应用、文件夹、文件和设置
 Area	区域
+As wide as the closed island	与收起的灵动岛同宽
 Auto	自动
 Automatic	自动
 Background	背景
 Before it hides when still	静止多久后隐藏
-Behaviour	行为
 Black	黑色
 Bluetooth	蓝牙
 Bluetooth and devices	蓝牙和其他设备
@@ -53,6 +55,7 @@ Brightness	亮度
 Brightness can't be changed on this screen	无法更改此屏幕的亮度
 Browse…	浏览…
 Built-in screen	内置屏幕
+Burst	迸发
 Busy	忙碌
 CPU	CPU
 Calendar	日历
@@ -78,8 +81,10 @@ Clear history	清除历史记录
 Clear sky	晴
 Clear unpinned?	清除未固定项？
 Clear?	清除？
+Click animation	点击动画
 Click to add	点击添加
 Clicking an item also pastes it where you were typing	单击项目时，也会将其粘贴到你正在输入的位置
+Clip Bar	Clip Bar
 Clipboard	剪贴板
 Clipboard history	剪贴板历史记录
 Clipboard history, screenshots and wallpapers	剪贴板历史记录、屏幕截图和壁纸
@@ -92,12 +97,13 @@ Close all windows	关闭所有窗口
 Close window	关闭窗口
 Closed corners	收起时圆角
 Closed height	收起时高度
+Closed line sits	收起的线条位置
 Closed width	收起时宽度
 Closing…	正在关闭…
 Cloudy	阴
 Color filters	颜色滤镜
 Colors	颜色
-Colours of the island	灵动岛的颜色
+Colours of the island and the Clip Bar	灵动岛和 Clip Bar 的颜色
 Connect	连接
 Connected	已连接
 Connected, secured	已连接，安全
@@ -105,6 +111,7 @@ Convert	转换
 Convert files	转换文件
 Converted	已转换
 Copied, and kept in the Tools tab	已复制，并保存在“工具”标签页中
+Copies it shows	显示的复制数
 Copies line up	复制项对齐
 Copy	复制
 Copy screenshots	复制屏幕截图
@@ -136,16 +143,20 @@ Delete it?	删除？
 Delete settings and history too	同时删除设置和历史记录
 Disconnect	断开连接
 Display	屏幕
+Dot	圆点
 Download and upload, every second	下载和上传，每秒更新
 Drag all	全部拖动
 Drag files, pictures or text and a place to drop them shows above the bar	拖动文件、图片或文字时，栏上方会出现放置区域
+Drag it out	拖出来
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖动选择区域，或单击窗口  ·  Enter 截取全部  ·  Esc
 Drive {}	驱动器 {}
 Drives	驱动器
 Drizzle	毛毛雨
 Drop files here	将文件拖放到此处
+Drop files or text on it; drag them all out later in one go	把文件或文本放上去；稍后一次全部拖出
 Drop here	拖放到这里
 Drop pictures, videos or documents here	将图片、视频或文档拖放到此处
+Drop shelf	投放架
 Drop zone while dragging	拖动时显示放置区
 Duplicate	复制
 Dynamic Island and dock	灵动岛和程序坞
@@ -160,19 +171,24 @@ Extend	扩展
 Fetched from LRCLIB using only the song title and artist	仅凭歌曲名和歌手从 LRCLIB 获取
 File shelf	文件架
 Files	文件
+Files from Everything	从 Everything 获取文件
 Fill	填充
 Find an app	查找应用
+Find files faster with Everything: click to install it	用 Everything 更快找到文件：点击安装
+Find files faster with Everything: click to start it	用 Everything 更快找到文件：点击启动
 Find the pointer	查找指针
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	找到“日历订阅 URL”（或项目的“项目日历源”）。
 Find, mark and move the pointer	查找、标记和移动指针
 Fit	适应
 Floating	悬浮
 Floating shape only	仅限悬浮形状
+Floating window	浮动窗口
 Fog	雾
 Folder	文件夹
 Folder with 1 item	文件夹（1 个项目）
 Folder with 10,000 items or more	文件夹（10,000 个或更多项目）
 Folder with {} items	文件夹（{} 个项目）
+Folders	文件夹
 Follow mouse	跟随鼠标
 Fonts	字体
 For the weather in the Widgets tab	用于“小组件”标签页中的天气
@@ -181,13 +197,16 @@ Forest	森林
 Format JSON	格式化 JSON
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
+Free, from voidtools; installed by winget, Windows' own installer	免费，来自 voidtools；由 Windows 自带的安装工具 winget 安装
 From the section you switch "Daily" on for in the Wallpapers tab	来自你在“壁纸”标签页中开启了“每日”的分类
 GPU	GPU
 Game Mode	游戏模式
 Games and videos get the whole screen	让游戏和视频占满整个屏幕
 Gap from top	与顶部的间距
 General	常规
+Get Everything	获取 Everything
 Get LibreOffice	获取 LibreOffice
+Getting Everything…	正在获取 Everything…
 Getting today's pictures…	正在获取今日图片…
 Ghibli	吉卜力
 GitHub couldn't be asked	无法连接 GitHub
@@ -204,13 +223,14 @@ Hide in fullscreen	全屏时隐藏
 Hide the pointer	隐藏指针
 Hold it down and drag	按住并拖动
 How busy the PC is; drag it anywhere on the bar	电脑的繁忙程度；可拖到栏上任意位置
+How long a new notification stays	新通知停留多久
 How long the pointer rests before it opens	指针停留多久后打开
 How long volume, caps lock… popups stay	音量、大写锁定等弹窗的显示时长
-How quickly the island opens and closes	灵动岛打开和关闭的速度
 How tall the bar is	栏的高度
 How thick the line is over maximised windows	窗口最大化时细线的粗细
 Images	图片
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	在文件资源管理器和桌面中；方向键切换，空格键或 Esc 关闭
+In the middle of the screen, like a launcher; off opens it in the island	像启动器一样在屏幕中间；关闭则在灵动岛中打开
 In {} days	{} 天后
 Install	安装
 Install and restart	安装并重启
@@ -220,6 +240,7 @@ Installing. Windows asks for your permission for notifications…	正在安装�
 Installing…	正在安装…
 Into Word it needs Office or LibreOffice	转换为 Word 需要 Office 或 LibreOffice
 Into another format	转为其他格式
+Island	灵动岛
 Island in the music's colour	灵动岛随音乐变色
 It comes back as soon as the mouse moves	鼠标一动就会出现
 It couldn't be put in that folder: {}	无法放入该文件夹：{}
@@ -252,6 +273,7 @@ LibreOffice couldn't convert that file	LibreOffice 无法转换该文件
 LibreOffice isn't there any more	LibreOffice 已不存在
 LibreOffice took too long	LibreOffice 耗时过长
 Light	浅色
+Lines on the island	在灵动岛上的行数
 Links	链接
 Live captions	实时辅助字幕
 Live wallpaper	动态壁纸
@@ -293,6 +315,8 @@ Mostly clear	大部晴朗
 Mouse	鼠标
 Mouse jump	鼠标跳转
 Move	移动
+Move files when dragged out	拖出时移动文件
+Much faster when Everything (voidtools) runs; else Windows' own index	Everything（voidtools）运行时快得多；否则用 Windows 自己的索引
 Multitasking	多任务处理
 Music	音乐
 Music buttons on the closed island	收起的灵动岛上显示音乐按钮
@@ -320,6 +344,7 @@ No Wi-Fi adapter	没有 WLAN 适配器
 No app has that name.	没有这个名称的应用。
 No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
+No glass and no pills; copied items get an outline	无玻璃、无胶囊；复制的项目带轮廓
 No lyrics for this track	此曲目没有歌词
 No matches	无匹配项
 No more apps found on this PC.	此电脑上没有找到更多应用。
@@ -390,8 +415,9 @@ Open height	展开时高度
 Open network	开放网络
 Open width	展开时宽度
 Open {}	打开 {}
-Opens the Search tab from any app	在任何应用中打开“搜索”标签页
+Opens Search from any app	在任何应用中打开搜索
 Or drag it from one to the other	或在两处之间拖动
+Otherwise they are copied; the shelf itself never moves or deletes anything	否则会复制；架子本身从不移动或删除任何东西
 Out at one edge, in at the other	从一边出去，从另一边进来
 Over maximised windows	窗口最大化时
 PC screen only	仅电脑屏幕
@@ -448,8 +474,10 @@ Removing. Windows may ask for your permission…	正在卸载。Windows 可能�
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	将指针停在屏幕顶部的灵动岛上即可打开。它会随 Windows 启动；此项及其他所有选项都在其设置中。
 Restart	重启
 Right	右
+Ripple	涟漪
 Rose	玫瑰
 Rounded ends	圆角
+Running	运行中
 Same as Windows	与 Windows 相同
 Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
@@ -472,8 +500,9 @@ Setting up	正在设置
 Settings	设置
 Settings and clipboard history live here	设置和剪贴板历史记录保存在这里
 Settings error	设置错误
+Shake the mouse while dragging: a shelf comes to hold it	拖动时晃动鼠标：会出现一个架子来存放
+Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	晃动鼠标：最新的复制内容会出现在文本光标或鼠标指针旁，取代横栏
 Shape	形状
-Shelf bar	架子栏
 Show Windows taskbar	显示 Windows 任务栏
 Show Windows' taskbar	显示 Windows 任务栏
 Show desktop	显示桌面
@@ -481,11 +510,13 @@ Show hidden icons	显示隐藏的图标
 Show it	显示文件
 Show notch	显示刘海
 Show notifications	显示通知
-Show the shelf bar	显示架子栏
+Show the Clip Bar	显示 Clip Bar
 Show tray icon	显示托盘图标
 Showers	阵雨
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
+Side of the screen	屏幕的一侧
 Sign-in options	登录选项
+Smart shelf	智能架
 Snow	雪
 Solid when closed	收起时不透明
 Some files are still in use: {}	部分文件仍在使用中：{}
@@ -494,12 +525,13 @@ Sort lines	排序行
 Sound	声音
 Sound output	声音输出
 Space	太空
+Sparkle	闪光
 Speakers	扬声器
 Start	开始
 Start settings	“开始”设置
 Start with Windows	随 Windows 启动
 Startup apps	启动应用
-Startup, updates and where the island shows	启动、更新和灵动岛显示位置
+Startup, updates and language	启动、更新和语言
 Sticky keys	粘滞键
 Sticky keys aren't available	粘滞键不可用
 Still for	静止时长
@@ -508,6 +540,7 @@ Storage	存储
 Stretch	拉伸
 Sunset	日落
 Synced lyrics	同步歌词
+Tab changes	Tab 切换
 Tabs	标签页
 Take it away	移除
 Task Manager	任务管理器
@@ -533,6 +566,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	该�
 That picture couldn't be written	无法写入该图片
 That time is over	该时间已过
 The Apps tab is full: take one away to add another.	应用标签页已满：移除一个才能再添加。
+The Clip Bar	Clip Bar
 The apps the island's Apps tab starts	灵动岛“应用”标签页启动的应用
 The bar above Windows' taskbar: what you copied, meters and clocks	任务栏上方的栏：复制的内容、仪表和时钟
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。
@@ -541,9 +575,9 @@ The copied items always have one	复制的项目始终有
 The last ones show here	最近的项目会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The newest copies; the clipboard window has them all	最新的复制内容；剪贴板窗口里有全部
+The notch at the top: its look, size and behaviour	顶部刘海：外观、大小和行为
 The one playing	正在播放的那个
 The picture service didn't answer	图片服务无响应
-The shelf bar	架子栏
 The shelf is full	文件架已满
 The update could not be unpacked	无法解压更新
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
@@ -553,7 +587,6 @@ The weather service didn't answer	天气服务无响应
 The window couldn't be opened.	无法打开窗口。
 Their copies stay out of the history	它们的复制内容不进入历史记录
 Theme	主题
-Theme, shape and size of the island	灵动岛的主题、形状和大小
 Themes	主题
 Then go to another folder or app and drag them out again	然后切换到其他文件夹或应用，再将其拖出
 There is no room for the pictures	没有空间存放图片
@@ -572,10 +605,11 @@ This file isn't whole ({} names)	此文件不完整（{} 个名称）
 This is Totthodhara {}	这是 Totthodhara {}
 This is the newest	已是最新版本
 This key shows your screens small: click where the pointer should go	此键缩小显示屏幕：点击指针要去的位置
-This key turns circles where you click on and off	此键开关点击处的圆圈
 This key turns lines through the pointer on and off	此键开关穿过指针的线
+This key turns marks where you click on and off	此键开关点击标记
 This needs Microsoft Office or LibreOffice	需要 Microsoft Office 或 LibreOffice
 Thunderstorm	雷暴
+Time on the island	在灵动岛上的时长
 Time zones	时区
 Time's up	时间到
 Timer	计时器
@@ -601,6 +635,7 @@ Totthodhara on GitHub	GitHub 上的 Totthodhara
 Touchpad	触摸板
 Town or city	城镇或城市
 Transform and paste	转换并粘贴
+Transparent	透明
 Trim spaces	去除空格
 Troubleshoot	疑难解答
 Try again	重试
@@ -641,8 +676,10 @@ Volume per app	按应用调节音量
 Wait for this one first	请先等待当前任务完成
 Wallpaper	壁纸
 Wallpapers	壁纸
+Waves	波纹
 Weather	天气
 Website	网站
+What a marked click looks like	标记点击的样子
 What drops down from the island	从灵动岛下拉显示的内容
 What the closed island shows	灵动岛收起时显示的内容
 What you copy, kept for later	保留你复制的内容，供以后使用
@@ -728,6 +765,7 @@ under 1 min	不到 1 分钟
 {} is ready	{} 已就绪
 {} is taken by another app. Pick other keys in Settings, Mouse.	{} 已被其他应用占用。请在“设置 - 鼠标”中选择其他按键。
 {} is taken by another app. Pick other keys in Settings, Tabs.	{} 已被其他应用占用。请在“设置 › 标签页”中选择其他快捷键。
+{} items: drag them out	{} 项：拖出来
 {} min	{} 分钟
 {} more, scroll here	还有 {} 项，在此滚动
 {} on the shelf	文件架上有 {} 项

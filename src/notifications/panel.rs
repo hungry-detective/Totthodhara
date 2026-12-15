@@ -66,9 +66,27 @@ pub fn new_popups<'a>(known: &HashSet<u32>, items: &'a [NotifItem], muted: &[Str
     items.iter().filter(|i| !known.contains(&i.id) && !is_muted(&i.app, muted) && banner(i)).collect()
 }
 
-/// Total height of the grouped list.
-pub fn list_height(groups: &[(String, Vec<&NotifItem>)]) -> f32 {
-    groups.iter().map(|(_, v)| GROUP_H + v.len() as f32 * (ITEM_H + GAP)).sum()
+/// Total height of the grouped list; `item_h` gives each row's height.
+pub fn list_height(groups: &[(String, Vec<&NotifItem>)], item_h: &dyn Fn(&NotifItem) -> f32) -> f32 {
+    groups.iter().map(|(_, v)| GROUP_H + v.iter().map(|i| item_h(i) + GAP).sum::<f32>()).sum()
+}
+
+/// A message's lines in its row (DIP); a long one shows whole, up to a limit.
+const BODY_LINE_H: f32 = 16.0;
+const BODY_LINES_MOST: usize = 400;
+
+/// A row's height for a message of `lines` lines.
+fn row_h(lines: usize) -> f32 {
+    ITEM_H + lines.clamp(1, BODY_LINES_MOST).saturating_sub(1) as f32 * BODY_LINE_H
+}
+
+/// The width of a row's message, in a list `w` wide.
+fn body_w(w: f32) -> f32 {
+    w - 94.0 - (12.0 + APP_ICON + 10.0)
+}
+
+fn body_style(theme: &crate::config::Theme) -> TextStyle {
+    TextStyle { size: 12.0, color: theme.subtext, ellipsis: false, ..TextStyle::default() }
 }
 
 /// The sending app's picture in a notification's row (DIP).
@@ -86,6 +104,16 @@ pub struct NotifPanel {
     scroll: f32,
     clear_armed: Option<u64>,
     popups: Vec<PopupKind>,
+}
+
+/// A notification's title and message as one line: "Ana: see you at 5".
+fn one_line(title: &str, body: &str) -> String {
+    let flat = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    match (flat(title), flat(body)) {
+        (t, b) if b.is_empty() => t,
+        (t, b) if t.is_empty() => b,
+        (t, b) => format!("{t}: {b}"),
+    }
 }
 
 impl NotifPanel {
@@ -118,7 +146,7 @@ impl NotifPanel {
         let known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
         let fresh = new_popups(&known, items, &ctx.cfg.notifications.muted_apps, self.primed, &|i| banners.contains(&i.id));
         if ctx.cfg.popups.notifications {
-            self.popups.extend(fresh.iter().map(|i| PopupKind::Notification { app: i.app.clone(), title: i.title.clone(), aumid: i.aumid.clone() }));
+            self.popups.extend(fresh.iter().map(|i| crate::popups::notification(i.app.clone(), &one_line(&i.title, &i.body), i.aumid.clone(), ctx.cfg)));
         }
         if !fresh.is_empty() && !self.is_open {
             self.unread = true;
@@ -171,7 +199,7 @@ impl NotifPanel {
         p.round_rect(r, 12.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x12));
         hits.push(HitRegion { rect: r, action: Action::Notif(NotifAction::Open(it.id)), drag: false });
         // The app's own picture says who sent it (#24).
-        let pic = RectF { x: r.x + 12.0, y: r.y + (r.h - APP_ICON) / 2.0, w: APP_ICON, h: APP_ICON };
+        let pic = RectF { x: r.x + 12.0, y: r.y + (ITEM_H - APP_ICON) / 2.0, w: APP_ICON, h: APP_ICON };
         match crate::ui::app_icons::get(&it.aumid) {
             Some(bmp) => p.scaled_image(&bmp, pic),
             None => p.icon(GLYPH_NOTE, pic, 16.0, theme.subtext),
@@ -180,9 +208,12 @@ impl NotifPanel {
         let w = r.x + r.w - 94.0 - x;
         let title = TextStyle { size: 12.5, weight: 700, color: theme.text, ..TextStyle::default() };
         p.text(&it.title, RectF { x, y: r.y + 8.0, w, h: 18.0 }, &title);
-        let body = TextStyle { size: 12.0, color: theme.subtext, ..TextStyle::default() };
-        let line = it.body.lines().next().unwrap_or("");
-        p.text(line, RectF { x, y: r.y + 28.0, w, h: 18.0 }, &body);
+        // The whole message, wrapped; only a very long one is cut.
+        if let Some(lines) = p.lines(it.body.trim(), w, &body_style(&theme)) {
+            p.push_clip(RectF { x, y: r.y + 26.0, w: w + 4.0, h: r.h - 30.0 });
+            p.draw_lines(&lines, x, r.y + 28.0, theme.subtext);
+            p.pop_clip();
+        }
         let age = TextStyle { size: 11.0, color: theme.subtext, align: Align::Right, ..TextStyle::default() };
         p.text(&relative_time(now, it.at_ms), RectF { x: r.x + r.w - 94.0, y: r.y + 8.0, w: 30.0, h: 18.0 }, &age);
         let mute = RectF { x: r.x + r.w - 58.0, y: r.y + 4.0, w: 26.0, h: 26.0 };
@@ -238,7 +269,10 @@ impl Panel for NotifPanel {
         if groups.is_empty() {
             return self.draw_message(p, list, tr("You're all caught up"), tr("New notifications from your apps show up here"));
         }
-        self.scroll = self.scroll.clamp(0.0, (list_height(&groups) - list.h).max(0.0));
+        let bw = body_w(list.w);
+        let style = body_style(&p.theme);
+        let item_h = |it: &NotifItem| row_h(crate::ui::painter::count_lines(it.body.trim(), bw, style.size, style.weight));
+        self.scroll = self.scroll.clamp(0.0, (list_height(&groups, &item_h) - list.h).max(0.0));
         let now = now_unix_ms();
         let theme = p.theme.clone();
         p.push_clip(list);
@@ -248,11 +282,11 @@ impl Panel for NotifPanel {
             p.text(app, RectF { x: list.x + 4.0, y, w: list.w - 8.0, h: GROUP_H }, &st);
             y += GROUP_H;
             for it in items {
-                let r = RectF { x: list.x, y, w: list.w, h: ITEM_H };
+                let r = RectF { x: list.x, y, w: list.w, h: item_h(it) };
                 if r.y + r.h >= list.y && r.y <= list.y + list.h {
                     self.draw_item(p, r, it, now, hits);
                 }
-                y += ITEM_H + GAP;
+                y += r.h + GAP;
             }
         }
         p.pop_clip();
@@ -291,7 +325,14 @@ impl Panel for NotifPanel {
                 let tx = ctx.tx.clone();
                 crate::net::spawn("identity", move || {
                     let exe = std::env::current_exe().unwrap_or_default();
-                    tx.send(AppEvent::Identity(identity::register(exe.parent().unwrap_or(&exe), true)));
+                    let mut how = identity::register(exe.parent().unwrap_or(&exe), true);
+                    // A portable copy is built as a setup: it becomes the app first.
+                    if how == identity::Outcome::Done && !crate::store::STORE
+                        && let Err(e) = crate::setup::install::become_app()
+                    {
+                        how = identity::Outcome::Failed(e);
+                    }
+                    tx.send(AppEvent::Identity(how));
                 });
             }
             NotifAction::DismissAll => {
@@ -389,7 +430,10 @@ mod tests {
     fn list_height_counts_headers_and_rows() {
         let (a, b) = (n(1, "A"), n(2, "A"));
         let g = vec![("A".to_string(), vec![&a, &b])];
-        assert_eq!(list_height(&g), GROUP_H + 2.0 * (ITEM_H + GAP));
+        assert_eq!(list_height(&g, &|_| ITEM_H), GROUP_H + 2.0 * (ITEM_H + GAP));
+        assert_eq!(row_h(1), ITEM_H);
+        assert_eq!(row_h(3), ITEM_H + 2.0 * BODY_LINE_H, "a longer message makes a taller row");
+        assert_eq!(row_h(BODY_LINES_MOST + 50), row_h(BODY_LINES_MOST), "only a huge one is cut");
     }
 
     #[test]
