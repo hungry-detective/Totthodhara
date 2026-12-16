@@ -128,6 +128,10 @@ enum Hit {
     Support,
     CheckUpdate,
     InstallUpdate,
+    LiveFolder,
+    LiveFolderClear,
+    /// A file of the folder's gallery: it becomes the wallpaper.
+    LivePick(String),
     Cal(CalHit),
     Apps(AppsHit),
 }
@@ -146,6 +150,8 @@ const TIMER_EVERYTHING: usize = 5;
 const TIMER_PREVIEW: usize = 4;
 /// Frames of a row's glow.
 const TIMER_FLASH: usize = 6;
+/// While the gallery's thumbnails come in.
+const TIMER_THUMBS: usize = 7;
 const PREVIEW_FRAME_MS: u32 = 33;
 /// A click mark's tile there, and the mark in it (DIP).
 const CLICK_TILE_H: f32 = 96.0;
@@ -168,6 +174,8 @@ struct Win {
     /// Windows will say when the mouse leaves.
     tracking: bool,
     scale: f32,
+    /// The live wallpaper gallery's video under the pointer, playing.
+    preview: Option<super::livegallery::Preview>,
 }
 
 /// What the window shows, and everything needed to draw it.
@@ -427,6 +435,7 @@ impl Win {
             finger: None,
             tracking: false,
             scale,
+            preview: None,
         })
     }
 
@@ -521,6 +530,14 @@ impl Win {
                 self.view.scroll -= delta / 120.0 * WHEEL_STEP;
                 self.redraw();
             }
+            WM_TIMER if wparam.0 == TIMER_THUMBS => {
+                if !super::livegallery::waiting() {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_THUMBS);
+                    }
+                }
+                self.redraw();
+            }
             WM_TIMER if wparam.0 == TIMER_EVERYTHING => {
                 if crate::search::everything::have() != crate::search::everything::Have::Getting {
                     unsafe {
@@ -597,10 +614,34 @@ impl Win {
         if (under(&self.hits, self.view.ptr.at), down) != was {
             self.redraw();
         }
+        self.follow_preview(at);
+    }
+
+    /// Plays the gallery video under the pointer, and only that one.
+    fn follow_preview(&mut self, at: (f32, f32)) {
+        let over = self.hits.iter().rev().find(|(r, _)| r.contains(at.0, at.1)).and_then(|(r, h)| match h {
+            Hit::LivePick(f) if super::livegallery::is_video(f) => Some((*r, f.clone())),
+            _ => None,
+        });
+        match over {
+            Some((_, f)) if self.preview.as_ref().is_some_and(|p| p.file == f) => {}
+            Some((r, f)) => {
+                self.preview = None;
+                // The picture part of the tile, without its name below.
+                let tile = RectF { h: r.w * 9.0 / 16.0, ..r };
+                let started = self.content.Parent().and_then(|parent| super::livegallery::Preview::start(&self.dev, &parent, &f, tile, self.scale));
+                match started {
+                    Ok(p) => self.preview = Some(p),
+                    Err(e) => log::debug(&format!("gallery preview failed: {e}")),
+                }
+            }
+            None => self.preview = None,
+        }
     }
 
     fn on_leave(&mut self) {
         self.tracking = false;
+        self.preview = None;
         let was = under(&self.hits, self.view.ptr.at);
         self.view.ptr = Pointer::default();
         if was.is_some() {
@@ -677,6 +718,21 @@ impl Win {
             log::debug(&format!("settings draw failed: {e}"));
         }
         self.hits = hits;
+        // The preview follows its tile as the page scrolls, and goes with it.
+        if let Some(pv) = &self.preview {
+            let tile = self.hits.iter().find(|(_, h)| matches!(h, Hit::LivePick(f) if *f == pv.file)).map(|(r, _)| *r);
+            match tile {
+                Some(r) => {
+                    let _ = pv.place(RectF { h: r.w * 9.0 / 16.0, ..r }, self.scale);
+                }
+                None => self.preview = None,
+            }
+        }
+        if super::livegallery::waiting() {
+            unsafe {
+                SetTimer(Some(self.hwnd), TIMER_THUMBS, 150, None);
+            }
+        }
     }
 
     /// Writes the short name of clock `id`.
@@ -833,6 +889,19 @@ impl Win {
                 }
             }
             Hit::LiveClear => self.write_all("live_wallpaper", &[("file", "\"\""), ("enabled", "false")]),
+            Hit::LiveFolder => {
+                if let Some(path) = super::livegallery::pick_folder(self.hwnd, tr("Choose a folder of wallpapers")) {
+                    self.write("live_wallpaper", "folder", &toml_string(&path));
+                }
+            }
+            Hit::LiveFolderClear => {
+                self.preview = None;
+                self.write("live_wallpaper", "folder", "\"\"");
+            }
+            Hit::LivePick(path) => {
+                self.preview = None;
+                self.write_all("live_wallpaper", &[("file", &toml_string(&path)), ("enabled", "true")]);
+            }
             Hit::OpenData => shell_open(&config::data_dir().to_string_lossy()),
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
             Hit::Project => shell_open(crate::update::PAGE),
@@ -1203,6 +1272,7 @@ impl View {
             }
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
             Control::LiveFile => draw_live_file(p, &self.ptr, r, &self.cfg.live_wallpaper.file, hits),
+            Control::LiveFolder => draw_live_folder(p, &self.ptr, r, &self.cfg.live_wallpaper, hits),
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_language_box(p, right, cy, hits),
             Control::Everything => draw_everything(p, &self.ptr, right, cy, hits),
@@ -1498,6 +1568,10 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::LiveFile => 124.0,
+        Control::LiveFolder => {
+            let n = super::livegallery::files(&cfg.live_wallpaper.folder).len();
+            124.0 + super::livegallery::height(n, w - 2.0 * INSET)
+        }
         Control::Updates => 112.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
         Control::ClickStyles => 58.0 + CLICK_TILE_H + 14.0,
@@ -1544,6 +1618,23 @@ fn draw_live_file(p: &mut Painter, ptr: &Pointer, r: RectF, file: &str, hits: &m
     } else {
         draw_buttons(p, ptr, r.x + INSET, r.y + 84.0, [(tr("Choose…"), Hit::LiveChoose), (tr("Take it away"), Hit::LiveClear)], hits);
     }
+}
+
+/// The folder, its buttons, and its files as tiles.
+fn draw_live_folder(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &crate::config::LiveWallCfg, hits: &mut Vec<(RectF, Hit)>) {
+    let mono = TextStyle { size: 12.0, color: faint(0xD8), mono: true, ..TextStyle::default() };
+    let folder = cfg.folder.as_str();
+    let name = if folder.is_empty() { tr("None chosen") } else { folder };
+    p.text(name, RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &mono);
+    if folder.is_empty() {
+        draw_buttons(p, ptr, r.x + INSET, r.y + 84.0, [(tr("Choose a folder…"), Hit::LiveFolder)], hits);
+        return;
+    }
+    draw_buttons(p, ptr, r.x + INSET, r.y + 84.0, [(tr("Choose a folder…"), Hit::LiveFolder), (tr("Take it away"), Hit::LiveFolderClear)], hits);
+    let files = super::livegallery::files(folder);
+    let mut tiles = Vec::new();
+    super::livegallery::draw(p, &files, &cfg.file, r.x + INSET, r.y + 124.0, r.w - 2.0 * INSET, &mut tiles);
+    hits.extend(tiles.into_iter().map(|(t, f)| (t, Hit::LivePick(f))));
 }
 
 fn draw_buttons<const N: usize>(p: &mut Painter, ptr: &Pointer, mut x: f32, y: f32, all: [(&str, Hit); N], hits: &mut Vec<(RectF, Hit)>) {

@@ -56,7 +56,7 @@ Every text, link, colour, picture and file you copy becomes a card on a thin bar
 <td width="50%"><img src="docs/pictures/clipboard-window.png" alt="The clipboard window with tabs for text, links, pictures and files"></td>
 </tr>
 <tr>
-<td><b>Smart shelf.</b> Shake the mouse and your newest copies show by the text cursor (or the pointer). Click one to paste it. It goes by itself when you move away.</td>
+<td><b>Smart shelf.</b> Press <kbd>Shift</kbd> twice and your newest copies show by the text cursor (or the pointer). Click one to paste it; <kbd>Shift</kbd> twice again, a click elsewhere or <kbd>Esc</kbd> puts it away.</td>
 <td><b>Clipboard window.</b> Your whole history as cards, with search and tabs for text, links, pictures and files.</td>
 </tr>
 </table>

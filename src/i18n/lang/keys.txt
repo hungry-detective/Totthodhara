@@ -65,6 +65,8 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Choose a folder of wallpapers
+Choose a folder…
 Choose a live wallpaper
 Choose files
 Choose…
@@ -196,6 +198,7 @@ Format JSON
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Free, from voidtools; installed by winget, Windows' own installer
+From a folder
 From the section you switch "Daily" on for in the Wallpapers tab
 GPU
 Game Mode
@@ -256,6 +259,7 @@ Items on the bar
 Items to keep
 Its settings and history are gone too.
 Its settings are kept for the next time.
+Its videos and pictures show here: point at one to play it, click to use it
 Join lines
 Keep on the shelf
 Keep password copies
@@ -504,8 +508,8 @@ Settings
 Settings and clipboard history live here
 Settings error
 Shake the mouse while dragging: a shelf comes to hold it
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar
 Shape
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar
 Show Windows taskbar
 Show Windows' taskbar
 Show desktop

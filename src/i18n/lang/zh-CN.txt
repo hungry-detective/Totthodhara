@@ -72,6 +72,8 @@ Change	更改
 Changing…	正在更改…
 Check for updates	检查更新
 Checking the link…	正在检查链接…
+Choose a folder of wallpapers	选择壁纸文件夹
+Choose a folder…	选择文件夹…
 Choose a live wallpaper	选择动态壁纸
 Choose files	选择文件
 Choose…	选择…
@@ -203,6 +205,7 @@ Format JSON	格式化 JSON
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 Free, from voidtools; installed by winget, Windows' own installer	免费，来自 voidtools；由 Windows 自带的安装工具 winget 安装
+From a folder	从文件夹
 From the section you switch "Daily" on for in the Wallpapers tab	来自你在“壁纸”标签页中开启了“每日”的分类
 GPU	GPU
 Game Mode	游戏模式
@@ -263,6 +266,7 @@ Items on the bar	栏上的项目
 Items to keep	保留项目数
 Its settings and history are gone too.	其设置和历史记录也已删除。
 Its settings are kept for the next time.	其设置已保留，供下次使用。
+Its videos and pictures show here: point at one to play it, click to use it	其中的视频和图片显示在这里：指向即可播放，点击即可使用
 Join lines	合并行
 Keep on the shelf	放到文件架
 Keep password copies	保留复制的密码
@@ -511,8 +515,8 @@ Settings	设置
 Settings and clipboard history live here	设置和剪贴板历史记录保存在这里
 Settings error	设置错误
 Shake the mouse while dragging: a shelf comes to hold it	拖动时晃动鼠标：会出现一个架子来存放
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	晃动鼠标：最新的复制内容会出现在文本光标或鼠标指针旁，取代横栏
 Shape	形状
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	按两次 Shift：最新的复制内容显示在文本光标或指针旁，代替栏
 Show Windows taskbar	显示 Windows 任务栏
 Show Windows' taskbar	显示 Windows 任务栏
 Show desktop	显示桌面

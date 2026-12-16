@@ -72,6 +72,8 @@ Change	변경
 Changing…	변경 중…
 Check for updates	업데이트 확인
 Checking the link…	링크 확인 중…
+Choose a folder of wallpapers	배경 화면 폴더 선택
+Choose a folder…	폴더 선택…
 Choose a live wallpaper	라이브 배경 화면 선택
 Choose files	파일 선택
 Choose…	선택…
@@ -203,6 +205,7 @@ Format JSON	JSON 정리
 Found 1 event in {} ✓	{}에서 일정 1개를 찾음 ✓
 Found {} events in {} ✓	{1}에서 일정 {0}개를 찾음 ✓
 Free, from voidtools; installed by winget, Windows' own installer	voidtools의 무료 앱; Windows 기본 설치 도구 winget으로 설치됩니다
+From a folder	폴더에서
 From the section you switch "Daily" on for in the Wallpapers tab	배경 화면 탭에서 "매일"을 켠 섹션에서 가져옵니다
 GPU	GPU
 Game Mode	게임 모드
@@ -263,6 +266,7 @@ Items on the bar	바의 항목 수
 Items to keep	보관할 항목 수
 Its settings and history are gone too.	설정과 기록도 삭제되었습니다.
 Its settings are kept for the next time.	설정은 다음에 사용할 수 있도록 보관됩니다.
+Its videos and pictures show here: point at one to play it, click to use it	폴더의 동영상과 사진이 여기 표시됩니다. 가리키면 재생되고, 클릭하면 사용됩니다
 Join lines	줄 합치기
 Keep on the shelf	선반에 보관
 Keep password copies	복사한 암호 보관
@@ -511,8 +515,8 @@ Settings	설정
 Settings and clipboard history live here	설정과 클립보드 기록이 여기에 저장됩니다
 Settings error	설정 오류
 Shake the mouse while dragging: a shelf comes to hold it	끄는 중에 마우스를 흔들면 보관할 선반이 나타납니다
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	마우스를 흔들면 바 대신 최근 복사 항목이 텍스트 커서나 포인터 옆에 나타납니다
 Shape	모양
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Shift 두 번: 최신 복사 항목이 막대 대신 텍스트 커서나 포인터 옆에 나타납니다
 Show Windows taskbar	Windows 작업 표시줄 표시
 Show Windows' taskbar	Windows 작업 표시줄 표시
 Show desktop	바탕 화면 보기

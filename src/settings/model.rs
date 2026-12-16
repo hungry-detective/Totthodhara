@@ -44,6 +44,8 @@ pub enum Control {
     DataFolder,
     /// The live wallpaper's video or picture, and buttons to choose it.
     LiveFile,
+    /// A folder's videos and pictures as tiles to pick from.
+    LiveFolder,
     /// The version, whether there is a newer one, and a button.
     Updates,
     /// Calendars followed by their link, and how to add one.
@@ -102,6 +104,7 @@ impl Control {
                 | Control::Skipped
                 | Control::DataFolder
                 | Control::LiveFile
+                | Control::LiveFolder
                 | Control::Updates
                 | Control::Calendars
                 | Control::AiAssistants
@@ -278,7 +281,7 @@ pub fn pages() -> Vec<Page> {
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
                 row(k!("Show the Clip Bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
-                row(k!("Smart shelf"), k!("Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar"), toggle("shelf_bar", "smart", |c| c.shelf_bar.smart)),
+                row(k!("Smart shelf"), k!("Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar"), toggle("shelf_bar", "smart", |c| c.shelf_bar.smart)),
                 row(k!("Copies it shows"), "", slider("shelf_bar", "smart_items", 3.0, 8.0, 1.0, "", |c| c.shelf_bar.smart_items.clamp(3, 8) as f32)),
                 row(k!("Drop zone while dragging"), k!("Drag files, pictures or text over the bar and a place to drop them opens in it"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
                 row(k!("Solid when closed"), k!("A thin line until you point at it, like the island; windows reach the taskbar"), toggle("shelf_bar", "solid", |c| c.shelf_bar.solid)).apart(),
@@ -393,6 +396,7 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Live wallpaper"), k!("Plays behind the icons; quitting brings your wallpaper back"), toggle("live_wallpaper", "enabled", |c| c.live_wallpaper.enabled)),
                 row(k!("Video or picture"), k!("MP4, MOV, WebM, AVI, WMV, or a picture or GIF"), Control::LiveFile),
+                row(k!("From a folder"), k!("Its videos and pictures show here: point at one to play it, click to use it"), Control::LiveFolder),
                 row(
                     k!("Fit"),
                     "",

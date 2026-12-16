@@ -448,6 +448,8 @@ pub struct LiveWallCfg {
     pub enabled: bool,
     /// The video (MP4, MOV, WebM…) or picture to show.
     pub file: String,
+    /// A folder whose videos and pictures Settings shows to choose from.
+    pub folder: String,
     pub fit: LiveFit,
     pub mute: bool,
     /// Percent, while not muted.
@@ -459,7 +461,7 @@ pub struct LiveWallCfg {
 
 impl Default for LiveWallCfg {
     fn default() -> Self {
-        Self { enabled: false, file: String::new(), fit: LiveFit::Fill, mute: true, volume: 30.0, pause_fullscreen: true, pause_battery_saver: true }
+        Self { enabled: false, file: String::new(), folder: String::new(), fit: LiveFit::Fill, mute: true, volume: 30.0, pause_fullscreen: true, pause_battery_saver: true }
     }
 }
 

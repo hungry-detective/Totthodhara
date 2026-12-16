@@ -76,7 +76,7 @@ comments and order stay.
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `clipbar/` | the shelf bar above Windows' taskbar: cards, meters, its clipboard window (`board.rs`), drop zone (`zone.rs`), glass menu (`menu.rs`), a long list with a search line (`finder.rs`, Settings' time zones), the speed on Windows' taskbar (`taskspeed.rs`) |
-| `livewall/` | a video or picture behind the desktop icons (after FeatherWall, MIT), paused while hidden |
+| `livewall/` | a video or picture behind the desktop icons (after FeatherWall, MIT), paused while hidden; Settings shows a chosen folder's files as tiles (`settings/livegallery.rs`: thumbnails on a thread, the tile under the pointer plays muted in a visual of its own) |
 | `search/` | the Search tab, with tabs for apps, folders, files and settings; the search key opens it in the clipboard window's frame as a launcher (`search.window`, `open_search_window`); files come from Everything (voidtools) through its `WM_COPYDATA` messages when it runs (`everything.rs`), else from Windows' index. Without it, Settings and the search window offer to install it: winget in a console of its own (the user sees and answers it), else voidtools' download page |
 | `mouse/` | mouse tools on a thread of their own: Ctrl twice finds the pointer, click marks, crosshairs, Mouse Jump, wrapping at the edges, hiding it while typing (`data\pointer-hidden.txt` brings it back after a crash) |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
@@ -96,13 +96,13 @@ room; resting on it opens the whole bar over the windows, and it closes again
 once the pointer has left (`TIMER_SLIM`).
 
 The **smart shelf** (`shelf_bar.smart`, `clipbar/smart.rs`) takes the bar's
-place: shaking the mouse with no button held lists the newest copies under the
-text cursor, or the pointer when nothing takes typing (UI Automation,
+place: Shift pressed twice (`clipbar/shifts.rs`) lists the newest copies under
+the text cursor, or the pointer when nothing takes typing (UI Automation,
 `takes_typing`); the place is Windows' caret, else UI Automation's, else
 MSAA's, and the last click in that window when the cursor is far from it (a
-spreadsheet's cell). It goes three seconds after the pointer leaves it;
-a click pastes into the app in front, which keeps the keyboard. A click
-elsewhere, Escape or another app in front lets it go.
+spreadsheet's cell). A shake no longer brings it: shaking is for drags. Shift
+twice again puts it away; a click pastes into the app in front, which keeps
+the keyboard. A click elsewhere, Escape or another app in front lets it go.
 
 People see it as the **Clip Bar** (Settings, texts); the code and the config
 section keep `shelf_bar`, so nobody's settings break. It can be solid or

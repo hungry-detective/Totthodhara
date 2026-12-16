@@ -72,6 +72,8 @@ Change	Đổi
 Changing…	Đang đổi…
 Check for updates	Kiểm tra cập nhật
 Checking the link…	Đang kiểm tra liên kết…
+Choose a folder of wallpapers	Chọn thư mục hình nền
+Choose a folder…	Chọn thư mục…
 Choose a live wallpaper	Chọn hình nền động
 Choose files	Chọn tệp
 Choose…	Chọn…
@@ -203,6 +205,7 @@ Format JSON	Định dạng JSON
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Miễn phí, của voidtools; cài bằng winget, trình cài đặt của Windows
+From a folder	Từ một thư mục
 From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
 GPU	GPU
 Game Mode	Chế độ trò chơi
@@ -263,6 +266,7 @@ Items on the bar	Mục trên thanh
 Items to keep	Số mục lưu giữ
 Its settings and history are gone too.	Cài đặt và lịch sử của nó cũng đã bị xóa.
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
+Its videos and pictures show here: point at one to play it, click to use it	Video và ảnh trong đó hiện ở đây: trỏ vào để phát, bấm để dùng
 Join lines	Nối dòng
 Keep on the shelf	Giữ trên ngăn tệp
 Keep password copies	Lưu các bản sao mật khẩu
@@ -511,8 +515,8 @@ Settings	Cài đặt
 Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
 Settings error	Lỗi cài đặt
 Shake the mouse while dragging: a shelf comes to hold it	Lắc chuột khi kéo: một chiếc kệ hiện ra để giữ
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Lắc chuột: các bản sao mới nhất hiện cạnh con trỏ văn bản hoặc con trỏ chuột, thay cho thanh
 Shape	Hình dạng
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Nhấn Shift hai lần: các bản sao mới nhất hiện cạnh con trỏ văn bản hoặc con trỏ chuột, thay cho thanh
 Show Windows taskbar	Hiện thanh tác vụ Windows
 Show Windows' taskbar	Hiện thanh tác vụ của Windows
 Show desktop	Hiện màn hình nền

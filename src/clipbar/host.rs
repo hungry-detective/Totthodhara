@@ -108,8 +108,6 @@ pub struct ShelfState {
     /// The drop zone, while something is dragged.
     zone: Option<crate::clipbar::zone::Zone>,
     shake: crate::clipbar::zone::Shake,
-    /// Shaking with no button held, for the smart shelf.
-    smart_shake: crate::clipbar::zone::Shake,
     /// The newest copies under the text cursor.
     smart: Option<crate::clipbar::smart::Smart>,
     /// The clipboard window stands in for the bar: the bar is a line at the
@@ -651,10 +649,8 @@ impl App {
                 self.shelf.last_click = Some((pt.x, pt.y, fg.0 as isize));
             }
         }
-        // No button held: the smart shelf, where text is being typed.
-        if smart_on && self.shelf.smart.is_none() && self.shelf.smart_shake.feed(pt.x as f32, !held, Self::now_ms(), scale) {
-            self.open_smart(pt);
-        }
+        // The smart shelf comes with Shift twice, not a shake: shaking
+        // the mouse is for things being dragged.
         if !shelf_on && !zone_on {
             return;
         }

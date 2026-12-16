@@ -72,6 +72,8 @@ Change	変更
 Changing…	変更中…
 Check for updates	更新の確認
 Checking the link…	リンクを確認中…
+Choose a folder of wallpapers	壁紙のフォルダーを選択
+Choose a folder…	フォルダーを選択…
 Choose a live wallpaper	ライブ壁紙を選ぶ
 Choose files	ファイルを選択
 Choose…	選ぶ…
@@ -203,6 +205,7 @@ Format JSON	JSON を整形
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 Free, from voidtools; installed by winget, Windows' own installer	voidtools の無料アプリ。Windows 標準のインストーラー winget で入れます
+From a folder	フォルダーから
 From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
 GPU	GPU
 Game Mode	ゲーム モード
@@ -263,6 +266,7 @@ Items on the bar	バーの項目数
 Items to keep	保持する項目数
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
+Its videos and pictures show here: point at one to play it, click to use it	フォルダー内の動画と画像がここに並びます。ポインターを合わせると再生、クリックで使用します
 Join lines	行を結合
 Keep on the shelf	シェルフに置く
 Keep password copies	コピーしたパスワードを保持
@@ -511,8 +515,8 @@ Settings	設定
 Settings and clipboard history live here	設定とクリップボードの履歴がここに保存されます
 Settings error	設定エラー
 Shake the mouse while dragging: a shelf comes to hold it	ドラッグ中にマウスを振ると、置いておく棚が現れます
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	マウスを振ると、バーの代わりに最新のコピーが文字カーソルかポインターのそばに出ます
 Shape	形状
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Shift を 2 回: 最新のコピーがバーの代わりにテキストカーソルかポインターのそばに出ます
 Show Windows taskbar	Windows タスクバーを表示
 Show Windows' taskbar	Windows のタスクバーを表示
 Show desktop	デスクトップの表示

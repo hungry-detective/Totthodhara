@@ -72,6 +72,8 @@ Change	Cambiar
 Changing…	Cambiando…
 Check for updates	Buscar actualizaciones
 Checking the link…	Comprobando el vínculo…
+Choose a folder of wallpapers	Elige una carpeta de fondos
+Choose a folder…	Elegir carpeta…
 Choose a live wallpaper	Elegir un fondo animado
 Choose files	Elegir archivos
 Choose…	Elegir…
@@ -203,6 +205,7 @@ Format JSON	Formatear JSON
 Found 1 event in {} ✓	1 evento encontrado en {} ✓
 Found {} events in {} ✓	{} eventos encontrados en {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Gratis, de voidtools; lo instala winget, el instalador de Windows
+From a folder	Desde una carpeta
 From the section you switch "Daily" on for in the Wallpapers tab	De la sección en la que activas "Diario" en la pestaña Fondos de pantalla
 GPU	GPU
 Game Mode	Modo de juego
@@ -263,6 +266,7 @@ Items on the bar	Elementos en la barra
 Items to keep	Elementos que guardar
 Its settings and history are gone too.	Su configuración y su historial también se han eliminado.
 Its settings are kept for the next time.	Su configuración se guarda para la próxima vez.
+Its videos and pictures show here: point at one to play it, click to use it	Sus vídeos e imágenes aparecen aquí: señala uno para reproducirlo y haz clic para usarlo
 Join lines	Unir líneas
 Keep on the shelf	Dejar en el estante
 Keep password copies	Guardar copias de contraseñas
@@ -511,8 +515,8 @@ Settings	Configuración
 Settings and clipboard history live here	La configuración y el historial del portapapeles se guardan aquí
 Settings error	Error de configuración
 Shake the mouse while dragging: a shelf comes to hold it	Agita el ratón al arrastrar: aparece un estante para guardarlo
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Agita el ratón: tus copias más recientes aparecen junto al cursor de texto o al puntero, en lugar de la barra
 Shape	Forma
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Mayús dos veces: tus copias más recientes aparecen junto al cursor de texto o al puntero, en lugar de la barra
 Show Windows taskbar	Mostrar barra de tareas de Windows
 Show Windows' taskbar	Mostrar la barra de tareas de Windows
 Show desktop	Mostrar escritorio

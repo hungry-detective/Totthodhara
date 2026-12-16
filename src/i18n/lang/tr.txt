@@ -72,6 +72,8 @@ Change	Değiştir
 Changing…	Değiştiriliyor…
 Check for updates	Güncellemeleri denetle
 Checking the link…	Bağlantı denetleniyor…
+Choose a folder of wallpapers	Duvar kâğıtları klasörünü seçin
+Choose a folder…	Klasör seç…
 Choose a live wallpaper	Canlı duvar kağıdı seç
 Choose files	Dosya seçin
 Choose…	Seç…
@@ -203,6 +205,7 @@ Format JSON	JSON biçimlendir
 Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 Free, from voidtools; installed by winget, Windows' own installer	Ücretsiz, voidtools’tan; Windows’un kendi yükleyicisi winget ile kurulur
+From a folder	Bir klasörden
 From the section you switch "Daily" on for in the Wallpapers tab	Duvar kağıtları sekmesinde “Günlük” seçeneğini açtığınız bölümden
 GPU	GPU
 Game Mode	Oyun Modu
@@ -263,6 +266,7 @@ Items on the bar	Çubuktaki öğeler
 Items to keep	Saklanacak öğe sayısı
 Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
+Its videos and pictures show here: point at one to play it, click to use it	Videoları ve resimleri burada görünür: oynatmak için üzerine gelin, kullanmak için tıklayın
 Join lines	Satırları birleştir
 Keep on the shelf	Rafta tut
 Keep password copies	Parola kopyalarını sakla
@@ -511,8 +515,8 @@ Settings	Ayarlar
 Settings and clipboard history live here	Ayarlar ve pano geçmişi burada durur
 Settings error	Ayar hatası
 Shake the mouse while dragging: a shelf comes to hold it	Sürüklerken fareyi sallayın: tutmak için bir raf gelir
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Fareyi sallayın: en yeni kopyalarınız çubuk yerine metin imlecinin ya da işaretçinin yanında görünür
 Shape	Şekil
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	İki kez Shift: en yeni kopyalarınız çubuk yerine metin imlecinin ya da işaretçinin yanında görünür
 Show Windows taskbar	Windows görev çubuğunu göster
 Show Windows' taskbar	Windows görev çubuğunu göster
 Show desktop	Masaüstünü göster

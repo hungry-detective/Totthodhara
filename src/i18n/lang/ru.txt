@@ -72,6 +72,8 @@ Change	Изменить
 Changing…	Изменение…
 Check for updates	Проверить обновления
 Checking the link…	Проверка ссылки…
+Choose a folder of wallpapers	Выберите папку с обоями
+Choose a folder…	Выбрать папку…
 Choose a live wallpaper	Выбрать живые обои
 Choose files	Выбрать файлы
 Choose…	Выбрать…
@@ -203,6 +205,7 @@ Format JSON	Форматировать JSON
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Бесплатно, от voidtools; устанавливается через winget, установщик Windows
+From a folder	Из папки
 From the section you switch "Daily" on for in the Wallpapers tab	Из раздела, для которого включено «Ежедневно» на вкладке «Обои»
 GPU	ГП
 Game Mode	Игровой режим
@@ -263,6 +266,7 @@ Items on the bar	Элементов на панели
 Items to keep	Сколько элементов хранить
 Its settings and history are gone too.	Его параметры и журнал тоже удалены.
 Its settings are kept for the next time.	Его параметры сохранены на будущее.
+Its videos and pictures show here: point at one to play it, click to use it	Здесь видны её видео и картинки: наведите, чтобы воспроизвести, щёлкните, чтобы выбрать
 Join lines	Объединить строки
 Keep on the shelf	Оставить на полке
 Keep password copies	Сохранять скопированные пароли
@@ -511,8 +515,8 @@ Settings	Параметры
 Settings and clipboard history live here	Здесь хранятся параметры и журнал буфера обмена
 Settings error	Ошибка параметров
 Shake the mouse while dragging: a shelf comes to hold it	Встряхните мышь при перетаскивании — появится полка
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Встряхните мышь: последние копии появятся у текстового курсора или указателя вместо панели
 Shape	Форма
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Shift дважды: последние копии появляются у текстового курсора или указателя вместо панели
 Show Windows taskbar	Показать панель задач Windows
 Show Windows' taskbar	Показать панель задач Windows
 Show desktop	Показать рабочий стол

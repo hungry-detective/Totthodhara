@@ -72,6 +72,8 @@ Change	Ändern
 Changing…	Wird geändert…
 Check for updates	Nach Updates suchen
 Checking the link…	Link wird geprüft…
+Choose a folder of wallpapers	Ordner mit Hintergründen wählen
+Choose a folder…	Ordner wählen…
 Choose a live wallpaper	Ein Live-Hintergrundbild wählen
 Choose files	Dateien auswählen
 Choose…	Wählen…
@@ -203,6 +205,7 @@ Format JSON	JSON formatieren
 Found 1 event in {} ✓	1 Termin in {} gefunden ✓
 Found {} events in {} ✓	{} Termine in {} gefunden ✓
 Free, from voidtools; installed by winget, Windows' own installer	Kostenlos, von voidtools; installiert mit winget, dem Installationsprogramm von Windows
+From a folder	Aus einem Ordner
 From the section you switch "Daily" on for in the Wallpapers tab	Aus dem Bereich, für den Sie im Tab „Hintergründe“ „Täglich“ aktivieren
 GPU	GPU
 Game Mode	Spielmodus
@@ -263,6 +266,7 @@ Items on the bar	Einträge auf der Leiste
 Items to keep	Elemente behalten
 Its settings and history are gone too.	Einstellungen und Verlauf wurden ebenfalls entfernt.
 Its settings are kept for the next time.	Die Einstellungen bleiben für das nächste Mal erhalten.
+Its videos and pictures show here: point at one to play it, click to use it	Seine Videos und Bilder erscheinen hier: zeigen spielt sie ab, klicken übernimmt sie
 Join lines	Zeilen verbinden
 Keep on the shelf	In der Ablage behalten
 Keep password copies	Kopierte Kennwörter behalten
@@ -511,8 +515,8 @@ Settings	Einstellungen
 Settings and clipboard history live here	Hier liegen Einstellungen und Zwischenablageverlauf
 Settings error	Einstellungsfehler
 Shake the mouse while dragging: a shelf comes to hold it	Maus beim Ziehen schütteln: ein Regal nimmt es auf
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Maus schütteln: die neuesten Kopien erscheinen an der Schreibmarke oder am Mauszeiger, statt der Leiste
 Shape	Form
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Zweimal Umschalt: die neuesten Kopien erscheinen an der Schreibmarke oder am Mauszeiger, statt der Leiste
 Show Windows taskbar	Windows-Taskleiste anzeigen
 Show Windows' taskbar	Windows-Taskleiste anzeigen
 Show desktop	Desktop anzeigen

@@ -72,6 +72,8 @@ Change	Modifier
 Changing…	Modification…
 Check for updates	Rechercher des mises à jour
 Checking the link…	Vérification du lien…
+Choose a folder of wallpapers	Choisissez un dossier de fonds d’écran
+Choose a folder…	Choisir un dossier…
 Choose a live wallpaper	Choisir un fond d'écran animé
 Choose files	Choisir des fichiers
 Choose…	Choisir…
@@ -203,6 +205,7 @@ Format JSON	Formater le JSON
 Found 1 event in {} ✓	1 événement trouvé dans {} ✓
 Found {} events in {} ✓	{} événements trouvés dans {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Gratuit, de voidtools ; installé par winget, l’installateur de Windows
+From a folder	Depuis un dossier
 From the section you switch "Daily" on for in the Wallpapers tab	De la section où vous activez « Quotidien » dans l'onglet Fonds d'écran
 GPU	GPU
 Game Mode	Mode Jeu
@@ -263,6 +266,7 @@ Items on the bar	Éléments sur la barre
 Items to keep	Éléments à conserver
 Its settings and history are gone too.	Ses paramètres et son historique ont aussi été supprimés.
 Its settings are kept for the next time.	Ses paramètres sont conservés pour la prochaine fois.
+Its videos and pictures show here: point at one to play it, click to use it	Ses vidéos et images s’affichent ici : pointez pour la lire, cliquez pour l’utiliser
 Join lines	Joindre les lignes
 Keep on the shelf	Garder sur l'étagère
 Keep password copies	Conserver les mots de passe copiés
@@ -511,8 +515,8 @@ Settings	Paramètres
 Settings and clipboard history live here	Les paramètres et l'historique du Presse-papiers sont stockés ici
 Settings error	Erreur de paramètres
 Shake the mouse while dragging: a shelf comes to hold it	Secouez la souris en glissant : une étagère vient le garder
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Secouez la souris : vos dernières copies s’affichent près du curseur de texte ou du pointeur, à la place de la barre
 Shape	Forme
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Maj deux fois : vos dernières copies s’affichent près du curseur de texte ou du pointeur, à la place de la barre
 Show Windows taskbar	Afficher la barre des tâches Windows
 Show Windows' taskbar	Afficher la barre des tâches Windows
 Show desktop	Afficher le Bureau

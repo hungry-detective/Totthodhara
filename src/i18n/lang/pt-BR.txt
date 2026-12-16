@@ -72,6 +72,8 @@ Change	Alterar
 Changing…	Alterando…
 Check for updates	Verificar atualizações
 Checking the link…	Verificando o link…
+Choose a folder of wallpapers	Escolha uma pasta de papéis de parede
+Choose a folder…	Escolher pasta…
 Choose a live wallpaper	Escolher um papel de parede animado
 Choose files	Escolher arquivos
 Choose…	Escolher…
@@ -203,6 +205,7 @@ Format JSON	Formatar JSON
 Found 1 event in {} ✓	1 evento encontrado em {} ✓
 Found {} events in {} ✓	{} eventos encontrados em {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Gratuito, da voidtools; instalado pelo winget, o instalador do Windows
+From a folder	De uma pasta
 From the section you switch "Daily" on for in the Wallpapers tab	Da seção em que você ativa "Diário" na guia Papéis de parede
 GPU	GPU
 Game Mode	Modo de Jogo
@@ -263,6 +266,7 @@ Items on the bar	Itens na barra
 Items to keep	Itens a manter
 Its settings and history are gone too.	As configurações e o histórico também foram apagados.
 Its settings are kept for the next time.	As configurações ficam guardadas para a próxima vez.
+Its videos and pictures show here: point at one to play it, click to use it	Os vídeos e imagens dela aparecem aqui: aponte para reproduzir, clique para usar
 Join lines	Juntar linhas
 Keep on the shelf	Manter na prateleira
 Keep password copies	Guardar cópias de senhas
@@ -511,8 +515,8 @@ Settings	Configurações
 Settings and clipboard history live here	As configurações e o histórico da área de transferência ficam aqui
 Settings error	Erro nas configurações
 Shake the mouse while dragging: a shelf comes to hold it	Agite o mouse ao arrastar: uma prateleira aparece para guardar
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	Agite o mouse: suas cópias mais recentes aparecem junto ao cursor de texto ou ao ponteiro, no lugar da barra
 Shape	Forma
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	Shift duas vezes: suas cópias mais recentes aparecem junto ao cursor de texto ou ao ponteiro, no lugar da barra
 Show Windows taskbar	Mostrar barra de tarefas do Windows
 Show Windows' taskbar	Mostrar a barra de tarefas do Windows
 Show desktop	Mostrar área de trabalho

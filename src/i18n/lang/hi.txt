@@ -72,6 +72,8 @@ Change	बदलें
 Changing…	बदला जा रहा है…
 Check for updates	अपडेट की जाँच करें
 Checking the link…	लिंक जाँचा जा रहा है…
+Choose a folder of wallpapers	वॉलपेपर का फ़ोल्डर चुनें
+Choose a folder…	फ़ोल्डर चुनें…
 Choose a live wallpaper	लाइव वॉलपेपर चुनें
 Choose files	फ़ाइलें चुनें
 Choose…	चुनें…
@@ -203,6 +205,7 @@ Format JSON	JSON फ़ॉर्मेट करें
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 Free, from voidtools; installed by winget, Windows' own installer	मुफ़्त, voidtools से; Windows के अपने इंस्टॉलर winget से इंस्टॉल होता है
+From a folder	किसी फ़ोल्डर से
 From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
 GPU	GPU
 Game Mode	गेम मोड
@@ -263,6 +266,7 @@ Items on the bar	बार पर आइटम
 Items to keep	रखे जाने वाले आइटम
 Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
+Its videos and pictures show here: point at one to play it, click to use it	इसके वीडियो और चित्र यहाँ दिखते हैं: चलाने के लिए उस पर पॉइंटर रखें, इस्तेमाल के लिए क्लिक करें
 Join lines	पंक्तियाँ जोड़ें
 Keep on the shelf	शेल्फ़ पर रखें
 Keep password copies	पासवर्ड की कॉपी रखें
@@ -511,8 +515,8 @@ Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
 Settings error	सेटिंग्स त्रुटि
 Shake the mouse while dragging: a shelf comes to hold it	खींचते समय माउस हिलाएँ: उसे रखने के लिए शेल्फ़ आती है
-Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar	माउस हिलाएँ: बार की जगह आपकी नई कॉपी टेक्स्ट कर्सर या पॉइंटर के पास दिखती हैं
 Shape	आकृति
+Shift twice: your newest copies show by the text cursor, or the pointer, in place of the bar	दो बार Shift: आपकी नई कॉपियाँ टेक्स्ट कर्सर या पॉइंटर के पास दिखती हैं, बार की जगह
 Show Windows taskbar	Windows टास्कबार दिखाएँ
 Show Windows' taskbar	Windows का टास्कबार दिखाएँ
 Show desktop	डेस्कटॉप दिखाएँ
