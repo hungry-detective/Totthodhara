@@ -194,6 +194,11 @@ pub trait Panel {
     fn on_press_move(&mut self, _x: f32, _y: f32) {}
     /// Where the pointer is (before a wheel turn).
     fn on_hover(&mut self, _x: f32, _y: f32) {}
+    /// The pointer moved over it; true when what is lit under it changed.
+    fn on_pointer(&mut self, x: f32, y: f32) -> bool {
+        self.on_hover(x, y);
+        false
+    }
     /// In use though the pointer is elsewhere: the island stays open.
     fn holds_open(&self) -> bool {
         false

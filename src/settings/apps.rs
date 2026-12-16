@@ -29,6 +29,10 @@ pub enum AppsHit {
     Search,
     /// Puts a clock for this zone on the shelf bar, or takes it away.
     Clock(String),
+    /// The box that opens every zone Windows knows, to add a clock.
+    ClockMenu(RectF),
+    /// Gives this clock a short name of one's own.
+    ClockName(String),
 }
 
 // --- Searching and icons -----------------------------------------------
@@ -43,6 +47,76 @@ thread_local! {
 
 /// Icons' pixels by what the app opens, read on the finding thread.
 static PIXELS: Mutex<Option<std::collections::HashMap<String, (u32, u32, Vec<u8>)>>> = Mutex::new(None);
+
+thread_local! {
+    /// The clock being named, and the name so far.
+    static NAMING: std::cell::RefCell<Option<(String, String)>> = const { std::cell::RefCell::new(None) };
+}
+
+/// What a key did to a clock's name being typed.
+#[derive(Debug, PartialEq)]
+pub enum Naming {
+    /// No name is being typed.
+    Not,
+    Typed,
+    /// Enter: this clock now has this name ("" = its own again).
+    Done(String, String),
+    Cancelled,
+}
+
+/// Starts typing a short name for clock `id`, from `now`.
+pub fn start_naming(id: &str, now: &str) {
+    set_typing(false);
+    NAMING.with(|n| *n.borrow_mut() = Some((id.to_string(), now.to_string())));
+}
+
+pub fn naming() -> Option<(String, String)> {
+    NAMING.with(|n| n.borrow().clone())
+}
+
+/// Ends the typing, giving what was typed.
+pub fn stop_naming() -> Option<(String, String)> {
+    NAMING.with(|n| n.borrow_mut().take())
+}
+
+/// A key typed while a clock is named.
+pub fn name_char(c: char) -> Naming {
+    let Some((id, mut text)) = naming() else { return Naming::Not };
+    match c {
+        '\u{8}' => {
+            text.pop();
+        }
+        '\u{1b}' => {
+            stop_naming();
+            return Naming::Cancelled;
+        }
+        '\r' | '\t' => {
+            stop_naming();
+            return Naming::Done(id, text.trim().to_string());
+        }
+        c if !c.is_control() && text.chars().count() < crate::clipbar::clocks::TAG_MOST => text.push(c),
+        _ => {}
+    }
+    NAMING.with(|n| *n.borrow_mut() = Some((id, text)));
+    Naming::Typed
+}
+
+/// The short names after clock `id` is given `name` ("" takes it away).
+pub fn tags_after(tags: &std::collections::BTreeMap<String, String>, id: &str, name: &str) -> std::collections::BTreeMap<String, String> {
+    let mut t = tags.clone();
+    if name.trim().is_empty() {
+        t.remove(id);
+    } else {
+        t.insert(id.to_string(), name.trim().to_string());
+    }
+    t
+}
+
+/// A TOML inline table of short names.
+pub fn tags_toml(tags: &std::collections::BTreeMap<String, String>) -> String {
+    let parts: Vec<String> = tags.iter().map(|(k, v)| format!("{} = {}", super::edit::toml_string(k), super::edit::toml_string(v))).collect();
+    format!("{{ {} }}", parts.join(", "))
+}
 
 pub fn typing() -> bool {
     TYPING.with(|t| t.get())
@@ -233,29 +307,34 @@ pub fn add_height(cfg: &Config, w: f32) -> f32 {
         Found::Apps(list) => grid_h(list.len(), w),
         Found::Words(_) => LINE_H,
     };
-    TOP + part + GAP + LINE_H + 8.0 + BUTTON_H + SEARCH_H + GAP + BOTTOM
+    TOP + LINE_H + 8.0 + SEARCH_H + GAP + part + BOTTOM
 }
 
 /// The assistants found on this PC, then Paste link; `said` is what the
 /// last paste found wrong.
 pub fn draw_add(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, said: Option<&str>, hits: &mut Vec<(RectF, AppsHit)>) {
-    // Picking or pasting first, at the top; what was found on this PC under it.
+    // One row: the search box, then picking or pasting at its right; what
+    // was found on this PC under it. What the last paste found wrong takes
+    // the hint's place.
     let mut y = r.y + TOP;
-    note(p, r, y, tr("Pick a program, or copy a website's link and press Paste link."));
-    y += LINE_H + 8.0;
-    if ai::has_room(&cfg.ai) {
-        let browse = widgets::button(p, ptr, r.x + INSET, y, tr("Browse\u{2026}"));
-        hits.push((browse, AppsHit::Browse));
-        let b = widgets::button(p, ptr, browse.x + browse.w + 10.0, y, tr("Paste link"));
-        hits.push((b, AppsHit::Paste));
-        if let Some(said) = said {
+    match said {
+        Some(said) => {
             let st = TextStyle { size: 12.0, color: faint(0xB0), ..TextStyle::default() };
-            p.text(said, RectF { x: b.x + b.w + 12.0, y: y + 5.0, w: r.x + r.w - INSET - b.x - b.w - 12.0, h: LINE_H }, &st);
+            p.text(said, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: LINE_H }, &st);
         }
+        None => note(p, r, y, tr("Pick a program, or copy a website's link and press Paste link.")),
     }
-    y += BUTTON_H + GAP;
-    // The search box over what was found.
-    let field = RectF { x: r.x + INSET, y, w: (r.w - 2.0 * INSET).min(360.0), h: SEARCH_H };
+    y += LINE_H + 8.0;
+    let mut right = r.x + r.w - INSET;
+    if ai::has_room(&cfg.ai) {
+        let by = y + (SEARCH_H - BUTTON_H) / 2.0;
+        let paste = widgets::button(p, ptr, right - widgets::button_w(p, tr("Paste link")), by, tr("Paste link"));
+        hits.push((paste, AppsHit::Paste));
+        let browse = widgets::button(p, ptr, paste.x - 10.0 - widgets::button_w(p, tr("Browse\u{2026}")), by, tr("Browse\u{2026}"));
+        hits.push((browse, AppsHit::Browse));
+        right = browse.x - 12.0;
+    }
+    let field = RectF { x: r.x + INSET, y, w: (right - r.x - INSET).max(120.0), h: SEARCH_H };
     draw_search(p, ptr, field);
     hits.push((field, AppsHit::Search));
     y += SEARCH_H + GAP;
@@ -341,21 +420,68 @@ pub fn draw_player(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits:
 
 // --- The shelf bar's clocks --------------------------------------------
 
-pub fn clocks_height(w: f32) -> f32 {
-    TOP + grid_h(crate::clipbar::clocks::OFFERED.len(), w) + BOTTOM
+const CLOCK_BOX_W: f32 = 360.0;
+const CLOCK_BOX_H: f32 = 34.0;
+
+pub fn clocks_height(cfg: &Config, w: f32) -> f32 {
+    let n = cfg.shelf_bar.clocks.len();
+    TOP + if n > 0 { grid_h(n, w) + GAP + LINE_H } else { 0.0 } + CLOCK_BOX_H + BOTTOM
 }
 
-/// Every zone offered, the chosen ones marked; up to three.
+/// The clocks chosen, each taken away by a click; under them a box that
+/// lists every zone Windows knows. Up to three.
 pub fn draw_clocks(p: &mut Painter, ptr: &Pointer, r: RectF, cfg: &Config, hits: &mut Vec<(RectF, AppsHit)>) {
-    let top = r.y + TOP;
+    let mut y = r.y + TOP;
     let chosen = &cfg.shelf_bar.clocks;
-    for (i, (id, name, sub)) in crate::clipbar::clocks::OFFERED.iter().enumerate() {
-        let chip = chip_at(r, top, i);
-        let on = chosen.iter().any(|c| c.eq_ignore_ascii_case(id));
-        let (name, sub) = if *id == "Local" { (tr(k!("Your time")), tr(k!("This PC's zone"))) } else { (*name, *sub) };
-        widgets::chip(p, ptr, chip, name, Some(sub), on);
-        hits.push((chip, AppsHit::Clock((*id).to_string())));
+    let named = naming();
+    for (i, id) in chosen.iter().enumerate() {
+        let chip = chip_at(r, y, i);
+        let (name, place) = if id.eq_ignore_ascii_case("Local") {
+            (tr(k!("Your time")).to_string(), tr(k!("This PC's zone")).to_string())
+        } else {
+            crate::clipbar::clocks::shown_as(id)
+        };
+        // Its short name on the bar comes first under it: a click changes it.
+        let tag = cfg.shelf_bar.clock_tags.get(id).cloned().unwrap_or_else(|| crate::clipbar::clocks::tag_for(id, false));
+        let cross = RectF { x: chip.x + chip.w - 28.0, w: 24.0, ..chip };
+        match &named {
+            Some((nid, text)) if nid == id => {
+                widgets::chip_chosen(p, ptr, chip, &name, Some(""));
+                let field = RectF { x: chip.x + 10.0, y: chip.y + chip.h / 2.0 + 1.0, w: chip.w - 44.0, h: 17.0 };
+                p.round_rect(RectF { x: field.x - 3.0, y: field.y - 1.0, w: field.w + 6.0, h: field.h + 2.0 }, 4.0, faint(0x22));
+                let st = TextStyle { size: 11.5, weight: 600, color: widgets::ink(), mono: true, ..TextStyle::default() };
+                p.text(text, field, &st);
+                let x = (field.x + p.text_width(text, &st) + 1.0).min(field.x + field.w);
+                p.round_rect(RectF { x, y: field.y + 2.0, w: 1.5, h: field.h - 4.0 }, 0.5, p.theme.accent);
+                hits.push((chip, AppsHit::ClockName(id.clone())));
+            }
+            _ => {
+                let sub = format!("{tag}  \u{00B7}  {place}");
+                widgets::chip_chosen(p, ptr, chip, &name, Some(&sub));
+                hits.push((chip, AppsHit::ClockName(id.clone())));
+            }
+        }
+        // The × takes it away.
+        widgets::cross(p, ptr, cross, 9.0);
+        hits.push((cross, AppsHit::Clock(id.clone())));
     }
+    if !chosen.is_empty() {
+        let hint = if named.is_some() { tr(k!("Type a short name, then Enter; empty brings back its own")) } else { tr(k!("Click a clock to give it a short name")) };
+        note(p, r, y + grid_h(chosen.len(), r.w) + 4.0, hint);
+        y += LINE_H;
+    }
+    if !chosen.is_empty() {
+        y += grid_h(chosen.len(), r.w) + GAP;
+    }
+    let b = RectF { x: r.x + INSET, y, w: CLOCK_BOX_W.min(r.w - 2.0 * INSET), h: CLOCK_BOX_H };
+    let look = ptr.look(b);
+    p.round_rect(b, 6.0, faint(if look == widgets::Look::Idle { 0x0B } else { 0x12 }));
+    p.round_rect_stroke(b, 6.0, 1.0, faint(if look == widgets::Look::Idle { 0x14 } else { 0x24 }));
+    let words = if chosen.len() >= crate::clipbar::clocks::MOST { tr(k!("Add a clock (the oldest goes)")) } else { tr(k!("Add a clock")) };
+    p.icon('\u{E823}', RectF { x: b.x + 8.0, w: 22.0, ..b }, 12.0, faint(0xA0));
+    p.text(words, RectF { x: b.x + 36.0, w: b.w - 70.0, ..b }, &TextStyle { size: 13.0, color: widgets::ink(), ..TextStyle::default() });
+    p.icon('\u{E70D}', RectF { x: b.x + b.w - 32.0, w: 22.0, ..b }, 11.0, faint(0xB4));
+    hits.push((b, AppsHit::ClockMenu(b)));
 }
 
 /// The clocks after a click on `id`: added at the end, or taken away; the

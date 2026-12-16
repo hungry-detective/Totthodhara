@@ -69,6 +69,16 @@ pub fn fitted(src: (f32, f32), dst: (f32, f32), fit: LiveFit) -> (f32, f32, f32,
     ((dw - w) / 2.0, (dh - h) / 2.0, w, h)
 }
 
+/// The size Windows should decode the video to: as many pixels as it takes
+/// on the biggest screen, so it is neither stretched up from a small surface
+/// nor squeezed from a big one. Never above twice the video's own size.
+pub fn surface_size(video: (u32, u32), screen: (f32, f32), fit: LiveFit) -> (f32, f32) {
+    let (vw, vh) = (video.0.max(1) as f32, video.1.max(1) as f32);
+    let (_, _, w, h) = fitted((vw, vh), screen, fit);
+    let (w, h) = if fit == LiveFit::Stretch { (w, h) } else { (w.min(vw * 2.0), h.min(vh * 2.0)) };
+    (w.round().max(1.0), h.round().max(1.0))
+}
+
 fn register_class() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| unsafe {
@@ -148,6 +158,9 @@ pub struct LiveWall {
     pub fit: LiveFit,
     paused: bool,
     old_wallpaper: Vec<u16>,
+    /// The biggest screen (px), and whether the video's size is set yet.
+    screen: (f32, f32),
+    sized: bool,
 }
 
 impl LiveWall {
@@ -189,7 +202,7 @@ impl LiveWall {
             let root = c.CreateContainerVisual()?;
             target.SetRoot(&root)?;
             let screens: Vec<RectI> = crate::monitors::enumerate().into_iter().map(|m| m.rect).collect();
-            let mut wall = LiveWall { hwnd, _target: target, root, sprites: Vec::new(), player: None, _surface: None, file: cfg.file.clone(), fit: cfg.fit, paused: false, old_wallpaper };
+            let mut wall = LiveWall { hwnd, _target: target, root, sprites: Vec::new(), player: None, _surface: None, file: cfg.file.clone(), fit: cfg.fit, paused: false, old_wallpaper, screen: (1920.0, 1080.0), sized: false };
             match kind {
                 Kind::Video => wall.play_video(dev, cfg, &screens, area)?,
                 Kind::Picture => wall.show_picture(dev, cfg, &screens, area)?,
@@ -217,11 +230,19 @@ impl LiveWall {
         // Not music: it stays out of Windows' media controls and the island.
         player.CommandManager()?.SetIsEnabled(false)?;
         player.SetIsLoopingEnabled(true)?;
-        player.SetRealTimePlayback(true)?;
         player.SetIsMuted(cfg.mute)?;
         player.SetVolume((cfg.volume / 100.0).clamp(0.0, 1.0) as f64)?;
         let uri = Uri::CreateUri(&HSTRING::from(format!("file:///{}", cfg.file.replace('\\', "/"))))?;
         player.SetSource(&MediaSource::CreateFromUri(&uri)?)?;
+        // Without a size, Windows draws the video small and the brush
+        // stretches it up: blurry. Until it is open, the screen's size.
+        let biggest = screens.iter().copied().max_by_key(|s| s.width() as i64 * s.height() as i64).unwrap_or(area);
+        let screen = (biggest.width().max(1) as f32, biggest.height().max(1) as f32);
+        player.SetSurfaceSize(windows::Foundation::Size { Width: screen.0, Height: screen.1 })?;
+        // Once open, `fit_video` sets the video's own size. Not from the
+        // player's MediaOpened: that runs on another thread, and touching
+        // the player there while this thread pauses it froze the app.
+        self.screen = screen;
         let surface = player.GetSurface(&dev.compositor)?;
         let stretch = match cfg.fit {
             LiveFit::Fill => CompositionStretch::UniformToFill,
@@ -279,6 +300,29 @@ impl LiveWall {
         }
     }
 
+    /// Once the video is open, has Windows decode it at the size it takes
+    /// on screen. Called on the app's own thread.
+    pub fn fit_video(&mut self) {
+        if self.sized {
+            return;
+        }
+        let Some(p) = &self.player else {
+            self.sized = true;
+            return;
+        };
+        let natural = p.PlaybackSession().and_then(|s| Ok((s.NaturalVideoWidth()?, s.NaturalVideoHeight()?)));
+        if let Ok((w, h)) = natural
+            && w > 0
+            && h > 0
+        {
+            let (sw, sh) = surface_size((w, h), self.screen, self.fit);
+            if let Err(e) = p.SetSurfaceSize(windows::Foundation::Size { Width: sw, Height: sh }) {
+                log::debug(&format!("live wallpaper size: {e}"));
+            }
+            self.sized = true;
+        }
+    }
+
     pub fn set_sound(&self, mute: bool, volume: f32) {
         if let Some(p) = &self.player {
             let _ = p.SetIsMuted(mute);
@@ -309,6 +353,16 @@ impl Drop for LiveWall {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_video_is_decoded_at_the_size_it_takes_on_screen() {
+        assert_eq!(surface_size((1920, 1080), (2560.0, 1440.0), LiveFit::Fill), (2560.0, 1440.0));
+        assert_eq!(surface_size((3840, 2160), (1920.0, 1080.0), LiveFit::Fill), (1920.0, 1080.0));
+        // A small video is not blown up past twice its size.
+        assert_eq!(surface_size((640, 360), (3840.0, 2160.0), LiveFit::Fit), (1280.0, 720.0));
+        assert_eq!(surface_size((1080, 1920), (1920.0, 1080.0), LiveFit::Stretch), (1920.0, 1080.0));
+        assert_eq!(surface_size((0, 0), (1920.0, 1080.0), LiveFit::Fill).0 >= 1.0, true);
+    }
 
     #[test]
     fn files_are_told_by_their_extension() {

@@ -12,6 +12,8 @@ About this PC
 Above Windows' taskbar; maximised windows stop at it
 Accessibility
 Activation
+Add a clock
+Add a clock (the oldest goes)
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
@@ -74,6 +76,8 @@ Clear history
 Clear sky
 Clear unpinned?
 Clear?
+Cleared
+Click a clock to give it a short name
 Click animation
 Click to add
 Clicking an item also pastes it where you were typing
@@ -139,7 +143,7 @@ Display
 Dot
 Download and upload, every second
 Drag all
-Drag files, pictures or text and a place to drop them shows above the bar
+Drag files, pictures or text over the bar and a place to drop them opens in it
 Drag it out
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
 Drive {}
@@ -187,6 +191,7 @@ Fonts
 For the weather in the Widgets tab
 Force end
 Forest
+Forgets everything opened from Search
 Format JSON
 Found 1 event in {} ✓
 Found {} events in {} ✓
@@ -212,7 +217,10 @@ Heavy rain
 Height
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
+Hide clocks
 Hide in fullscreen
+Hide meters
+Hide network speed
 Hide the pointer
 Hold it down and drag
 How busy the PC is; drag it anywhere on the bar
@@ -349,6 +357,7 @@ No place by that name
 No screenshot
 No sound device
 No wireless displays found
+No zone has that name.
 None chosen
 None yet: add some below.
 None. Use the bell-off button on a notification to mute its app.
@@ -484,6 +493,7 @@ Screenshot key
 Screenshot taken
 Search
 Search apps
+Search history
 Search key
 Search the web for “{}”
 Second screen only
@@ -503,6 +513,8 @@ Show hidden icons
 Show it
 Show notch
 Show notifications
+Show on Windows' taskbar
+Show recent searches
 Show the Clip Bar
 Show tray icon
 Showers
@@ -638,6 +650,8 @@ Turn auto-hide on
 Turn off an app's banners in Windows to see it only here
 Turn on location for desktop apps to see networks
 Turn on the color filter shortcut in Settings once
+Type a city, country or +6
+Type a short name, then Enter; empty brings back its own
 Type your town to see it here
 Typing
 UPPER CASE
@@ -676,6 +690,7 @@ What a marked click looks like
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
+What you opened shows while nothing is typed; off keeps none
 Whatever you start shows up here
 When nothing is playing
 When several apps have music, the island shows this one

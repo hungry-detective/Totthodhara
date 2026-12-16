@@ -113,6 +113,7 @@ enum Hit {
     /// The language box, where it is (DIP).
     LanguageMenu(RectF),
     GetEverything,
+    ClearSearches,
     Slider(usize, RectF),
     Panel(&'static str, bool),
     Theme(String),
@@ -143,6 +144,8 @@ const SLIDE_FRAME_MS: u32 = 15;
 /// While Everything is being got, its row is drawn again.
 const TIMER_EVERYTHING: usize = 5;
 const TIMER_PREVIEW: usize = 4;
+/// Frames of a row's glow.
+const TIMER_FLASH: usize = 6;
 const PREVIEW_FRAME_MS: u32 = 33;
 /// A click mark's tile there, and the mark in it (DIP).
 const CLICK_TILE_H: f32 = 96.0;
@@ -187,6 +190,23 @@ struct View {
     size: (f32, f32),
     /// The switch flipped last: its table, key, the side it went to, and when.
     flip: Option<(&'static str, &'static str, bool, Instant)>,
+    /// A row shown from elsewhere (a right-click on the Clip Bar): it glows
+    /// for a moment so it is found.
+    flash: Option<(usize, Instant)>,
+    /// Search's history was just cleared: the button says so.
+    cleared_searches: bool,
+}
+
+/// How long a row shown from elsewhere glows.
+const FLASH_MS: u128 = 1600;
+
+/// The glow `ms` after it began: up twice, then gone (0 to 1).
+fn flash_strength(ms: u128) -> f32 {
+    if ms >= FLASH_MS {
+        return 0.0;
+    }
+    let t = ms as f32 / FLASH_MS as f32;
+    ((t * 2.0 * std::f32::consts::TAU).cos() * -0.5 + 0.5) * (1.0 - t)
 }
 
 /// Opens the Settings window, or brings it forward if it is already open.
@@ -205,6 +225,28 @@ pub fn open(dev: &RenderDevice) {
     if let Err(e) = create(dev) {
         log::debug(&format!("settings window failed: {e}"));
     }
+}
+
+/// Opens Settings at page `page`, scrolled to the row named `row` (their
+/// English names).
+pub fn open_at(dev: &RenderDevice, page: &str, row: &str) {
+    open(dev);
+    let Some(w) = state(HWND(OPEN.get() as *mut _)) else { return };
+    let Some(i) = w.view.pages.iter().position(|p| p.title == page) else { return };
+    w.view.page = i;
+    w.view.scroll = 0.0;
+    let heights = w.view.row_heights();
+    let p = &w.view.pages[i];
+    if let Some(r) = p.rows.iter().position(|r| r.label == row) {
+        let (ys, _) = stack(&heights, &cards(&p.rows));
+        w.view.scroll = View::preview_room(p) + ys[r] - 12.0;
+        w.view.flash = Some((r, Instant::now()));
+        unsafe {
+            SetTimer(Some(w.hwnd), TIMER_FLASH, 30, None);
+        }
+    }
+    w.view.clamp_scroll();
+    w.redraw();
 }
 
 /// Something it shows has changed elsewhere.
@@ -380,7 +422,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { logo, pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { logo, pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, cleared_searches: false, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, flash: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -465,6 +507,14 @@ impl Win {
             }
             WM_MOUSELEAVE => self.on_leave(),
             // Typed into the Apps page's search box.
+            0x0102 if apps::naming().is_some() => {
+                if let Some(c) = char::from_u32(wparam.0 as u32) {
+                    match apps::name_char(c) {
+                        apps::Naming::Done(id, name) => self.save_clock_name(&id, &name),
+                        _ => self.redraw(),
+                    }
+                }
+            }
             0x0102 if char::from_u32(wparam.0 as u32).is_some_and(apps::type_char) => self.redraw(),
             WM_MOUSEWHEEL => {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
@@ -483,6 +533,15 @@ impl Win {
                 if !apps::looking() {
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd), TIMER_APPS);
+                    }
+                }
+                self.redraw();
+            }
+            WM_TIMER if wparam.0 == TIMER_FLASH => {
+                if self.view.flash.is_none_or(|(_, at)| at.elapsed().as_millis() >= FLASH_MS) {
+                    self.view.flash = None;
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_FLASH);
                     }
                 }
                 self.redraw();
@@ -620,11 +679,28 @@ impl Win {
         self.hits = hits;
     }
 
-    /// The list of languages under their box; the one picked is written.
-    fn pick_language(&mut self, b: RectF) {
-        let list = languages();
-        let chosen = chosen_language(&self.view.cfg.general.language);
-        let lines: Vec<_> = list.iter().enumerate().map(|(i, (code, _))| crate::clipbar::menu::item(if *code == chosen { '\u{E73E}' } else { ' ' }, &language_label(code), i + 1)).collect();
+    /// Writes the short name of clock `id`.
+    fn save_clock_name(&mut self, id: &str, name: &str) {
+        let tags = apps::tags_after(&self.view.cfg.shelf_bar.clock_tags, id, name);
+        if tags == self.view.cfg.shelf_bar.clock_tags {
+            self.redraw();
+        } else {
+            self.write("shelf_bar", "clock_tags", &apps::tags_toml(&tags));
+        }
+    }
+
+    /// Lists drawn by Settings (zones, languages) in its own light or dark.
+    fn list_theme(&self) -> crate::config::Theme {
+        let mut t = self.view.cfg.active_theme().clone();
+        t.text = ink();
+        t.subtext = faint(0xA0);
+        t.tint = if widgets::is_light() { Rgba(0xF3, 0xF3, 0xF3, 0xE6) } else { Rgba(0x24, 0x24, 0x24, 0xE6) };
+        t
+    }
+
+    /// Under box `b` (client DIP), in screen pixels, and the work area of
+    /// the screen it is on: where a list for the box opens.
+    fn below(&self, b: RectF) -> ((i32, i32), crate::layout::RectI) {
         let s = self.scale;
         let mut at = windows::Win32::Foundation::POINT { x: (b.x * s) as i32, y: ((b.y + b.h + 4.0) * s) as i32 };
         let mut mi = windows::Win32::Graphics::Gdi::MONITORINFO { cbSize: size_of::<windows::Win32::Graphics::Gdi::MONITORINFO>() as u32, ..Default::default() };
@@ -634,8 +710,44 @@ impl Win {
             let _ = windows::Win32::Graphics::Gdi::GetMonitorInfoW(mon, &mut mi);
             crate::layout::RectI { left: mi.rcWork.left, top: mi.rcWork.top, right: mi.rcWork.right, bottom: mi.rcWork.bottom }
         };
-        let theme = self.view.cfg.active_theme();
-        let id = crate::clipbar::menu::pick(&self.dev, &self.text, &theme, &lines, (at.x, at.y), screen, s);
+        ((at.x, at.y), screen)
+    }
+
+    /// Every zone Windows knows, as in its own list, with a search line;
+    /// the one picked becomes a clock on the Clip Bar.
+    fn pick_clock(&mut self, b: RectF) {
+        use crate::clipbar::{clocks, finder};
+        let zones = clocks::named_zones();
+        let mut entries = vec![finder::Entry { label: format!("{} \u{2014} {}", tr(k!("Your time")), tr(k!("This PC's zone"))), words: format!("{} {} local", tr(k!("Your time")), tr(k!("This PC's zone"))) }];
+        entries.extend(zones.iter().map(|z| finder::Entry { label: z.display.clone(), words: z.words() }));
+        let id_of = |i: usize| if i == 0 { "Local".to_string() } else { zones[i - 1].id.clone() };
+        let chosen = self.view.cfg.shelf_bar.clocks.clone();
+        let marked: Vec<usize> = (0..entries.len()).filter(|&i| chosen.iter().any(|c| c.eq_ignore_ascii_case(&id_of(i)))).collect();
+        // This PC's zone is selected first, as Windows' own list does.
+        let here = clocks::local_id();
+        let start = zones.iter().position(|z| z.id.eq_ignore_ascii_case(&here)).map_or(0, |i| i + 1);
+        let (at, screen) = self.below(b);
+        let theme = self.list_theme();
+        let words = finder::Words { hint: tr(k!("Type a city, country or +6")), none: tr(k!("No zone has that name.")) };
+        let pick = finder::pick(&self.dev, &self.text, &theme, &entries, &marked, start, words, at, b.w.max(380.0), screen, self.scale);
+        match pick.map(id_of) {
+            Some(id) if !chosen.iter().any(|c| c.eq_ignore_ascii_case(&id)) => {
+                let now = apps::clocks_after(&chosen, &id);
+                self.write("shelf_bar", "clocks", &crate::settings::edit::toml_array(&now));
+            }
+            _ => self.redraw(),
+        }
+    }
+
+    /// The list of languages under their box; the one picked is written.
+    fn pick_language(&mut self, b: RectF) {
+        let list = languages();
+        let chosen = chosen_language(&self.view.cfg.general.language);
+        let lines: Vec<_> = list.iter().enumerate().map(|(i, (code, _))| crate::clipbar::menu::item(if *code == chosen { '\u{E73E}' } else { ' ' }, &language_label(code), i + 1)).collect();
+        let s = self.scale;
+        let ((ax, ay), screen) = self.below(b);
+        let theme = self.list_theme();
+        let id = crate::clipbar::menu::pick(&self.dev, &self.text, &theme, &lines, (ax, ay), screen, s);
         match list.get(id.wrapping_sub(1)) {
             Some((code, _)) if id > 0 => self.write("general", "language", &toml_string(code)),
             _ => self.redraw(),
@@ -650,6 +762,14 @@ impl Win {
     fn on_down(&mut self, (x, y): (f32, f32)) {
         let was_typing = apps::typing();
         apps::set_typing(false);
+        // A click anywhere else keeps the clock's new name.
+        let hit_now = self.hit_at((x, y));
+        if let Some((id, name)) = apps::naming()
+            && !matches!(&hit_now, Some(Hit::Apps(AppsHit::ClockName(n))) if *n == id)
+        {
+            apps::stop_naming();
+            self.save_clock_name(&id, &name);
+        }
         let Some(hit) = self.hit_at((x, y)) else {
             if was_typing {
                 self.redraw();
@@ -687,6 +807,11 @@ impl Win {
             Hit::Theme(name) => self.write("", "theme", &toml_string(&name)),
             Hit::Language(code) => self.write("general", "language", &toml_string(code)),
             Hit::LanguageMenu(b) => self.pick_language(b),
+            Hit::ClearSearches => {
+                crate::search::recent::Recent::load(crate::config::data_dir().join("search.json")).clear();
+                self.view.cleared_searches = true;
+                self.redraw();
+            }
             Hit::GetEverything => {
                 crate::search::everything::get();
                 // Says how it goes until it runs.
@@ -763,6 +888,14 @@ impl Win {
             AppsHit::Clock(id) => {
                 let now = apps::clocks_after(&self.view.cfg.shelf_bar.clocks, &id);
                 self.write("shelf_bar", "clocks", &crate::settings::edit::toml_array(&now));
+            }
+            AppsHit::ClockMenu(b) => self.pick_clock(b),
+            AppsHit::ClockName(id) => {
+                if apps::naming().is_none() {
+                    let now = self.view.cfg.shelf_bar.clock_tags.get(&id).cloned().unwrap_or_else(|| crate::clipbar::clocks::tag_for(&id, false));
+                    apps::start_naming(&id, &now);
+                }
+                self.redraw();
             }
             AppsHit::Search => {
                 apps::set_typing(true);
@@ -886,9 +1019,35 @@ impl View {
         if page.rows.iter().any(|r| matches!(r.control, Control::Themes)) { PREVIEW_H + CARD_GAP } else { 0.0 }
     }
 
-    /// How tall each row of the page is.
+    /// How tall each row of the page is. The tabs' switches are tiles side
+    /// by side: the first of each line of tiles takes the line's height.
     fn row_heights(&self) -> Vec<f32> {
-        self.pages[self.page].rows.iter().map(|r| self.row_height(r)).collect()
+        let rows = &self.pages[self.page].rows;
+        let mut h: Vec<f32> = rows.iter().map(|r| self.row_height(r)).collect();
+        let n = tiles_in_row(self.content_w());
+        for g in cards(rows).into_iter().filter(|g| is_tiles(rows, g)) {
+            for i in g.clone() {
+                let k = i - g.start;
+                let last_line = k / n == (g.len() - 1) / n;
+                h[i] = if k % n == 0 { TILE_H + if last_line { 0.0 } else { TILE_GAP } } else { 0.0 };
+            }
+        }
+        h
+    }
+
+    /// A tab's switch as a tile: its name, and the switch at its right.
+    fn draw_tile(&self, p: &mut Painter, r: RectF, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
+        let Control::Panel(name) = row.control else { return };
+        widgets::card(p, r);
+        let look = self.ptr.look(r);
+        widgets::card_lit(p, r, look);
+        let on = self.cfg.panels.iter().any(|p| p == name);
+        let right = r.x + r.w - INSET;
+        let cy = r.y + r.h / 2.0;
+        widgets::switch_at(p, right, cy, self.slid("panels", name, on), look);
+        let label = TextStyle { size: 14.0, color: ink(), ..TextStyle::default() };
+        p.text(tr(row.label), RectF { x: r.x + INSET, y: cy - 10.0, w: r.w - 2.0 * INSET - widgets::SWITCH_W - 10.0, h: 20.0 }, &label);
+        hits.push((r, Hit::Panel(name, !on)));
     }
 
     /// Keeps the page's scroll within its content.
@@ -919,7 +1078,20 @@ impl View {
         let groups = cards(&page.rows);
         let (ys, _) = stack(&heights, &groups);
         let shows = |r: RectF| r.y + r.h > view.y && r.y < view.y + view.h;
+        let n = tiles_in_row(w);
+        let tw = (w - (n - 1) as f32 * TILE_GAP) / n as f32;
         for g in groups {
+            if is_tiles(&page.rows, &g) {
+                for i in g.clone() {
+                    let k = i - g.start;
+                    let first = g.start + k / n * n;
+                    let r = RectF { x: x + (k % n) as f32 * (tw + TILE_GAP), y: y + ys[first], w: tw, h: TILE_H };
+                    if shows(r) {
+                        self.draw_tile(p, r, &page.rows[i], hits);
+                    }
+                }
+                continue;
+            }
             let last = g.end - 1;
             for i in g.clone() {
                 let r = RectF { x, y: y + ys[i], w, h: heights[i] };
@@ -933,6 +1105,14 @@ impl View {
                     widgets::card_lit(p, c, self.ptr.look(r));
                 }
                 self.draw_row(p, r, i, &page.rows[i], hits);
+                if let Some((fi, at)) = self.flash
+                    && fi == i
+                {
+                    let k = flash_strength(at.elapsed().as_millis());
+                    let a = p.theme.accent;
+                    p.round_rect(c, 8.0, Rgba(a.0, a.1, a.2, (k * 60.0) as u8));
+                    p.round_rect_stroke(c, 8.0, 1.5, Rgba(a.0, a.1, a.2, (k * 255.0) as u8));
+                }
             }
         }
         p.pop_clip();
@@ -1026,6 +1206,16 @@ impl View {
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_language_box(p, right, cy, hits),
             Control::Everything => draw_everything(p, &self.ptr, right, cy, hits),
+            Control::ClearSearches => {
+                if self.cleared_searches {
+                    widgets::switch_words(p, right, cy, tr("Cleared"));
+                } else {
+                    let st = TextStyle { size: 13.0, ..TextStyle::default() };
+                    let w = p.text_width(tr("Clear"), &st).ceil() + 32.0;
+                    let b = widgets::button(p, &self.ptr, right - w, cy - 15.0, tr("Clear"));
+                    hits.push((b, Hit::ClearSearches));
+                }
+            }
             Control::ClickStyles => self.draw_click_styles(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
@@ -1248,6 +1438,21 @@ fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
 const ROW_GAP: f32 = 4.0;
 
 /// A row's card: its rect, a little in from the next row on each side it has one.
+/// The tabs' tiles: how tall, the room between them, and the least width.
+const TILE_H: f32 = 50.0;
+const TILE_GAP: f32 = 8.0;
+const TILE_MIN_W: f32 = 210.0;
+
+/// Two or three tiles side by side, as the page's width allows.
+fn tiles_in_row(w: f32) -> usize {
+    (((w + TILE_GAP) / (TILE_MIN_W + TILE_GAP)) as usize).clamp(2, 3)
+}
+
+/// The card of tabs switched on and off: shown as tiles.
+fn is_tiles(rows: &[Row], g: &Range<usize>) -> bool {
+    g.clone().all(|i| matches!(rows[i].control, Control::Panel(_)))
+}
+
 fn row_card(r: RectF, first: bool, last: bool) -> RectF {
     let top = if first { 0.0 } else { ROW_GAP / 2.0 };
     let bottom = if last { 0.0 } else { ROW_GAP / 2.0 };
@@ -1289,7 +1494,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::AiAssistants => apps::assistants_height(cfg, w),
         Control::AiAdd => apps::add_height(cfg, w),
         Control::Player => apps::player_height(cfg, w),
-        Control::Clocks => apps::clocks_height(w),
+        Control::Clocks => apps::clocks_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::LiveFile => 124.0,
@@ -1502,7 +1707,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { logo: None, pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { logo: None, pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, cleared_searches: false, ptr, size: (W, H), flip: None, flash: None };
         v.clamp_scroll();
         v
     }
@@ -1575,6 +1780,32 @@ mod tests {
 
     #[test]
     #[ignore = "pictures to look at"]
+    fn picture_settings_tabs_and_clocks() {
+        drawn("settings-tabs", &view("Tabs", Pointer::default()));
+        let mut v = view("Clip Bar", Pointer::default());
+        v.cfg.shelf_bar.clocks = vec!["Local".into(), "Nepal Standard Time".into()];
+        v.scroll = f32::MAX;
+        v.clamp_scroll();
+        drawn("settings-clipbar-end", &v);
+    }
+
+    #[test]
+    fn a_shown_row_glows_then_goes() {
+        assert_eq!(flash_strength(0), 0.0);
+        assert!(flash_strength(FLASH_MS / 4) > 0.5);
+        assert_eq!(flash_strength(FLASH_MS), 0.0);
+    }
+
+    #[test]
+    fn tabs_sit_two_or_three_to_a_line() {
+        assert_eq!(tiles_in_row(400.0), 2);
+        assert_eq!(tiles_in_row(560.0), 2);
+        assert_eq!(tiles_in_row(800.0), 3);
+        assert_eq!(tiles_in_row(1400.0), 3);
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
     fn picture_settings_about() {
         drawn("settings-about", &view("Data & about", Pointer::default()));
     }
@@ -1582,7 +1813,7 @@ mod tests {
     #[test]
     #[ignore = "pictures to look at"]
     fn picture_settings_ai() {
-        let mut v = view("AI", Pointer::default());
+        let mut v = view("Apps", Pointer::default());
         v.cfg.ai.hidden = vec!["poe".into(), "kimi".into()];
         v.cfg.ai.apps = vec![
             config::AiApp { name: "Claude".into(), target: r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude".into() },

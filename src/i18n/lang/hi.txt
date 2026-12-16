@@ -19,6 +19,8 @@ About this PC	इस PC के बारे में
 Above Windows' taskbar; maximised windows stop at it	Windows टास्कबार के ऊपर; बड़ी की गई विंडो इस पर रुकती हैं
 Accessibility	पहुँच-योग्यता
 Activation	सक्रियण
+Add a clock	घड़ी जोड़ें
+Add a clock (the oldest goes)	घड़ी जोड़ें (सबसे पुरानी हटेगी)
 Add a reminder, e.g. Meeting 15:30	रिमाइंडर जोड़ें, जैसे मीटिंग 15:30
 Add a task, e.g. Pay rent friday	कार्य जोड़ें, जैसे किराया भरना 18:00
 Add a time, like 6pm or tomorrow	समय जोड़ें, जैसे 6pm या tomorrow
@@ -81,6 +83,8 @@ Clear history	इतिहास साफ़ करें
 Clear sky	साफ़ आसमान
 Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
+Cleared	साफ़ किया गया
+Click a clock to give it a short name	किसी घड़ी को छोटा नाम देने के लिए उस पर क्लिक करें
 Click animation	क्लिक एनिमेशन
 Click to add	जोड़ने के लिए क्लिक करें
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
@@ -146,7 +150,7 @@ Display	डिस्प्ले
 Dot	बिंदु
 Download and upload, every second	डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
-Drag files, pictures or text and a place to drop them shows above the bar	फ़ाइलें, तस्वीरें या टेक्स्ट खींचें, बार के ऊपर उन्हें छोड़ने की जगह दिखेगी
+Drag files, pictures or text over the bar and a place to drop them opens in it	फ़ाइलें, चित्र या टेक्स्ट बार पर खींचें और उसमें उन्हें छोड़ने की जगह खुलती है
 Drag it out	इसे बाहर खींचें
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
 Drive {}	ड्राइव {}
@@ -194,6 +198,7 @@ Fonts	फ़ॉन्ट
 For the weather in the Widgets tab	विजेट टैब में मौसम के लिए
 Force end	ज़बरदस्ती बंद करें
 Forest	वन
+Forgets everything opened from Search	खोज से खोली गई हर चीज़ भूल जाता है
 Format JSON	JSON फ़ॉर्मेट करें
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
@@ -219,7 +224,10 @@ Heavy rain	भारी बारिश
 Height	ऊँचाई
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
+Hide clocks	घड़ियाँ छिपाएँ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
+Hide meters	मीटर छिपाएँ
+Hide network speed	नेटवर्क गति छिपाएँ
 Hide the pointer	पॉइंटर छिपाएँ
 Hold it down and drag	दबाए रखें और खींचें
 How busy the PC is; drag it anywhere on the bar	PC कितना व्यस्त है; इसे बार पर कहीं भी खींचें
@@ -356,6 +364,7 @@ No place by that name	इस नाम की कोई जगह नहीं
 No screenshot	कोई स्क्रीनशॉट नहीं
 No sound device	कोई ध्वनि डिवाइस नहीं
 No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
+No zone has that name.	इस नाम का कोई समय क्षेत्र नहीं है।
 None chosen	कुछ नहीं चुना
 None yet: add some below.	अभी कोई नहीं: नीचे जोड़ें।
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
@@ -491,6 +500,7 @@ Screenshot key	स्क्रीनशॉट कुंजी
 Screenshot taken	स्क्रीनशॉट लिया गया
 Search	खोज
 Search apps	ऐप्स खोजें
+Search history	खोज इतिहास
 Search key	खोज कुंजी
 Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
@@ -510,6 +520,8 @@ Show hidden icons	छिपे हुए आइकन दिखाएँ
 Show it	फ़ोल्डर में दिखाएँ
 Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
+Show on Windows' taskbar	Windows टास्कबार पर दिखाएँ
+Show recent searches	हाल की खोजें दिखाएँ
 Show the Clip Bar	Clip Bar दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
@@ -645,6 +657,8 @@ Turn auto-hide on	स्वतः छिपाना चालू करें
 Turn off an app's banners in Windows to see it only here	किसी ऐप को सिर्फ़ यहाँ देखने के लिए Windows में उसके बैनर बंद करें
 Turn on location for desktop apps to see networks	नेटवर्क देखने के लिए डेस्कटॉप ऐप्स के लिए स्थान चालू करें
 Turn on the color filter shortcut in Settings once	सेटिंग्स में एक बार रंग फ़िल्टर शॉर्टकट चालू करें
+Type a city, country or +6	शहर, देश या +6 लिखें
+Type a short name, then Enter; empty brings back its own	छोटा नाम लिखें, फिर Enter; ख़ाली छोड़ने पर उसका अपना नाम लौट आता है
 Type your town to see it here	यहाँ देखने के लिए अपना शहर लिखें
 Typing	टाइपिंग
 UPPER CASE	बड़े अक्षर (UPPER)
@@ -683,6 +697,7 @@ What a marked click looks like	चिह्नित क्लिक कैस�
 What drops down from the island	आइलैंड से क्या नीचे आता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
 What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
+What you opened shows while nothing is typed; off keeps none	जब तक कुछ नहीं लिखा, खोला गया दिखता है; बंद होने पर कुछ नहीं रखा जाता
 Whatever you start shows up here	आप जो भी चलाएँगे, वह यहाँ दिखेगा
 When nothing is playing	जब कुछ नहीं चल रहा हो
 When several apps have music, the island shows this one	जब कई ऐप में संगीत हो, तो आइलैंड यह दिखाता है

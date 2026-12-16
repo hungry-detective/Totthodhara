@@ -52,7 +52,7 @@ pub fn place(anchor: RectI, work: RectI, scale: f32) -> RectI {
 }
 
 /// Search as a launcher: wide, in the middle of `work`.
-pub const LAUNCHER_W: f32 = 640.0;
+pub const LAUNCHER_W: f32 = 560.0;
 pub const LAUNCHER_H: f32 = 470.0;
 pub fn place_launcher(work: RectI, scale: f32) -> RectI {
     let px = |v: f32| (v * scale).round() as i32;
@@ -70,10 +70,17 @@ pub fn body(w: f32, h: f32) -> RectF {
 
 /// The room in the title row after the title and before the ×, for the
 /// panel's own tools (DIP).
-pub fn head_room(w: f32, title_w: f32) -> RectF {
+pub fn head_room(w: f32, title_w: f32, bar_button: bool) -> RectF {
     let x = PAD + 32.0 + title_w + 12.0;
     let h = 26.0;
-    RectF { x, y: (HEAD_H - h) / 2.0 + 2.0, w: (close_rect(w).x - 8.0 - x).max(0.0), h }
+    let end = if bar_button { bar_rect(w).x } else { close_rect(w).x };
+    RectF { x, y: (HEAD_H - h) / 2.0 + 2.0, w: (end - 8.0 - x).max(0.0), h }
+}
+
+/// The grid button left of the ×: back to the Clip Bar (DIP).
+pub fn bar_rect(w: f32) -> RectF {
+    let c = close_rect(w);
+    RectF { x: c.x - CLOSE - 4.0, ..c }
 }
 
 /// The × at the top right (DIP).
@@ -96,6 +103,8 @@ pub struct Board {
     pub before: Option<HWND>,
     /// The pointer is over the ×.
     pub over_close: bool,
+    /// The pointer is over the button back to the Clip Bar.
+    pub over_bar: bool,
 }
 
 thread_local! {
@@ -147,7 +156,7 @@ impl Board {
             Ok(visual)
         })();
         match built {
-            Ok(visual) => Ok(Board { hwnd, which, visual, rect, scale, hits: Vec::new(), press: None, before: None, over_close: false }),
+            Ok(visual) => Ok(Board { hwnd, which, visual, rect, scale, hits: Vec::new(), press: None, before: None, over_close: false, over_bar: false }),
             Err(e) => {
                 unsafe {
                     let _ = DestroyWindow(hwnd);
@@ -188,7 +197,16 @@ impl Board {
 }
 
 /// The title row: the clipboard's icon and name, and the ×.
-pub fn draw_head(p: &mut Painter, w: f32, theme: &Theme, title: &str, over_close: bool) {
+/// The title row: the icon, `title`, the button back to the bar when
+/// `bar` is Some (whether the pointer is on it), and the ×.
+pub fn draw_head(p: &mut Painter, w: f32, theme: &Theme, title: &str, over_close: bool, bar: Option<bool>, glyph: char) {
+    if let Some(over) = bar {
+        let b = bar_rect(w);
+        if over {
+            p.round_rect(b, 7.0, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x22));
+        }
+        p.icon(glyph, b, 13.0, theme.text);
+    }
     let st = TextStyle { size: 14.0, weight: 600, color: theme.text, ..TextStyle::default() };
     p.icon('\u{E77F}', RectF { x: PAD + 4.0, y: 6.0, w: 20.0, h: HEAD_H - 6.0 }, 15.0, theme.text);
     p.text(title, RectF { x: PAD + 32.0, y: 6.0, w: w - 2.0 * PAD - 80.0, h: HEAD_H - 6.0 }, &st);

@@ -19,6 +19,8 @@ About this PC	Giới thiệu
 Above Windows' taskbar; maximised windows stop at it	Trên thanh tác vụ của Windows; cửa sổ phóng to dừng ở đó
 Accessibility	Hỗ trợ tiếp cận
 Activation	Kích hoạt
+Add a clock	Thêm đồng hồ
+Add a clock (the oldest goes)	Thêm đồng hồ (cái cũ nhất sẽ bị bỏ)
 Add a reminder, e.g. Meeting 15:30	Thêm lời nhắc, ví dụ: Họp 15:30
 Add a task, e.g. Pay rent friday	Thêm việc, ví dụ: Trả tiền nhà 18:00
 Add a time, like 6pm or tomorrow	Thêm giờ, ví dụ 6pm hoặc “tomorrow”
@@ -81,6 +83,8 @@ Clear history	Xóa lịch sử
 Clear sky	Trời quang
 Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
+Cleared	Đã xóa
+Click a clock to give it a short name	Bấm vào đồng hồ để đặt tên ngắn
 Click animation	Hiệu ứng nhấp
 Click to add	Nhấp để thêm
 Clicking an item also pastes it where you were typing	Nhấp vào một mục cũng sẽ dán nó vào nơi bạn đang gõ
@@ -146,7 +150,7 @@ Display	Hiển thị
 Dot	Chấm
 Download and upload, every second	Tải xuống và tải lên, mỗi giây
 Drag all	Kéo tất cả
-Drag files, pictures or text and a place to drop them shows above the bar	Kéo tệp, ảnh hoặc văn bản và chỗ thả sẽ hiện phía trên thanh
+Drag files, pictures or text over the bar and a place to drop them opens in it	Kéo tệp, hình ảnh hoặc văn bản lên thanh và một chỗ để thả sẽ mở ra trong đó
 Drag it out	Kéo ra ngoài
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
 Drive {}	Ổ đĩa {}
@@ -194,6 +198,7 @@ Fonts	Phông chữ
 For the weather in the Widgets tab	Cho thời tiết trong tab Tiện ích
 Force end	Buộc kết thúc
 Forest	Rừng
+Forgets everything opened from Search	Quên mọi thứ đã mở từ Tìm kiếm
 Format JSON	Định dạng JSON
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
@@ -219,7 +224,10 @@ Heavy rain	Mưa lớn
 Height	Chiều cao
 Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
+Hide clocks	Ẩn đồng hồ
 Hide in fullscreen	Ẩn khi toàn màn hình
+Hide meters	Ẩn đồng hồ đo
+Hide network speed	Ẩn tốc độ mạng
 Hide the pointer	Ẩn con trỏ
 Hold it down and drag	Giữ và kéo
 How busy the PC is; drag it anywhere on the bar	Mức bận của PC; kéo đến bất kỳ đâu trên thanh
@@ -356,6 +364,7 @@ No place by that name	Không có địa điểm nào mang tên đó
 No screenshot	Chưa có ảnh chụp màn hình
 No sound device	Không có thiết bị âm thanh
 No wireless displays found	Không tìm thấy màn hình không dây
+No zone has that name.	Không có múi giờ nào có tên đó.
 None chosen	Chưa chọn
 None yet: add some below.	Chưa có: thêm bên dưới.
 None. Use the bell-off button on a notification to mute its app.	Không có. Dùng nút chuông gạch chéo trên thông báo để tắt thông báo của ứng dụng đó.
@@ -491,6 +500,7 @@ Screenshot key	Phím chụp màn hình
 Screenshot taken	Đã chụp màn hình
 Search	Tìm kiếm
 Search apps	Tìm ứng dụng
+Search history	Lịch sử tìm kiếm
 Search key	Phím tìm kiếm
 Search the web for “{}”	Tìm “{}” trên web
 Second screen only	Chỉ màn hình thứ hai
@@ -510,6 +520,8 @@ Show hidden icons	Hiện biểu tượng ẩn
 Show it	Hiện nó
 Show notch	Hiện notch
 Show notifications	Hiện thông báo
+Show on Windows' taskbar	Hiện trên thanh tác vụ Windows
+Show recent searches	Hiện tìm kiếm gần đây
 Show the Clip Bar	Hiện Clip Bar
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
@@ -645,6 +657,8 @@ Turn auto-hide on	Bật tự động ẩn
 Turn off an app's banners in Windows to see it only here	Tắt biểu ngữ của một ứng dụng trong Windows để chỉ thấy nó ở đây
 Turn on location for desktop apps to see networks	Bật vị trí cho ứng dụng máy tính để xem các mạng
 Turn on the color filter shortcut in Settings once	Hãy bật phím tắt bộ lọc màu trong Cài đặt một lần
+Type a city, country or +6	Nhập thành phố, quốc gia hoặc +6
+Type a short name, then Enter; empty brings back its own	Nhập tên ngắn rồi nhấn Enter; để trống sẽ trả lại tên gốc
 Type your town to see it here	Nhập thị trấn của bạn để xem ở đây
 Typing	Nhập liệu
 UPPER CASE	CHỮ HOA
@@ -683,6 +697,7 @@ What a marked click looks like	Cách hiển thị một lần nhấp được đ
 What drops down from the island	Những gì trượt xuống từ island
 What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
+What you opened shows while nothing is typed; off keeps none	Những gì bạn đã mở hiện ra khi chưa gõ gì; tắt thì không giữ lại
 Whatever you start shows up here	Bất cứ thứ gì bạn khởi chạy sẽ hiện ở đây
 When nothing is playing	Khi không phát gì
 When several apps have music, the island shows this one	Khi nhiều ứng dụng có nhạc, đảo sẽ hiện ứng dụng này

@@ -3,7 +3,6 @@
 <p align="center">
   <a href="https://github.com/hungry-detective/Totthodhara/releases/latest"><img src="https://img.shields.io/github/v/release/hungry-detective/Totthodhara?label=download&style=for-the-badge&color=60cdff&labelColor=1e1f26" alt="Download the latest release"></a>
   <a href="https://github.com/hungry-detective/Totthodhara/releases/latest"><img src="https://img.shields.io/github/downloads/hungry-detective/Totthodhara/total?style=for-the-badge&color=7c5cff&labelColor=1e1f26" alt="Downloads"></a>
-  <a href="https://apps.microsoft.com/detail/9P2959VB9726"><img src="https://img.shields.io/badge/Microsoft%20Store-get%20it-1e1f26?style=for-the-badge&labelColor=1e1f26&color=2f7fea" alt="Get it from the Microsoft Store"></a>
 </p>
 
 <h3 align="center">A Dynamic Island and a clipboard bar for Windows.</h3>
@@ -13,7 +12,6 @@
 
 ## ⬇️ Download
 
-- **[Microsoft Store](https://apps.microsoft.com/detail/9P2959VB9726)**: installs, updates and removes itself.
 - **Portable zip:** download **[`Totthodhara-windows-portable.zip`](https://github.com/hungry-detective/Totthodhara/releases/latest/download/Totthodhara-windows-portable.zip)**, extract it anywhere and run `Totthodhara.exe`.
 
 The portable copy keeps all it knows in the `data` folder next to the exe: settings, clipboard history, notes and the rest. It looks for updates on GitHub; when one is out it is downloaded, checked against the release's SHA-256, and installed **only when you click Update**. Only the program is replaced: your `data` folder stays as it is.
@@ -67,11 +65,20 @@ Every text, link, colour, picture and file you copy becomes a card on a thin bar
 
 **Drop shelf.** Shake the mouse while dragging and a small shelf comes to the side of the screen. Drop files, text or pictures from a browser on it, go wherever you need, and drag them all out in one go. The shelf keeps paths: it never moves or deletes your files.
 
+## 🎞️ Live wallpaper, light enough for a low-end laptop
+
+A video or picture behind your desktop icons, made to cost as little as possible:
+
+- **Windows' own player decodes the video**, on the graphics chip where it can. No codecs or engine of its own, nothing to install.
+- **Nothing is drawn per frame by the app.** Each frame goes straight onto the desktop through Windows' compositor.
+- **Decoded at your screen's size**, so it stays sharp without wasting work on a bigger picture.
+- **Paused whenever it can't be seen:** a maximised or fullscreen window in front, a game or a presentation, the lock screen, or battery saver.
+- **Quitting puts your old wallpaper back.**
+
 ## 🖱️ And more
 
 - **Mouse tools:** press <kbd>Ctrl</kbd> twice to find the pointer, click marks, crosshairs, jump across screens, hide the pointer while typing.
 - **Space to preview:** press <kbd>Space</kbd> on a file in Explorer to see what is in it.
-- **Live wallpaper:** a video or picture behind your desktop icons, paused while it is hidden.
 - **12 languages,** themes from glass to solid colours, and it follows Windows' light and dark mode.
 
 ## ⚙️ Settings

@@ -290,9 +290,14 @@ impl Panel for NotifPanel {
             }
         }
         p.pop_clip();
-        // Rows scrolled out of view must not take clicks.
-        hits.retain(|h| !matches!(h.action, Action::Notif(NotifAction::Open(_) | NotifAction::Dismiss(_) | NotifAction::Mute(_)))
-            || (h.rect.y + h.rect.h > list.y && h.rect.y < list.y + list.h));
+        // Rows scrolled out of view must not take clicks, and a row cut at
+        // the list's top or bottom only where it shows: else its hidden part
+        // lies under the tabs and a click on a tab opened the notification.
+        let row = |h: &HitRegion| matches!(h.action, Action::Notif(NotifAction::Open(_) | NotifAction::Dismiss(_) | NotifAction::Mute(_)));
+        for h in hits.iter_mut().filter(|h| row(h)) {
+            h.rect = visible_part(h.rect, list);
+        }
+        hits.retain(|h| !row(h) || h.rect.h > 0.0);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
@@ -398,9 +403,25 @@ fn tick_ms() -> u64 {
     unsafe { GetTickCount64() }
 }
 
+/// The part of `r` inside `list`, top to bottom (no height when none is).
+fn visible_part(r: RectF, list: RectF) -> RectF {
+    let top = r.y.max(list.y);
+    let bottom = (r.y + r.h).min(list.y + list.h);
+    RectF { y: top, h: (bottom - top).max(0.0), ..r }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_row_cut_by_the_list_takes_clicks_only_where_it_shows() {
+        let list = RectF { x: 0.0, y: 100.0, w: 300.0, h: 200.0 };
+        let cut = visible_part(RectF { x: 0.0, y: 60.0, w: 300.0, h: 70.0 }, list);
+        assert_eq!((cut.y, cut.h), (100.0, 30.0));
+        assert_eq!(visible_part(RectF { x: 0.0, y: 0.0, w: 300.0, h: 50.0 }, list).h, 0.0);
+        assert_eq!(visible_part(RectF { x: 0.0, y: 150.0, w: 300.0, h: 50.0 }, list).h, 50.0);
+    }
 
     fn n(id: u32, app: &str) -> NotifItem {
         NotifItem { id, aumid: String::new(), app: app.into(), title: "t".into(), body: String::new(), at_ms: id as i64 }

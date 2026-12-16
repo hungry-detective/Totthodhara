@@ -19,6 +19,8 @@ About this PC	Info
 Above Windows' taskbar; maximised windows stop at it	Über der Taskleiste von Windows; maximierte Fenster enden davor
 Accessibility	Barrierefreiheit
 Activation	Aktivierung
+Add a clock	Uhr hinzufügen
+Add a clock (the oldest goes)	Uhr hinzufügen (die älteste geht)
 Add a reminder, e.g. Meeting 15:30	Erinnerung hinzufügen, z. B. Besprechung 15:30
 Add a task, e.g. Pay rent friday	Aufgabe hinzufügen, z. B. Miete zahlen 18:00
 Add a time, like 6pm or tomorrow	Uhrzeit angeben, z. B. 18:00 oder „tomorrow“
@@ -81,6 +83,8 @@ Clear history	Verlauf löschen
 Clear sky	Klar
 Clear unpinned?	Nicht angeheftete löschen?
 Clear?	Löschen?
+Cleared	Gelöscht
+Click a clock to give it a short name	Auf eine Uhr klicken, um ihr einen Kurznamen zu geben
 Click animation	Klick-Animation
 Click to add	Zum Hinzufügen klicken
 Clicking an item also pastes it where you were typing	Ein Klick auf ein Element fügt es auch dort ein, wo Sie geschrieben haben
@@ -146,7 +150,7 @@ Display	Bildschirm
 Dot	Punkt
 Download and upload, every second	Download und Upload, jede Sekunde
 Drag all	Alle ziehen
-Drag files, pictures or text and a place to drop them shows above the bar	Ziehen Sie Dateien, Bilder oder Text, und über der Leiste erscheint ein Ablageort
+Drag files, pictures or text over the bar and a place to drop them opens in it	Dateien, Bilder oder Text über die Leiste ziehen, und darin öffnet sich ein Platz zum Ablegen
 Drag it out	Herausziehen
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bereich aufziehen oder Fenster anklicken  ·  Eingabe nimmt alles  ·  Esc
 Drive {}	Laufwerk {}
@@ -194,6 +198,7 @@ Fonts	Schriftarten
 For the weather in the Widgets tab	Für das Wetter im Tab „Widgets“
 Force end	Beenden erzwingen
 Forest	Wald
+Forgets everything opened from Search	Vergisst alles, was über die Suche geöffnet wurde
 Format JSON	JSON formatieren
 Found 1 event in {} ✓	1 Termin in {} gefunden ✓
 Found {} events in {} ✓	{} Termine in {} gefunden ✓
@@ -219,7 +224,10 @@ Heavy rain	Starkregen
 Height	Höhe
 Hidden (password). Click to copy it again.	Ausgeblendet (Kennwort). Zum erneuten Kopieren klicken.
 Hidden on screen and encrypted for your Windows account	Ausgeblendet und für Ihr Windows-Konto verschlüsselt
+Hide clocks	Uhren ausblenden
 Hide in fullscreen	Im Vollbild ausblenden
+Hide meters	Anzeigen ausblenden
+Hide network speed	Netzwerkgeschwindigkeit ausblenden
 Hide the pointer	Mauszeiger ausblenden
 Hold it down and drag	Gedrückt halten und ziehen
 How busy the PC is; drag it anywhere on the bar	Wie ausgelastet der PC ist; überallhin auf der Leiste ziehbar
@@ -356,6 +364,7 @@ No place by that name	Kein Ort mit diesem Namen
 No screenshot	Kein Screenshot
 No sound device	Kein Audiogerät
 No wireless displays found	Keine Drahtlosanzeigen gefunden
+No zone has that name.	Keine Zeitzone heißt so.
 None chosen	Nichts gewählt
 None yet: add some below.	Noch keine: unten hinzufügen.
 None. Use the bell-off button on a notification to mute its app.	Keine. Klicken Sie bei einer Benachrichtigung auf die durchgestrichene Glocke, um die App stummzuschalten.
@@ -491,6 +500,7 @@ Screenshot key	Screenshot-Taste
 Screenshot taken	Screenshot erstellt
 Search	Suche
 Search apps	Apps suchen
+Search history	Suchverlauf
 Search key	Suchtaste
 Search the web for “{}”	Im Web nach „{}“ suchen
 Second screen only	Nur zweiter Bildschirm
@@ -510,6 +520,8 @@ Show hidden icons	Ausgeblendete Symbole anzeigen
 Show it	Anzeigen
 Show notch	Notch anzeigen
 Show notifications	Benachrichtigungen anzeigen
+Show on Windows' taskbar	Auf der Windows-Taskleiste zeigen
+Show recent searches	Letzte Suchen zeigen
 Show the Clip Bar	Clip Bar anzeigen
 Show tray icon	Tray-Symbol anzeigen
 Showers	Schauer
@@ -645,6 +657,8 @@ Turn auto-hide on	Automatisch ausblenden ein
 Turn off an app's banners in Windows to see it only here	Schalten Sie die Banner einer App in Windows aus, um sie nur hier zu sehen
 Turn on location for desktop apps to see networks	Aktivieren Sie den Standort für Desktop-Apps, um Netzwerke zu sehen
 Turn on the color filter shortcut in Settings once	Aktivieren Sie einmalig die Tastenkombination für Farbfilter in den Einstellungen
+Type a city, country or +6	Stadt, Land oder +6 eingeben
+Type a short name, then Enter; empty brings back its own	Kurznamen eingeben, dann Enter; leer bringt den eigenen zurück
 Type your town to see it here	Geben Sie Ihren Ort ein, um ihn hier zu sehen
 Typing	Eingabe
 UPPER CASE	GROSSBUCHSTABEN
@@ -683,6 +697,7 @@ What a marked click looks like	Wie ein markierter Klick aussieht
 What drops down from the island	Was aus der Insel herunterklappt
 What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
+What you opened shows while nothing is typed; off keeps none	Was Sie geöffnet haben, erscheint, solange nichts eingegeben ist; aus behält nichts
 Whatever you start shows up here	Alles, was Sie starten, erscheint hier
 When nothing is playing	Wenn nichts läuft
 When several apps have music, the island shows this one	Wenn mehrere Apps Musik haben, zeigt die Insel diese

@@ -19,6 +19,8 @@ About this PC	이 PC 정보
 Above Windows' taskbar; maximised windows stop at it	Windows 작업 표시줄 위. 최대화한 창은 여기까지
 Accessibility	접근성
 Activation	정품 인증
+Add a clock	시계 추가
+Add a clock (the oldest goes)	시계 추가 (가장 오래된 것은 빠집니다)
 Add a reminder, e.g. Meeting 15:30	알림 추가 (예: 회의 15:30)
 Add a task, e.g. Pay rent friday	할 일 추가 (예: 월세 내기 18:00)
 Add a time, like 6pm or tomorrow	시간을 추가하세요(예: 6pm, tomorrow)
@@ -81,6 +83,8 @@ Clear history	기록 지우기
 Clear sky	맑음
 Clear unpinned?	고정 안 된 항목을 지울까요?
 Clear?	지울까요?
+Cleared	지워짐
+Click a clock to give it a short name	시계를 클릭하면 짧은 이름을 붙일 수 있습니다
 Click animation	클릭 애니메이션
 Click to add	클릭하여 추가
 Clicking an item also pastes it where you were typing	항목을 클릭하면 입력하던 곳에 바로 붙여 넣습니다
@@ -146,7 +150,7 @@ Display	디스플레이
 Dot	점
 Download and upload, every second	다운로드와 업로드, 매초
 Drag all	모두 끌기
-Drag files, pictures or text and a place to drop them shows above the bar	파일, 그림, 텍스트를 끌면 바 위에 놓을 곳이 나타납니다
+Drag files, pictures or text over the bar and a place to drop them opens in it	파일, 그림, 텍스트를 바 위로 끌면 그 안에 놓을 자리가 열립니다
 Drag it out	끌어서 꺼내기
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	영역을 드래그하거나 창을 클릭  ·  Enter: 전체 화면  ·  Esc
 Drive {}	드라이브 {}
@@ -194,6 +198,7 @@ Fonts	글꼴
 For the weather in the Widgets tab	위젯 탭의 날씨에 사용
 Force end	강제 종료
 Forest	숲
+Forgets everything opened from Search	검색에서 연 항목을 모두 지웁니다
 Format JSON	JSON 정리
 Found 1 event in {} ✓	{}에서 일정 1개를 찾음 ✓
 Found {} events in {} ✓	{1}에서 일정 {0}개를 찾음 ✓
@@ -219,7 +224,10 @@ Heavy rain	폭우
 Height	높이
 Hidden (password). Click to copy it again.	숨김(암호). 클릭하면 다시 복사합니다.
 Hidden on screen and encrypted for your Windows account	화면에서 숨기고 Windows 계정용으로 암호화합니다
+Hide clocks	시계 숨기기
 Hide in fullscreen	전체 화면에서 숨기기
+Hide meters	미터 숨기기
+Hide network speed	네트워크 속도 숨기기
 Hide the pointer	포인터 숨기기
 Hold it down and drag	누른 채로 끌어 놓으세요
 How busy the PC is; drag it anywhere on the bar	PC가 얼마나 바쁜지. 바 어디로든 끌어 옮길 수 있습니다
@@ -356,6 +364,7 @@ No place by that name	해당 이름의 장소가 없습니다
 No screenshot	스크린샷 없음
 No sound device	사운드 장치 없음
 No wireless displays found	무선 디스플레이를 찾을 수 없음
+No zone has that name.	그 이름의 시간대가 없습니다.
 None chosen	선택 안 함
 None yet: add some below.	아직 없습니다. 아래에서 추가하세요.
 None. Use the bell-off button on a notification to mute its app.	없음. 알림의 종 끄기 단추를 눌러 해당 앱을 음소거하세요.
@@ -491,6 +500,7 @@ Screenshot key	스크린샷 키
 Screenshot taken	스크린샷을 찍었습니다
 Search	검색
 Search apps	앱 검색
+Search history	검색 기록
 Search key	검색 키
 Search the web for “{}”	웹에서 “{}” 검색
 Second screen only	두 번째 화면만
@@ -510,6 +520,8 @@ Show hidden icons	숨겨진 아이콘 표시
 Show it	폴더에서 보기
 Show notch	노치 표시
 Show notifications	알림 표시
+Show on Windows' taskbar	Windows 작업 표시줄에 표시
+Show recent searches	최근 검색 표시
 Show the Clip Bar	Clip Bar 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
@@ -645,6 +657,8 @@ Turn auto-hide on	자동 숨기기 켜기
 Turn off an app's banners in Windows to see it only here	앱의 배너를 Windows에서 끄면 여기에서만 표시됩니다
 Turn on location for desktop apps to see networks	네트워크를 보려면 데스크톱 앱의 위치 액세스를 켜세요
 Turn on the color filter shortcut in Settings once	설정에서 색 필터 바로 가기 키를 한 번 켜세요
+Type a city, country or +6	도시, 국가 또는 +6 입력
+Type a short name, then Enter; empty brings back its own	짧은 이름을 입력하고 Enter; 비우면 원래 이름으로 돌아갑니다
 Type your town to see it here	지역을 입력하면 여기에 표시됩니다
 Typing	입력
 UPPER CASE	대문자
@@ -683,6 +697,7 @@ What a marked click looks like	표시된 클릭의 모양
 What drops down from the island	아일랜드에서 내려오는 항목
 What the closed island shows	닫힌 아일랜드에 표시할 내용
 What you copy, kept for later	복사한 항목을 나중을 위해 보관
+What you opened shows while nothing is typed; off keeps none	아무것도 입력하지 않으면 연 항목이 표시됩니다. 끄면 아무것도 남기지 않습니다
 Whatever you start shows up here	재생하는 음악이 여기에 표시됩니다
 When nothing is playing	재생 중이 아닐 때
 When several apps have music, the island shows this one	여러 앱에 음악이 있을 때 아일랜드가 이것을 표시합니다

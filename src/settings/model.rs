@@ -62,6 +62,8 @@ pub enum Control {
     ClickStyles,
     /// Whether Everything runs, and a button to install or start it.
     Everything,
+    /// A button that forgets what Search opened before.
+    ClearSearches,
 }
 
 /// The click marks: their value in the config, their name, and the style.
@@ -278,7 +280,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Show the Clip Bar"), k!("Above Windows' taskbar; maximised windows stop at it"), toggle("shelf_bar", "enabled", |c| c.shelf_bar.enabled)),
                 row(k!("Smart shelf"), k!("Shake the mouse: your newest copies show by the text cursor, or the pointer, in place of the bar"), toggle("shelf_bar", "smart", |c| c.shelf_bar.smart)),
                 row(k!("Copies it shows"), "", slider("shelf_bar", "smart_items", 3.0, 8.0, 1.0, "", |c| c.shelf_bar.smart_items.clamp(3, 8) as f32)),
-                row(k!("Drop zone while dragging"), k!("Drag files, pictures or text and a place to drop them shows above the bar"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
+                row(k!("Drop zone while dragging"), k!("Drag files, pictures or text over the bar and a place to drop them opens in it"), toggle("shelf_bar", "drop_zone", |c| c.shelf_bar.drop_zone)).apart(),
                 row(k!("Solid when closed"), k!("A thin line until you point at it, like the island; windows reach the taskbar"), toggle("shelf_bar", "solid", |c| c.shelf_bar.solid)).apart(),
                 row(
                     k!("Closed line sits"),
@@ -294,7 +296,7 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
-                row(k!("Height"), k!("How tall the bar is"), slider("shelf_bar", "height", 32.0, 64.0, 2.0, "", |c| c.shelf_bar.height_dip())),
+                row(k!("Height"), k!("How tall the bar is"), slider("shelf_bar", "height", 24.0, 64.0, 2.0, "", |c| c.shelf_bar.height_dip())),
                 row(k!("Rounded ends"), "", toggle("shelf_bar", "rounded", |c| c.shelf_bar.rounded)),
                 row(k!("Items on the bar"), k!("The newest copies; the clipboard window has them all"), slider("shelf_bar", "cards", 5.0, 100.0, 5.0, "", |c| c.shelf_bar.cards.clamp(5, 100) as f32)).apart(),
                 row(
@@ -357,6 +359,8 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice { table: "search", key: "key", options: SEARCH_KEYS, get: |c| chosen_key(SEARCH_KEYS, c.search.key) },
                 ),
                 row(k!("Floating window"), k!("In the middle of the screen, like a launcher; off opens it in the island"), toggle("search", "window", |c| c.search.window)),
+                row(k!("Show recent searches"), k!("What you opened shows while nothing is typed; off keeps none"), toggle("search", "recent", |c| c.search.recent)),
+                row(k!("Search history"), k!("Forgets everything opened from Search"), Control::ClearSearches),
                 row(k!("Files from Everything"), k!("Much faster when Everything (voidtools) runs; else Windows' own index"), toggle("search", "everything", |c| c.search.everything)).apart(),
                 row(k!("Get Everything"), k!("Free, from voidtools; installed by winget, Windows' own installer"), Control::Everything),
             ],

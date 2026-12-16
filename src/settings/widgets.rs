@@ -300,6 +300,12 @@ const BUTTON_H: f32 = 30.0;
 const BUTTON_ROOM: f32 = 16.0;
 
 /// A button at (`x`, `y`); returns where it is.
+/// How wide `button` draws `label`, to place buttons from the right.
+pub fn button_w(p: &Painter, label: &str) -> f32 {
+    let st = TextStyle { size: 13.0, ..TextStyle::default() };
+    p.text_width(label, &st).ceil() + 2.0 * BUTTON_ROOM
+}
+
 pub fn button(p: &mut Painter, ptr: &Pointer, x: f32, y: f32, label: &str) -> RectF {
     let st = TextStyle { size: 13.0, color: ink(), align: Align::Center, ..TextStyle::default() };
     let b = RectF { x, y, w: p.text_width(label, &st).ceil() + 2.0 * BUTTON_ROOM, h: BUTTON_H };
@@ -338,6 +344,11 @@ pub fn own_chip(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Optio
 }
 
 #[allow(clippy::too_many_arguments)]
+/// A chosen chip without its check mark, for one that has × instead.
+pub fn chip_chosen(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>) {
+    chip_as(p, ptr, r, name, sub, Some(p.theme.accent), false, None)
+}
+
 fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, tone: Option<Rgba>, tick: bool, icon: Option<&ID2D1Bitmap1>) {
     let look = ptr.look(r);
     let marked = tone.is_some();

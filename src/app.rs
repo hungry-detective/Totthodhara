@@ -57,7 +57,8 @@ mod shelf_host;
 const TIMER_COLLAPSE: usize = 1;
 const TIMER_POLL: usize = 2;
 /// Once a second while the live wallpaper is on: pause or play.
-const TIMER_LIVE: usize = 44;
+// Not 44: that is the shelf bar's slim line.
+const TIMER_LIVE: usize = 47;
 const TIMER_POPUP: usize = 3;
 /// Twice a second while the open panel shows something that moves (seek bar, lyrics).
 const TIMER_TICK: usize = 4;
@@ -1328,6 +1329,7 @@ impl App {
             return;
         }
         let screens: Vec<crate::layout::RectI> = crate::monitors::enumerate().into_iter().map(|m| m.rect).collect();
+        l.fit_video();
         let seen = crate::livewall::pause::look(&screens);
         l.set_paused(crate::livewall::pause::paused(seen, &self.cfg.current.live_wallpaper));
     }
@@ -1354,6 +1356,7 @@ impl App {
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
+            AppEvent::ToggleClipWindow => self.toggle_clip_window(),
             AppEvent::CloseIsland => {
                 self.collapse();
                 self.close_search_window();
@@ -1940,6 +1943,10 @@ impl App {
                 self.watch_smart();
                 Some(LRESULT(0))
             }
+            WM_TIMER if wparam.0 == shelf_host::TIMER_DROP => {
+                self.animate_drop_pill();
+                Some(LRESULT(0))
+            }
             WM_TIMER if wparam.0 == shelf_host::TIMER_ZONE => {
                 self.watch_drop_zone();
                 Some(LRESULT(0))
@@ -2115,6 +2122,12 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.track_leave();
+                if self.size == SizeClass::Expanded {
+                    let (x, y) = self.dip_from_lparam(lparam);
+                    if self.panels[self.active].on_pointer(x, y) {
+                        self.redraw();
+                    }
+                }
                 Some(LRESULT(0))
             }
             WM_MOUSELEAVE => {

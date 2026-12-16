@@ -234,7 +234,7 @@ impl IDropTarget_Impl for Target_Impl {
         self.set(effect);
         if good {
             self.tx.send(match self.kind {
-                Kind::Bar => AppEvent::DropZone(ZoneNews::Touched),
+                Kind::Bar => AppEvent::DropZone(ZoneNews::BarOver(true)),
                 Kind::Zone => AppEvent::DropZone(ZoneNews::Over(true)),
                 Kind::Shelf => AppEvent::DropShelfOver(true),
             });
@@ -251,7 +251,7 @@ impl IDropTarget_Impl for Target_Impl {
         match self.kind {
             Kind::Zone => self.tx.send(AppEvent::DropZone(ZoneNews::Over(false))),
             Kind::Shelf => self.tx.send(AppEvent::DropShelfOver(false)),
-            Kind::Bar => {}
+            Kind::Bar => self.tx.send(AppEvent::DropZone(ZoneNews::BarOver(false))),
         }
         Ok(())
     }
@@ -273,7 +273,10 @@ impl IDropTarget_Impl for Target_Impl {
                 self.tx.send(AppEvent::ShelfBarDrop(files, text));
                 self.tx.send(AppEvent::DropZone(ZoneNews::Dropped));
             }
-            Kind::Bar => self.tx.send(AppEvent::ShelfBarDrop(files, text)),
+            Kind::Bar => {
+                self.tx.send(AppEvent::ShelfBarDrop(files, text));
+                self.tx.send(AppEvent::DropZone(ZoneNews::BarOver(false)));
+            }
         }
         Ok(())
     }

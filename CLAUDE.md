@@ -75,7 +75,7 @@ comments and order stay.
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
-| `clipbar/` | the shelf bar above Windows' taskbar: cards, meters, its clipboard window (`board.rs`), drop zone (`zone.rs`), glass menu (`menu.rs`), the speed on Windows' taskbar (`taskspeed.rs`) |
+| `clipbar/` | the shelf bar above Windows' taskbar: cards, meters, its clipboard window (`board.rs`), drop zone (`zone.rs`), glass menu (`menu.rs`), a long list with a search line (`finder.rs`, Settings' time zones), the speed on Windows' taskbar (`taskspeed.rs`) |
 | `livewall/` | a video or picture behind the desktop icons (after FeatherWall, MIT), paused while hidden |
 | `search/` | the Search tab, with tabs for apps, folders, files and settings; the search key opens it in the clipboard window's frame as a launcher (`search.window`, `open_search_window`); files come from Everything (voidtools) through its `WM_COPYDATA` messages when it runs (`everything.rs`), else from Windows' index. Without it, Settings and the search window offer to install it: winget in a console of its own (the user sees and answers it), else voidtools' download page |
 | `mouse/` | mouse tools on a thread of their own: Ctrl twice finds the pointer, click marks, crosshairs, Mouse Jump, wrapping at the edges, hiding it while typing (`data\pointer-hidden.txt` brings it back after a crash) |
@@ -125,6 +125,23 @@ Meters, clocks and speed are `Group`s. `shelf_bar.left`/`right` keep their
 order (`clipbar::ends`), and they are dragged along the bar with a lifted ghost
 and a gap where they land (`Ghost`, `drop_spot`). Meters and speed can also go
 to either end of Windows' taskbar (`taskspeed.rs`, one window per group).
+
+The clipboard window stands in for the bar once opened (`board_mode` in
+`host.rs`): the bar becomes a line at the right, resting on it brings the
+window back, and the window's grid button brings the bar back. Shift pressed
+twice opens or closes it (`clipbar/shifts.rs`, a hook on its own thread).
+Clicking a copy pastes it and leaves it where it is in the list.
+
+A drag over the bar itself doesn't open the drop zone window: a pill grows
+among the cards (`drop_since`, `TIMER_DROP`, frames only while dragging) and
+the bar takes the drop. The window is only for a shake away from the bar.
+
+Timer ids of `app.rs` and `clipbar/host.rs` share one window: keep them
+apart (the live wallpaper's once shared 44 with the slim line, and never ran).
+
+The live wallpaper tells `MediaPlayer` the size to decode to
+(`SetSurfaceSize`, `surface_size`): without it Windows decodes small and the
+brush stretches it, which looks blurry.
 
 ## The dock
 
@@ -241,9 +258,11 @@ copies are offered 3.x as well.
 
 ## The Microsoft Store's copy
 
-Live since 2026-12-08: https://apps.microsoft.com/detail/9P2959VB9726. A new
-version is a GitHub release and one upload there (Partner Center, **Start
-update**, Packages), which only the owner can do.
+Not listed yet: the Store has no Totthodhara (2026-12-16), and the ID once
+linked here (9P2959VB9726) is PixelPerch's. Link the README to the Store only
+once the owner gives Totthodhara's own address. A new version is then a
+GitHub release and one upload there (Partner Center, **Start update**,
+Packages), which only the owner can do.
 
 `cargo --features store`, built and packed by `scripts\store.ps1` into
 `dist\Totthodhara-Store-<version>.msix`. It is unsigned: the Store signs it. What

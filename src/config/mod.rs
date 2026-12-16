@@ -383,6 +383,8 @@ pub struct ShelfBarCfg {
     /// World clocks at the left: Windows time zone names, such as
     /// "Pacific Standard Time", or "Local".
     pub clocks: Vec<String>,
+    /// Short names people gave clocks, by zone ("Local" = "HOME").
+    pub clock_tags: std::collections::BTreeMap<String, String>,
     /// The clocks show; off hides them and keeps the choice.
     pub show_clocks: bool,
     /// How many cards it shows at most (the clipboard tab has them all).
@@ -548,7 +550,7 @@ pub enum SpeedOn {
 
 impl Default for ShelfBarCfg {
     fn default() -> Self {
-        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), show_clocks: true,
+        Self { enabled: true, meters: true, network: true, clocks: Vec::new(), clock_tags: Default::default(), show_clocks: true,
             cards: 30,
             height: 32.0,
             speed_on: SpeedOn::Shelf,
@@ -572,7 +574,7 @@ impl Default for ShelfBarCfg {
 
 impl ShelfBarCfg {
     pub fn height_dip(&self) -> f32 {
-        self.height.clamp(32.0, 64.0)
+        self.height.clamp(24.0, 64.0)
     }
 }
 
@@ -967,11 +969,13 @@ pub struct SearchCfg {
     pub window: bool,
     /// Files come from Everything (voidtools) when it runs.
     pub everything: bool,
+    /// What was opened before shows while nothing is typed, and is kept.
+    pub recent: bool,
 }
 
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), window: true, everything: true }
+        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), window: true, everything: true, recent: true }
     }
 }
 

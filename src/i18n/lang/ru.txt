@@ -19,6 +19,8 @@ About this PC	О системе
 Above Windows' taskbar; maximised windows stop at it	Над панелью задач Windows; развёрнутые окна доходят до неё
 Accessibility	Специальные возможности
 Activation	Активация
+Add a clock	Добавить часы
+Add a clock (the oldest goes)	Добавить часы (самые старые уйдут)
 Add a reminder, e.g. Meeting 15:30	Добавьте напоминание, например: Встреча 15:30
 Add a task, e.g. Pay rent friday	Добавьте задачу, например: Оплатить аренду 18:00
 Add a time, like 6pm or tomorrow	Добавьте время, например 18:00 или tomorrow
@@ -81,6 +83,8 @@ Clear history	Очистить историю
 Clear sky	Ясно
 Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
+Cleared	Очищено
+Click a clock to give it a short name	Нажмите на часы, чтобы дать им короткое имя
 Click animation	Анимация щелчка
 Click to add	Нажмите, чтобы добавить
 Clicking an item also pastes it where you were typing	Щелчок по элементу также вставляет его туда, где вы печатали
@@ -146,7 +150,7 @@ Display	Дисплей
 Dot	Точка
 Download and upload, every second	Загрузка и отдача, каждую секунду
 Drag all	Перетащить все
-Drag files, pictures or text and a place to drop them shows above the bar	Перетащите файлы, картинки или текст — над панелью появится место, куда их бросить
+Drag files, pictures or text over the bar and a place to drop them opens in it	Перетащите файлы, картинки или текст на панель, и в ней откроется место, куда их бросить
 Drag it out	Перетащите наружу
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Выделите область или щелкните окно  ·  Enter — весь экран  ·  Esc
 Drive {}	Диск {}
@@ -194,6 +198,7 @@ Fonts	Шрифты
 For the weather in the Widgets tab	Для погоды на вкладке «Виджеты»
 Force end	Завершить принудительно
 Forest	Лес
+Forgets everything opened from Search	Забывает всё, что открывалось из поиска
 Format JSON	Форматировать JSON
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
@@ -219,7 +224,10 @@ Heavy rain	Ливень
 Height	Высота
 Hidden (password). Click to copy it again.	Скрыто (пароль). Щелкните, чтобы скопировать снова.
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
+Hide clocks	Скрыть часы
 Hide in fullscreen	Скрывать в полноэкранном режиме
+Hide meters	Скрыть индикаторы
+Hide network speed	Скрыть скорость сети
 Hide the pointer	Скрывать указатель
 Hold it down and drag	Зажмите и перетащите
 How busy the PC is; drag it anywhere on the bar	Загрузка ПК; перетащите в любое место панели
@@ -356,6 +364,7 @@ No place by that name	Место с таким названием не найд�
 No screenshot	Нет снимка экрана
 No sound device	Нет звукового устройства
 No wireless displays found	Беспроводные дисплеи не найдены
+No zone has that name.	Нет пояса с таким названием.
 None chosen	Ничего не выбрано
 None yet: add some below.	Пока нет: добавьте ниже.
 None. Use the bell-off button on a notification to mute its app.	Нет. Чтобы заглушить приложение, нажмите кнопку с перечеркнутым колокольчиком в его уведомлении.
@@ -491,6 +500,7 @@ Screenshot key	Клавиши снимка экрана
 Screenshot taken	Снимок экрана сделан
 Search	Поиск
 Search apps	Поиск приложений
+Search history	История поиска
 Search key	Клавиши поиска
 Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран
@@ -510,6 +520,8 @@ Show hidden icons	Показать скрытые значки
 Show it	Показать
 Show notch	Показать вырез
 Show notifications	Показывать уведомления
+Show on Windows' taskbar	Показывать на панели задач Windows
+Show recent searches	Показывать недавние поиски
 Show the Clip Bar	Показывать Clip Bar
 Show tray icon	Показывать значок в трее
 Showers	Ливни
@@ -645,6 +657,8 @@ Turn auto-hide on	Включить автоскрытие
 Turn off an app's banners in Windows to see it only here	Выключите баннеры приложения в Windows, чтобы видеть его только здесь
 Turn on location for desktop apps to see networks	Включите доступ к расположению для классических приложений, чтобы видеть сети
 Turn on the color filter shortcut in Settings once	Один раз включите сочетание клавиш для цветовых фильтров в Параметрах
+Type a city, country or +6	Введите город, страну или +6
+Type a short name, then Enter; empty brings back its own	Введите короткое имя и нажмите Enter; пустое вернёт исходное
 Type your town to see it here	Введите свой город, чтобы видеть погоду здесь
 Typing	Ввод
 UPPER CASE	ВЕРХНИЙ РЕГИСТР
@@ -683,6 +697,7 @@ What a marked click looks like	Как выглядит отмеченный ще
 What drops down from the island	Что выпадает из острова
 What the closed island shows	Что показывает закрытый остров
 What you copy, kept for later	Скопированное, сохраненное на потом
+What you opened shows while nothing is typed; off keeps none	Пока ничего не введено, показывается открытое ранее; выкл. — ничего не хранится
 Whatever you start shows up here	Здесь появится все, что вы запустите
 When nothing is playing	Когда ничего не играет
 When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это

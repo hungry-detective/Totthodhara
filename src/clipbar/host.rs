@@ -36,6 +36,9 @@ pub const TIMER_ZONE: usize = 43;
 pub const TIMER_SLIM: usize = 44;
 /// Watches the smart shelf, to let it go.
 pub const TIMER_SMART: usize = 45;
+/// Frames of the drop pill, while something is dragged over the bar.
+pub const TIMER_DROP: usize = 46;
+const DROP_FRAME_MS: u32 = 33;
 /// Often, so a quick click elsewhere is seen; only while it shows.
 const SMART_WATCH_MS: u32 = 40;
 /// The pointer off it this long (ms), it goes.
@@ -77,6 +80,8 @@ const ID_CLEAR: usize = 5;
 const ID_SETTINGS: usize = 6;
 const ID_EXIT: usize = 7;
 const ID_TRANSFORM_MENU: usize = 8;
+const ID_TO_TASKBAR: usize = 9;
+const ID_HIDE: usize = 10;
 
 /// Meters, clocks or speed being dragged: from the bar or Windows' taskbar.
 #[derive(Clone, Copy)]
@@ -96,6 +101,7 @@ pub struct ShelfState {
     sample: Option<Sample>,
     clocks: Clocks,
     clock_ids: Vec<String>,
+    clock_tags: std::collections::BTreeMap<String, String>,
     /// A card pressed: where (screen px) and which; set to `None` once dragged.
     press: Option<(i32, i32, u64)>,
     peek: Option<crate::clipbar::peek::Peek>,
@@ -106,6 +112,14 @@ pub struct ShelfState {
     smart_shake: crate::clipbar::zone::Shake,
     /// The newest copies under the text cursor.
     smart: Option<crate::clipbar::smart::Smart>,
+    /// The clipboard window stands in for the bar: the bar is a line at the
+    /// right until the window's grid button brings it back.
+    board_mode: bool,
+    /// Shift twice, while the bar or the smart shelf is there.
+    shifts: Option<crate::clipbar::shifts::Shifts>,
+    /// Shift twice opened it: it stays until Shift twice again (the solid
+    /// bar), or doesn't go just for the pointer being away (the smart shelf).
+    pinned: bool,
     /// Where the left button last went down in another app, and its window.
     last_click: Option<(i32, i32, isize)>,
     /// The drop shelf at a side of the screen, while it holds or waits.
@@ -153,6 +167,7 @@ impl App {
         let cfg = self.cfg.current.shelf_bar.clone();
         let want = cfg.enabled && self.cfg.current.clipboard.enabled;
         if !want {
+            self.shelf.shifts = None;
             if self.shelf.bar.take().is_some() {
                 unsafe {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_SHELF);
@@ -175,8 +190,9 @@ impl App {
             _ if cfg.smart => {}
             Some(b) => {
                 b.set_theme(&theme, cfg.transparent);
-                b.set_line(&self.dev, self.cfg.current.island.collapsed_w, cfg.line_align);
-                b.set_slim(&self.dev, cfg.solid);
+                let mode = self.shelf.board_mode;
+                b.set_line(&self.dev, self.cfg.current.island.collapsed_w, if mode { crate::config::CardsAlign::Right } else { cfg.line_align });
+                b.set_slim(&self.dev, cfg.solid || mode);
                 b.set_height(&self.dev, cfg.height_dip());
                 b.set_rounded(cfg.rounded);
                 b.align = cfg.align;
@@ -192,6 +208,16 @@ impl App {
                 Err(e) => log::debug(&format!("shelf bar failed: {e}")),
             },
         }
+        // Shift twice brings the clipboard window, the solid bar or the
+        // smart shelf, while one of them is on.
+        if self.shelf.bar.is_none() && !cfg.smart {
+            self.shelf.shifts = None;
+        } else if self.shelf.shifts.is_none() {
+            match crate::clipbar::shifts::Shifts::start(self.tx.clone()) {
+                Ok(s) => self.shelf.shifts = Some(s),
+                Err(e) => log::debug(&format!("shift keys: {e}")),
+            }
+        }
         self.sync_task_speed();
         let metered = cfg.meters || cfg.network;
         if metered && self.shelf.meters.is_none() {
@@ -201,9 +227,10 @@ impl App {
             self.shelf.sample = None;
         }
         let ids: Vec<String> = if cfg.show_clocks { cfg.clocks.iter().take(crate::clipbar::clocks::MOST).cloned().collect() } else { Vec::new() };
-        if self.shelf.clock_ids != ids {
-            self.shelf.clocks = Clocks::new(&ids);
+        if self.shelf.clock_ids != ids || self.shelf.clock_tags != cfg.clock_tags {
+            self.shelf.clocks = Clocks::new(&ids, &cfg.clock_tags);
             self.shelf.clock_ids = ids;
+            self.shelf.clock_tags = cfg.clock_tags.clone();
         }
         self.redraw_shelf_bar();
     }
@@ -482,7 +509,7 @@ impl App {
     pub(super) fn on_zone_news(&mut self, news: crate::events::ZoneNews) {
         use crate::events::ZoneNews;
         match news {
-            ZoneNews::Touched => self.open_drop_zone(cursor()),
+            ZoneNews::BarOver(on) => self.set_drop_pill(on),
             ZoneNews::Over(on) => {
                 let theme = self.cfg.current.active_theme().clone();
                 if let Some(z) = &mut self.shelf.zone {
@@ -491,6 +518,51 @@ impl App {
                 }
             }
             ZoneNews::Dropped => self.close_drop_zone(),
+        }
+    }
+
+    /// A pill to drop on among the bar's cards, while something that can
+    /// be dropped is over the bar. A closed line opens for it.
+    fn set_drop_pill(&mut self, on: bool) {
+        let on = on && self.cfg.current.shelf_bar.drop_zone;
+        let hwnd = self.hwnd();
+        let Some(b) = &mut self.shelf.bar else { return };
+        if on == b.drop_since.is_some() {
+            return;
+        }
+        b.drop_since = on.then(std::time::Instant::now);
+        if on && b.is_line() {
+            b.set_open(&self.dev, true);
+            self.shelf.slim_away = 0;
+            unsafe {
+                SetTimer(Some(hwnd), TIMER_SLIM, SLIM_WATCH_MS, None);
+            }
+        }
+        unsafe {
+            if on {
+                SetTimer(Some(hwnd), TIMER_DROP, DROP_FRAME_MS, None);
+            } else {
+                let _ = KillTimer(Some(hwnd), TIMER_DROP);
+            }
+        }
+        self.redraw_shelf_bar();
+    }
+
+    /// The pill's next frame; it goes if the drag ended without a word.
+    pub(super) fn animate_drop_pill(&mut self) {
+        use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+        let held = unsafe { GetAsyncKeyState(0x01) as u16 & 0x8000 != 0 || GetAsyncKeyState(0x02) as u16 & 0x8000 != 0 };
+        let showing = self.shelf.bar.as_ref().is_some_and(|b| b.drop_since.is_some());
+        if !held || !showing {
+            self.set_drop_pill(false);
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_DROP);
+            }
+            return;
+        }
+        let theme = self.cfg.current.active_theme().clone();
+        if let Some(b) = &mut self.shelf.bar {
+            b.draw(&self.dev, &self.text, &theme, None);
         }
     }
 
@@ -506,7 +578,7 @@ impl App {
     /// has left, unless something on it is still pressed or dragged.
     pub(super) fn watch_slim(&mut self) {
         let (x, y) = cursor();
-        let busy = self.shelf.press.is_some() || self.shelf.drag.is_some();
+        let busy = self.shelf.press.is_some() || self.shelf.drag.is_some() || self.shelf.bar.as_ref().is_some_and(|b| b.drop_since.is_some());
         let Some(b) = &mut self.shelf.bar else {
             unsafe {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
@@ -516,6 +588,17 @@ impl App {
         let r = b.rect;
         // A little room around it, so the edge doesn't flicker.
         let near = x >= r.left - 2 && x < r.right + 2 && y >= r.top - 4 && y < r.bottom + 4;
+        // The clipboard window stands in for the bar: resting on the line
+        // brings the window back, open until its × or grid button.
+        if self.shelf.board_mode && b.is_line() {
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
+            }
+            if near && self.shelf.board.is_none() {
+                self.open_clip_window();
+            }
+            return;
+        }
         let stop = if b.is_line() {
             if near {
                 b.set_open(&self.dev, true);
@@ -530,7 +613,7 @@ impl App {
             }
         } else if !b.is_open() {
             true
-        } else if near || busy {
+        } else if near || busy || self.shelf.pinned {
             self.shelf.slim_away = 0;
             false
         } else {
@@ -579,7 +662,8 @@ impl App {
         if !held && self.shelf.dropshelf.as_ref().is_some_and(|s| s.held.is_empty() && !s.over) {
             self.close_drop_shelf();
         }
-        if self.shelf.shake.feed(pt.x as f32, held, Self::now_ms(), scale) {
+        // A window being moved by its title is no drag of something to drop.
+        if self.shelf.shake.feed(pt.x as f32, held, Self::now_ms(), scale) && !window_moving() {
             if shelf_on {
                 self.open_drop_shelf(pt);
             } else {
@@ -635,6 +719,7 @@ impl App {
 
     pub(super) fn close_smart(&mut self) {
         self.shelf.smart = None;
+        self.shelf.pinned = false;
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_SMART);
         }
@@ -663,7 +748,7 @@ impl App {
             return self.close_smart();
         }
         // The pointer off it for a few seconds: not wanted.
-        let away = s.away as u64 * SMART_WATCH_MS as u64 >= SMART_AWAY_MS;
+        let away = s.away as u64 * SMART_WATCH_MS as u64 >= SMART_AWAY_MS && !self.shelf.pinned;
         if fg != s.target || away {
             self.close_smart();
         }
@@ -871,6 +956,7 @@ impl App {
         match crate::clipbar::board::Board::open(&self.dev, &theme, self.hwnd(), rect, scale, PanelId::Clipboard) {
             Ok(b) => {
                 self.shelf.board = Some(b);
+                self.set_board_mode(true);
                 let hwnd = self.tx.hwnd();
                 for p in self.panels.iter_mut().filter(|p| p.id() == PanelId::Clipboard) {
                     let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
@@ -880,6 +966,65 @@ impl App {
             }
             Err(e) => log::debug(&format!("clipboard window failed: {e}")),
         }
+    }
+
+    /// Shift twice: the clipboard window opens (standing in for the bar),
+    /// or goes, leaving the line.
+    /// Each setup has its own meaning: the smart shelf comes and goes;
+    /// a solid line opens into the bar, which stays until Shift twice
+    /// again; else the clipboard window comes and goes.
+    pub(super) fn toggle_clip_window(&mut self) {
+        if self.cfg.current.shelf_bar.smart {
+            if self.shelf.smart.is_some() {
+                self.close_smart();
+            } else {
+                let (x, y) = cursor();
+                self.open_smart(POINT { x, y });
+                self.shelf.pinned = self.shelf.smart.is_some();
+            }
+            return;
+        }
+        let board_open = self.shelf.board.as_ref().is_some_and(|b| b.which == PanelId::Clipboard);
+        if self.cfg.current.shelf_bar.solid && !self.shelf.board_mode && !board_open
+            && let Some(b) = &mut self.shelf.bar
+        {
+            let open = !b.is_open();
+            b.set_open(&self.dev, open);
+            self.shelf.pinned = open;
+            if !open {
+                self.hide_shelf_peek();
+            }
+            self.shelf.slim_away = 0;
+            unsafe {
+                if open {
+                    SetTimer(Some(self.hwnd()), TIMER_SLIM, SLIM_WATCH_MS, None);
+                } else {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
+                }
+            }
+            self.redraw_shelf_bar();
+            return;
+        }
+        if board_open {
+            self.close_clip_window();
+        } else {
+            self.open_clip_window();
+        }
+    }
+
+    /// The clipboard window stands in for the bar, or the bar comes back.
+    fn set_board_mode(&mut self, on: bool) {
+        if self.shelf.board_mode == on {
+            return;
+        }
+        self.shelf.board_mode = on;
+        let cfg = self.cfg.current.shelf_bar.clone();
+        let w = self.cfg.current.island.collapsed_w;
+        if let Some(b) = &mut self.shelf.bar {
+            b.set_line(&self.dev, w, if on { crate::config::CardsAlign::Right } else { cfg.line_align });
+            b.set_slim(&self.dev, cfg.solid || on);
+        }
+        self.redraw_shelf_bar();
     }
 
     pub(super) fn close_clip_window(&mut self) {
@@ -954,15 +1099,18 @@ impl App {
         let theme = self.cfg.current.active_theme().clone();
         let (w, h) = b.size_dip();
         let over = b.over_close;
+        let over_bar = b.over_bar;
         let which = b.which;
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = crate::ui::painter::draw_on(b.surface(), &self.dev.dwrite, &self.text, &theme, b.scale, |p| {
             let title = if which == PanelId::Search { tr("Search") } else { tr("Clipboard") };
-            crate::clipbar::board::draw_head(p, w, &theme, title, over);
+            let bar_button = Some(over_bar);
+            let glyph = if which == PanelId::Search { '\u{E713}' } else { '\u{F0E2}' };
+            crate::clipbar::board::draw_head(p, w, &theme, title, over, bar_button, glyph);
             let title_w = p.text_width(title, &crate::ui::painter::TextStyle { size: 14.0, weight: 600, ..Default::default() }).ceil();
             if let Some(cp) = panels.iter_mut().find(|p| p.id() == which) {
-                cp.draw_window(p, crate::clipbar::board::head_room(w, title_w), crate::clipbar::board::body(w, h), &mut hits);
+                cp.draw_window(p, crate::clipbar::board::head_room(w, title_w, bar_button.is_some()), crate::clipbar::board::body(w, h), &mut hits);
             }
         });
         if let Err(e) = res {
@@ -1009,6 +1157,8 @@ impl App {
         let (x, y) = b.dip(lp);
         let (w, _) = b.size_dip();
         let on_close = crate::clipbar::board::close_rect(w).contains(x, y);
+        let on_bar = crate::clipbar::board::bar_rect(w).contains(x, y);
+        let on_close = on_close || on_bar;
         match msg {
             WM_MOUSEMOVE => {
                 if !b.tracking_leave() {
@@ -1017,8 +1167,10 @@ impl App {
                         let _ = TrackMouseEvent(&mut t);
                     }
                 }
-                let mut redraw = on_close != b.over_close;
-                b.over_close = on_close;
+                let close_only = on_close && !on_bar;
+                let mut redraw = close_only != b.over_close || on_bar != b.over_bar;
+                b.over_close = close_only;
+                b.over_bar = on_bar;
                 // Pressed on an item and moved: it is dragged out.
                 if let Some((px, py, a)) = b.press.clone()
                     && ((x - px).powi(2) + (y - py).powi(2)).sqrt() > DRAG_DIP
@@ -1027,10 +1179,9 @@ impl App {
                     self.with_clip_panel(|p, ctx| p.on_action(&a, ctx));
                     redraw = true;
                 }
-                self.with_clip_panel(|p, _| {
-                    p.on_hover(x, y);
-                    false
-                });
+                if self.with_clip_panel(|p, _| p.on_pointer(x, y)) {
+                    redraw = true;
+                }
                 if redraw {
                     self.draw_board();
                 }
@@ -1038,7 +1189,9 @@ impl App {
             WM_MOUSELEAVE => {
                 b.left();
                 b.over_close = false;
+                b.over_bar = false;
                 b.press = None;
+                self.with_clip_panel(|p, _| p.on_pointer(-1.0, -1.0));
                 self.draw_board();
             }
             // The title row away from its buttons moves the window.
@@ -1057,6 +1210,19 @@ impl App {
                 }
             }
             WM_LBUTTONUP => {
+                // Search's gear: its page in Settings.
+                if on_bar && b.which == PanelId::Search {
+                    self.close_clip_window();
+                    crate::settings::window::open_at(&self.dev, "Search", "");
+                    crate::wallpaper::colours::look(false, self.tx.clone());
+                    return LRESULT(0);
+                }
+                // The grid button: the Clip Bar again, the window gone.
+                if on_bar {
+                    self.close_clip_window();
+                    self.set_board_mode(false);
+                    return LRESULT(0);
+                }
                 if on_close {
                     self.close_clip_window();
                     return LRESULT(0);
@@ -1149,7 +1315,9 @@ impl App {
                         b.tracking = unsafe { TrackMouseEvent(&mut t).is_ok() };
                     }
                     if b.hovered() != hit {
-                        b.show_hover(hit, &theme);
+                        if b.show_hover(hit, &theme) {
+                            b.draw(&self.dev, &self.text, &theme, None);
+                        }
                         self.shelf.peek = None;
                         unsafe {
                             if matches!(hit, Some(Hit::Card(_))) && self.shelf.press.is_none() {
@@ -1174,7 +1342,9 @@ impl App {
             WM_MOUSELEAVE => {
                 if let Some(b) = &mut self.shelf.bar {
                     b.tracking = false;
-                    b.show_hover(None, &theme);
+                    if b.show_hover(None, &theme) {
+                        b.draw(&self.dev, &self.text, &theme, None);
+                    }
                 }
                 self.hide_shelf_peek();
             }
@@ -1220,6 +1390,7 @@ impl App {
                 self.hide_shelf_peek();
                 match hit {
                     Some(Hit::Card(id)) => self.card_menu(id),
+                    Some(Hit::Group(g)) => self.group_menu(g),
                     _ => self.bar_menu(),
                 }
             }
@@ -1254,7 +1425,9 @@ impl App {
         if !on {
             let theme = self.cfg.current.active_theme().clone();
             let hit = b.hit(x, y);
-            b.show_hover(hit, &theme);
+            if b.show_hover(hit, &theme) {
+                b.draw(&self.dev, &self.text, &theme, None);
+            }
             self.hide_shelf_peek();
         }
     }
@@ -1348,6 +1521,37 @@ impl App {
         }
     }
 
+    /// Right-click on meters, speed or clocks: what fits that group.
+    fn group_menu(&mut self, g: Group) {
+        let mut lines = Vec::new();
+        if g.travels() {
+            lines.push(menu::item('\u{E75B}', tr("Show on Windows' taskbar"), ID_TO_TASKBAR));
+        }
+        let (hide, key) = match g {
+            Group::Meters => (tr("Hide meters"), "meters"),
+            Group::Net => (tr("Hide network speed"), "network"),
+            Group::Clocks => (tr("Hide clocks"), "show_clocks"),
+        };
+        lines.push(menu::item('\u{ED1A}', hide, ID_HIDE));
+        lines.push(menu::Line::Rule);
+        lines.push(menu::item('\u{E713}', if g == Group::Clocks { tr("Time zones") } else { tr("Settings") }, ID_SETTINGS));
+        let on_key = if g == Group::Meters { "meters_on" } else { "speed_on" };
+        match self.shelf_menu(&lines) {
+            ID_TO_TASKBAR => self.save_shelf_keys(&[(on_key, "\"taskbar\"".into())]),
+            ID_HIDE => self.save_shelf_keys(&[(key, "false".into())]),
+            ID_SETTINGS => {
+                let row = match g {
+                    Group::Meters => "Processor and memory",
+                    Group::Net => "Network speed",
+                    Group::Clocks => "Time zones",
+                };
+                crate::settings::window::open_at(&self.dev, "Clip Bar", row);
+                crate::wallpaper::colours::look(false, self.tx.clone());
+            }
+            _ => {}
+        }
+    }
+
     /// Right-click on a card: pin, copy, transform, delete.
     fn card_menu(&mut self, id: u64) {
         let Some(card) = self.shelf.bar.as_ref().and_then(|b| b.card(id)).cloned() else { return };
@@ -1417,4 +1621,15 @@ impl App {
 fn screen_at(pt: POINT) -> Option<crate::monitors::MonitorInfo> {
     use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromPoint};
     crate::monitors::info_for(unsafe { MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST) })
+}
+
+/// The window in front is being moved or sized by the pointer.
+fn window_moving() -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GUI_INMOVESIZE, GUITHREADINFO, GetGUIThreadInfo, GetWindowThreadProcessId};
+    unsafe {
+        let fg = GetForegroundWindow();
+        let thread = GetWindowThreadProcessId(fg, None);
+        let mut info = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+        GetGUIThreadInfo(thread, &mut info).is_ok() && info.flags.0 & GUI_INMOVESIZE.0 != 0
+    }
 }

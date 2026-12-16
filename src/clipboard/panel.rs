@@ -352,14 +352,8 @@ impl ClipPanel {
             log::debug(&format!("copy back failed: {e}"));
             return false;
         }
-        // Bump to the top.
-        if let Some(pos) = self.store.items.iter().position(|i| i.id == id) {
-            let mut it = self.store.items.remove(pos);
-            it.at_ms = now_unix_ms();
-            self.store.items.insert(0, it);
-            self.dirty = true;
-            self.save(false);
-        }
+        // It keeps its place: a list that moves under the pointer loses
+        // what one was about to click next.
         true
     }
 
@@ -1017,10 +1011,10 @@ mod tests {
             c.thumbs.insert(1, shot::landscape(p, 320, 200, 1));
             c.thumbs.insert(4, shot::landscape(p, 320, 200, 2));
             let title = "Clipboard";
-            board::draw_head(p, board::W, &theme, title, false);
+            board::draw_head(p, board::W, &theme, title, false, Some(false), '\u{F0E2}');
             let tw = p.text_width(title, &TextStyle { size: 14.0, weight: 600, ..TextStyle::default() }).ceil();
             let mut hits = Vec::new();
-            c.draw_window(p, board::head_room(board::W, tw), board::body(board::W, board::H), &mut hits);
+            c.draw_window(p, board::head_room(board::W, tw, true), board::body(board::W, board::H), &mut hits);
         });
     }
 }

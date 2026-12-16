@@ -19,6 +19,8 @@ About this PC	Informations système
 Above Windows' taskbar; maximised windows stop at it	Au-dessus de la barre des tâches de Windows ; les fenêtres agrandies s'y arrêtent
 Accessibility	Accessibilité
 Activation	Activation
+Add a clock	Ajouter une horloge
+Add a clock (the oldest goes)	Ajouter une horloge (la plus ancienne part)
 Add a reminder, e.g. Meeting 15:30	Ajouter un rappel, ex. Réunion 15:30
 Add a task, e.g. Pay rent friday	Ajouter une tâche, ex. Payer le loyer 18:00
 Add a time, like 6pm or tomorrow	Ajoutez une heure, comme 18:00 ou « tomorrow »
@@ -81,6 +83,8 @@ Clear history	Effacer l’historique
 Clear sky	Ciel dégagé
 Clear unpinned?	Effacer les éléments non épinglés ?
 Clear?	Effacer ?
+Cleared	Effacé
+Click a clock to give it a short name	Cliquez sur une horloge pour lui donner un nom court
 Click animation	Animation du clic
 Click to add	Cliquer pour ajouter
 Clicking an item also pastes it where you were typing	Cliquer sur un élément le colle aussi là où vous écriviez
@@ -146,7 +150,7 @@ Display	Écran
 Dot	Point
 Download and upload, every second	Téléchargement et envoi, chaque seconde
 Drag all	Tout glisser
-Drag files, pictures or text and a place to drop them shows above the bar	Faites glisser des fichiers, images ou textes : une zone de dépôt apparaît au-dessus de la barre
+Drag files, pictures or text over the bar and a place to drop them opens in it	Faites glisser des fichiers, images ou textes sur la barre et un emplacement pour les déposer s’y ouvre
 Drag it out	Faites-le glisser dehors
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Faites glisser sur une zone ou cliquez sur une fenêtre  ·  Entrée prend tout  ·  Échap
 Drive {}	Lecteur {}
@@ -194,6 +198,7 @@ Fonts	Polices
 For the weather in the Widgets tab	Pour la météo de l'onglet Widgets
 Force end	Forcer l'arrêt
 Forest	Forêt
+Forgets everything opened from Search	Oublie tout ce qui a été ouvert depuis Recherche
 Format JSON	Formater le JSON
 Found 1 event in {} ✓	1 événement trouvé dans {} ✓
 Found {} events in {} ✓	{} événements trouvés dans {} ✓
@@ -219,7 +224,10 @@ Heavy rain	Fortes pluies
 Height	Hauteur
 Hidden (password). Click to copy it again.	Masqué (mot de passe). Cliquez pour le recopier.
 Hidden on screen and encrypted for your Windows account	Masqués à l'écran et chiffrés pour votre compte Windows
+Hide clocks	Masquer les horloges
 Hide in fullscreen	Masquer en plein écran
+Hide meters	Masquer les jauges
+Hide network speed	Masquer la vitesse réseau
 Hide the pointer	Masquer le pointeur
 Hold it down and drag	Maintenez enfoncé et faites glisser
 How busy the PC is; drag it anywhere on the bar	L'activité du PC ; faites-la glisser n'importe où sur la barre
@@ -356,6 +364,7 @@ No place by that name	Aucun lieu de ce nom
 No screenshot	Aucune capture
 No sound device	Aucun périphérique audio
 No wireless displays found	Aucun écran sans fil trouvé
+No zone has that name.	Aucun fuseau ne porte ce nom.
 None chosen	Rien de choisi
 None yet: add some below.	Aucune pour l'instant : ajoutez-en ci-dessous.
 None. Use the bell-off button on a notification to mute its app.	Aucune. Utilisez le bouton cloche barrée d'une notification pour mettre son application en sourdine.
@@ -491,6 +500,7 @@ Screenshot key	Touche de capture
 Screenshot taken	Capture effectuée
 Search	Recherche
 Search apps	Rechercher des applis
+Search history	Historique de recherche
 Search key	Touche de recherche
 Search the web for “{}”	Rechercher « {} » sur le web
 Second screen only	Deuxième écran uniquement
@@ -510,6 +520,8 @@ Show hidden icons	Afficher les icônes cachées
 Show it	Afficher
 Show notch	Afficher l'encoche
 Show notifications	Afficher les notifications
+Show on Windows' taskbar	Afficher sur la barre des tâches de Windows
+Show recent searches	Afficher les recherches récentes
 Show the Clip Bar	Afficher la Clip Bar
 Show tray icon	Afficher l'icône de notification
 Showers	Averses
@@ -645,6 +657,8 @@ Turn auto-hide on	Activer le masquage auto
 Turn off an app's banners in Windows to see it only here	Désactivez les bannières d'une app dans Windows pour la voir seulement ici
 Turn on location for desktop apps to see networks	Activez la localisation pour les applications de bureau afin de voir les réseaux
 Turn on the color filter shortcut in Settings once	Activez une fois le raccourci des filtres de couleur dans Paramètres
+Type a city, country or +6	Tapez une ville, un pays ou +6
+Type a short name, then Enter; empty brings back its own	Tapez un nom court, puis Entrée ; vide remet le sien
 Type your town to see it here	Saisissez votre ville pour l'afficher ici
 Typing	Saisie
 UPPER CASE	MAJUSCULES
@@ -683,6 +697,7 @@ What a marked click looks like	L’aspect d’un clic marqué
 What drops down from the island	Ce qui descend de l'îlot
 What the closed island shows	Ce qu'affiche l'îlot fermé
 What you copy, kept for later	Ce que vous copiez, gardé pour plus tard
+What you opened shows while nothing is typed; off keeps none	Ce que vous avez ouvert s’affiche tant que rien n’est tapé ; désactivé, rien n’est gardé
 Whatever you start shows up here	Tout ce que vous lancez apparaît ici
 When nothing is playing	Quand rien n'est en lecture
 When several apps have music, the island shows this one	Quand plusieurs apps ont de la musique, l'île montre celle-ci

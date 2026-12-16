@@ -10,12 +10,14 @@
 
 pub mod clocks;
 pub mod drop;
+pub mod finder;
 pub mod dropshelf;
 pub mod import;
 pub mod meters;
 pub mod board;
 pub mod menu;
 pub mod peek;
+pub mod shifts;
 pub mod smart;
 pub mod taskspeed;
 pub mod zone;
@@ -431,6 +433,8 @@ pub struct ShelfBar {
     chips: (Vec<(Group, Chip)>, Vec<(Group, Chip)>),
     /// A group being dragged along it.
     pub ghost: Option<Ghost>,
+    /// Something is dragged over the bar: a pill to drop on, since then.
+    pub drop_since: Option<std::time::Instant>,
     pub align: CardsAlign,
     /// The closed line's width (DIP, the closed island's) and side.
     line: (f32, CardsAlign),
@@ -499,6 +503,7 @@ impl ShelfBar {
             widths: Vec::new(),
             chips: (Vec::new(), Vec::new()),
             ghost: None,
+            drop_since: None,
             align: cfg.align,
             rounded: cfg.rounded,
             line: (crate::config::IslandCfg::default().collapsed_w, cfg.line_align),
@@ -690,8 +695,14 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         }
     }
 
+    /// Pixels per DIP of what the bar draws: its contents grow and shrink
+    /// with its height, as drawn at 32.
+    fn content_scale(&self) -> f32 {
+        self.monitor.scale * (self.height / BASE_H).max(0.1)
+    }
+
     fn size_dip(&self) -> (f32, f32) {
-        let s = self.monitor.scale;
+        let s = self.content_scale();
         (self.rect.width() as f32 / s, self.rect.height() as f32 / s)
     }
 
@@ -715,8 +726,13 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         let sc = &self.scene;
         let ghost = self.ghost;
         let align = self.align;
-        let s = self.monitor.scale;
+        let s = self.content_scale();
         let was = self.scroll;
+        let drop = self.drop_since.map(|t| t.elapsed().as_secs_f32());
+        let lit = match self.hover {
+            Some(Hit::Group(g)) => Some(g),
+            _ => None,
+        };
         let mut laid = None;
         // Laid out while drawing: the words are measured as they will be drawn.
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| {
@@ -762,7 +778,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
             let widths: Vec<f32> = sc.cards.iter().map(|c| card_width(c, p.text_width(&c.label, &label))).collect();
             let parts = lay_out(w, h, &left, &right, &widths, align);
             let scroll = was.clamp(0.0, max_scroll(&widths, parts.strip.w));
-            paint(p, &parts, sc, (&lc, &rc), &widths, scroll, theme);
+            paint(p, &parts, sc, (&lc, &rc), &widths, scroll, theme, drop, lit);
             if let Some(g) = ghost {
                 let mut x = g.x - g.grab;
                 let y = parts.strip.y;
@@ -785,7 +801,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
             (self.parts, self.widths, self.scroll, self.chips) = (parts, widths, scroll, chips);
         }
         self.hits = self.hits_now();
-        self.show_hover(self.hover, theme);
+        let _ = self.show_hover(self.hover, theme);
     }
 
     fn hits_now(&self) -> Vec<(RectF, Hit)> {
@@ -817,7 +833,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
 
     /// What is under a point on the screen (physical px).
     pub fn hit(&self, x: i32, y: i32) -> Option<Hit> {
-        let s = self.monitor.scale;
+        let s = self.content_scale();
         let (x, y) = ((x - self.rect.left) as f32 / s, (y - self.rect.top) as f32 / s);
         self.hits.iter().find(|(r, _)| x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h).map(|(_, h)| *h)
     }
@@ -825,7 +841,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
     /// Where a group dragged to screen `x` would land, and where the pointer
     /// is along the bar (DIP).
     pub fn spot_at(&self, x: i32, dragged: Group) -> ((Side, usize), f32) {
-        let s = self.monitor.scale;
+        let s = self.content_scale();
         let xd = (x - self.rect.left) as f32 / s;
         // Each other group's span, from its first chip to its last.
         let mut spans: Vec<(Group, Side, f32, f32)> = Vec::new();
@@ -851,7 +867,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
 
     /// The bar's left edge on the screen and its scale.
     pub fn origin(&self) -> (i32, f32) {
-        (self.rect.left, self.monitor.scale)
+        (self.rect.left, self.content_scale())
     }
 
     /// The card with this id, as last drawn.
@@ -868,12 +884,20 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         (self.parts.strip.w * 0.8).max(CARD_MIN + CARD_GAP)
     }
 
-    /// Glides the highlight to `part` (or fades it).
-    pub fn show_hover(&mut self, part: Option<Hit>, theme: &Theme) {
+    /// Glides the highlight to `part` (or fades it). A group's chips light
+    /// up each on its own, drawn with them: true when the bar must be drawn
+    /// again for that.
+    pub fn show_hover(&mut self, part: Option<Hit>, theme: &Theme) -> bool {
+        let lit = |h: Option<Hit>| match h {
+            Some(Hit::Group(g)) => Some(g),
+            _ => None,
+        };
+        let redraw = lit(self.hover) != lit(part);
         self.hover = part;
         let theme = &ink_for(theme, self.scene.transparent);
-        let s = self.monitor.scale;
-        let r = part.and_then(|p| self.hits.iter().find(|(_, h)| *h == p)).map(|(r, _)| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
+        let s = self.content_scale();
+        let glide = if lit(part).is_some() { None } else { part };
+        let r = glide.and_then(|p| self.rect_of(p)).map(|r| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
         // The arrows are round, and so is their highlight.
         let radius = match (part, r) {
@@ -883,6 +907,17 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         if let Err(e) = self.visual.set_highlight(r, radius, c) {
             log::debug(&format!("shelf bar hover failed: {e}"));
         }
+        redraw
+    }
+
+    /// Where a part is (DIP): a group of several chips, such as upload and
+    /// download, is one part around all of them.
+    fn rect_of(&self, part: Hit) -> Option<RectF> {
+        self.hits.iter().filter(|(_, h)| *h == part).map(|(r, _)| *r).reduce(|a, b| {
+            let (x0, y0) = (a.x.min(b.x), a.y.min(b.y));
+            let (x1, y1) = ((a.x + a.w).max(b.x + b.w), (a.y + a.h).max(b.y + b.h));
+            RectF { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+        })
     }
 
     pub fn hovered(&self) -> Option<Hit> {
@@ -891,8 +926,8 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
 
     /// Where a part is on the screen (physical px), as last drawn.
     pub fn part_on_screen(&self, part: Hit) -> Option<RectI> {
-        let s = self.monitor.scale;
-        let (r, _) = self.hits.iter().find(|(_, h)| *h == part)?;
+        let s = self.content_scale();
+        let r = self.rect_of(part)?;
         let l = self.rect.left + (r.x * s).round() as i32;
         let t = self.rect.top + (r.y * s).round() as i32;
         Some(RectI { left: l, top: t, right: l + (r.w * s).round() as i32, bottom: t + (r.h * s).round() as i32 })
@@ -944,39 +979,20 @@ fn faint(c: Rgba, a: u8) -> Rgba {
 /// A card's words.
 const CARD_TEXT: f32 = 13.0;
 
+/// The height the bar's contents are drawn for; others scale them.
+const BASE_H: f32 = 32.0;
+
 /// Text in the chips: one size, so icons, tags and values line up.
 const CHIP_TEXT: f32 = 12.5;
 const CHIP_ICON: f32 = 14.0;
-
-/// A memory stick, plainer than the icon font's: a body with a notch-free
-/// outline and four pins below, centred on (`cx`, `cy`).
-fn ram_icon(p: &mut Painter, cx: f32, cy: f32, c: Rgba) {
-    // A memory stick lying flat: a long low board with three chips on it
-    // and a row of gold pins along its foot, split by the key notch. The
-    // pins are what tell it from a battery.
-    let body = RectF { x: cx - 8.5, y: cy - 5.5, w: 17.0, h: 8.0 };
-    p.round_rect_stroke(body, 1.2, 1.2, c);
-    for k in 0..3 {
-        p.round_rect(RectF { x: body.x + 2.4 + k as f32 * 4.4, y: body.y + 2.3, w: 3.4, h: 3.4 }, 0.5, c);
-    }
-    let foot = body.y + body.h + 0.6;
-    for k in 0..7 {
-        if k == 4 {
-            continue; // the notch
-        }
-        p.round_rect(RectF { x: body.x + 1.6 + k as f32 * 2.1, y: foot, w: 1.1, h: 2.2 }, 0.3, c);
-    }
-}
 
 fn chip(p: &mut Painter, r: RectF, glyph: char, words: &str, theme: &Theme, glyph_color: Rgba, pill: bool) {
     if pill {
         p.round_rect(r, CHIP_R, faint(theme.text, 0x10));
     }
-    if glyph == G_RAM {
-        ram_icon(p, r.x + 16.0, r.y + r.h / 2.0, glyph_color);
-    } else {
-        p.icon(glyph, RectF { x: r.x + 7.0, w: 18.0, ..r }, CHIP_ICON, glyph_color);
-    }
+    // Processor and memory are fine lines: a little bigger to be read.
+    let size = if glyph == G_CPU || glyph == G_RAM { CHIP_ICON + 3.0 } else { CHIP_ICON };
+    p.icon(glyph, RectF { x: r.x + 6.0, w: 20.0, ..r }, size, glyph_color);
     let st = TextStyle { size: CHIP_TEXT, weight: 600, color: theme.text, mono: true, ..TextStyle::default() };
     p.text(words, RectF { x: r.x + 29.0, w: r.w - 33.0, ..r }, &st);
 }
@@ -998,13 +1014,61 @@ fn draw_chip(p: &mut Painter, r: RectF, c: Chip, sc: &Scene, theme: &Theme, pill
     }
 }
 
-fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme) {
-    for (r, (_, c)) in parts.left.iter().zip(chips.0).chain(parts.right.iter().zip(chips.1)) {
+/// The drop pill's full width (DIP), and how long it takes to grow (s).
+const DROP_W: f32 = 150.0;
+const DROP_GROW: f32 = 0.22;
+
+/// How wide the drop pill is `t` seconds after it came: it grows, easing out.
+pub fn drop_width(t: f32) -> f32 {
+    let k = (t / DROP_GROW).clamp(0.0, 1.0);
+    DROP_W * (1.0 - (1.0 - k).powi(3))
+}
+
+/// A place to drop on, in the accent colour: it breathes, and its arrow bobs.
+fn draw_drop_pill(p: &mut Painter, r: RectF, t: f32, theme: &Theme) {
+    let tau = std::f32::consts::TAU;
+    let pulse = (t * tau / 1.2).sin() * 0.5 + 0.5;
+    let a = |lo: f32, hi: f32| (lo + (hi - lo) * pulse) as u8;
+    let ac = theme.accent;
+    p.round_rect(r, CHIP_R, Rgba(ac.0, ac.1, ac.2, a(34.0, 72.0)));
+    let o = RectF { x: r.x + 0.75, y: r.y + 0.75, w: r.w - 1.5, h: r.h - 1.5 };
+    p.round_rect_stroke(o, CHIP_R, 1.5, Rgba(ac.0, ac.1, ac.2, a(140.0, 250.0)));
+    if r.w < 40.0 {
+        return;
+    }
+    let bob = (t * tau / 0.9).sin() * 1.5;
+    p.icon('\u{E896}', RectF { x: r.x + 10.0, y: r.y + bob, w: 20.0, h: r.h }, 13.0, theme.text);
+    let st = TextStyle { size: CARD_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
+    p.text(crate::i18n::tr("Drop here"), RectF { x: r.x + 36.0, w: (r.w - 44.0).max(0.0), ..r }, &st);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme, drop: Option<f32>, lit: Option<Group>) {
+    for (r, (g, c)) in parts.left.iter().zip(chips.0).chain(parts.right.iter().zip(chips.1)) {
+        // The pointer is on this group: each of its chips lights up.
+        if lit == Some(*g) && !matches!(c, Chip::Gap(_)) {
+            p.round_rect(*r, CHIP_R, faint(theme.text, HOVER_ALPHA));
+        }
         draw_chip(p, *r, *c, sc, theme, sc.pills && !sc.transparent);
     }
-    // Cards.
+    // Cards, moved aside for the drop pill while something is dragged over.
     let strip = parts.strip;
-    if sc.cards.is_empty() {
+    let (strip, scroll) = match drop {
+        Some(t) => {
+            // Cards gathered in the middle or at the right have room to the left.
+            let (from, to) = if parts.prev.is_some() {
+                (strip.x, strip.x + strip.w)
+            } else {
+                (parts.left.last().map_or(PAD, |l| l.x + l.w + SPACE) + SPACE, parts.right.first().map_or(parts.panel.x, |r| r.x) - SPACE)
+            };
+            let pw = drop_width(t);
+            draw_drop_pill(p, RectF { x: from, w: pw, ..strip }, t, theme);
+            let room = pw + CARD_GAP;
+            (RectF { x: from + room, w: (to - from - room).max(0.0), ..strip }, scroll)
+        }
+        None => (strip, scroll),
+    };
+    if sc.cards.is_empty() && drop.is_none() {
         // The icon, some room, then the words: centred together.
         let st = TextStyle { size: 12.0, color: theme.subtext, ..TextStyle::default() };
         let words = crate::i18n::tr("Copy something and it shows up here");
@@ -1075,6 +1139,14 @@ pub(crate) fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &T
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_drop_pill_grows_quickly_then_holds_its_width() {
+        assert_eq!(drop_width(0.0), 0.0);
+        assert!(drop_width(DROP_GROW / 2.0) > DROP_W / 2.0);
+        assert_eq!(drop_width(DROP_GROW), DROP_W);
+        assert_eq!(drop_width(5.0), DROP_W);
+    }
 
     #[test]
     fn chips_go_to_the_ends_and_cards_between() {
@@ -1202,7 +1274,7 @@ mod tests {
             transparent: std::env::var("NP_TRANSPARENT").is_ok(),
         };
         let theme = Theme::default();
-        let (w, h) = (1100.0, 32.0);
+        let (w, h) = (1100.0, std::env::var("NP_HEIGHT").ok().and_then(|v| v.parse().ok()).unwrap_or(32.0));
         shot::take("shelf_bar", w as u32, h as u32 + 8, |p| {
             let chip_w = |s: &str| (p.text_width(s, &TextStyle { size: CHIP_TEXT, weight: 600, mono: true, ..TextStyle::default() }) + 39.0).ceil();
             let (lc, rc) = (vec![(Group::Meters, Chip::Cpu), (Group::Meters, Chip::Ram), (Group::Clocks, Chip::Clock(0))], vec![(Group::Net, Chip::Up), (Group::Net, Chip::Down)]);
@@ -1210,7 +1282,8 @@ mod tests {
             let right = [chip_w("999.9 KB/s"), chip_w("999.9 KB/s")];
             let widths = vec![160.0; sc.cards.len()];
             let parts = lay_out(w, h, &left, &right, &widths, CardsAlign::Left);
-            paint(p, &parts, &sc, (&lc, &rc), &widths, 200.0, &theme);
+            let drop = std::env::var("NP_DROP").ok().map(|_| 0.6);
+            paint(p, &parts, &sc, (&lc, &rc), &widths, if drop.is_some() { 0.0 } else { 200.0 }, &theme, drop, std::env::var("NP_LIT").ok().map(|_| Group::Net));
         });
     }
 

@@ -101,6 +101,12 @@ pub struct SearchPanel {
     icons_asked: HashSet<String>,
     shell: Option<Shell>,
     index: Option<Files>,
+    /// `search.recent` is off: nothing opened is shown or kept.
+    no_recent: bool,
+    /// The row under the pointer, lit like the selected one.
+    hover: Option<usize>,
+    /// Where each row was drawn (DIP), for the pointer.
+    spots: std::cell::RefCell<Vec<(RectF, usize)>>,
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
@@ -141,11 +147,15 @@ fn moved(selected: usize, key: VIRTUAL_KEY, rows: usize, count: usize) -> Option
     })
 }
 
-/// The same among columns of `rows`, with the keys for left and right.
+/// The same among recent ones laid out side by side, `COLUMNS` to a line:
+/// left and right go along a line, up and down to the line above or below.
 fn moved_across(selected: usize, key: VIRTUAL_KEY, rows: usize, count: usize) -> Option<usize> {
+    let c = COLUMNS;
     match key {
-        VK_RIGHT => Some(if selected + rows < count { selected + rows } else { selected }),
-        VK_LEFT => Some(if selected >= rows { selected - rows } else { selected }),
+        VK_RIGHT => Some(if selected % c < c - 1 && selected + 1 < count { selected + 1 } else { selected }),
+        VK_LEFT => Some(if selected % c > 0 { selected - 1 } else { selected }),
+        VK_DOWN => Some(if selected + c < count { selected + c } else { selected }),
+        VK_UP => Some(if selected >= c { selected - c } else { selected }),
         _ => moved(selected, key, rows, count),
     }
 }
@@ -219,7 +229,9 @@ impl SearchPanel {
         self.failed = false;
         // The same result stays selected when better ones come in above it.
         let was = self.found.get(self.selected).filter(|_| self.selected > 0).cloned();
-        self.found = if self.shows_recent() { self.recent.list().to_vec() } else { rank_in(&self.apps, &self.files, &self.folders, &self.field.text, self.kind) };
+        self.found = if self.shows_recent() {
+            if self.no_recent { Vec::new() } else { self.recent.list().to_vec() }
+        } else { rank_in(&self.apps, &self.files, &self.folders, &self.field.text, self.kind) };
         self.selected = was.and_then(|w| self.found.iter().position(|f| *f == w)).unwrap_or(0);
         self.top = scrolled(0, self.selected, self.rows.max(1), self.found.len());
         self.want_icons();
@@ -256,7 +268,9 @@ impl SearchPanel {
         self.selected = i;
         self.failed = !opened;
         if opened {
-            self.recent.add(&f);
+            if !self.no_recent {
+                self.recent.add(&f);
+            }
             // The keyboard goes to what opens, not back to the window before.
             self.field.let_go();
             ctx.tx.send(AppEvent::CloseIsland);
@@ -285,7 +299,10 @@ impl SearchPanel {
         let here = i == self.selected && !self.waits_for_word();
         if here {
             p.round_rect(r, 9.0, faint(theme.text, 0x1C));
+        } else if self.hover == Some(i) {
+            p.round_rect(r, 9.0, faint(theme.text, 0x10));
         }
+        self.spots.borrow_mut().push((r, i));
         let x = self.draw_icon(p, r, f);
         hits.push(HitRegion { rect: r, action: Action::Search(SearchAction::Open(i)), drag: false });
         let mut right = r.x + r.w - 10.0;
@@ -318,7 +335,7 @@ impl SearchPanel {
         let w = (list.w - COLUMN_GAP * (COLUMNS - 1) as f32) / COLUMNS as f32;
         let (_, row_h) = recent_fit(list.h - RECENT_HEAD);
         for i in 0..self.found.len().min(self.rows * COLUMNS) {
-            let (column, row) = (i / self.rows, i % self.rows);
+            let (column, row) = (i % COLUMNS, i / COLUMNS);
             let r = RectF { x: list.x + column as f32 * (w + COLUMN_GAP), y: list.y + RECENT_HEAD + row as f32 * row_h, w, h: row_h };
             self.draw_recent_row(p, r, i, hits);
         }
@@ -330,7 +347,10 @@ impl SearchPanel {
         let here = i == self.selected && !self.waits_for_word();
         if here {
             p.round_rect(r, 9.0, faint(theme.text, 0x1C));
+        } else if self.hover == Some(i) {
+            p.round_rect(r, 9.0, faint(theme.text, 0x10));
         }
+        self.spots.borrow_mut().push((r, i));
         let x = self.draw_icon(p, r, f);
         let forget = RectF { x: r.x + r.w - FORGET_W - 4.0, w: FORGET_W, ..r };
         p.icon(GLYPH_FORGET, forget, 9.0, theme.subtext);
@@ -411,9 +431,10 @@ impl Panel for SearchPanel {
         // Apps may have been installed since; the old list serves meanwhile.
         shell.apps();
         self.index.get_or_insert_with(|| Files::start(ctx.tx.clone()));
-        if !self.recent.is_loaded() {
-            self.recent = Recent::load(data_dir().join("search.json"));
-        }
+        // Read each time: Settings may have cleared it.
+        self.recent = Recent::load(data_dir().join("search.json"));
+        self.no_recent = !ctx.cfg.search.recent;
+        self.hover = None;
         self.refresh();
     }
 
@@ -430,7 +451,15 @@ impl Panel for SearchPanel {
         self.asked += 1;
     }
 
+    fn on_pointer(&mut self, x: f32, y: f32) -> bool {
+        let now = self.spots.borrow().iter().find(|(r, _)| r.contains(x, y)).map(|s| s.1);
+        let changed = now != self.hover;
+        self.hover = now;
+        changed
+    }
+
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        self.spots.borrow_mut().clear();
         let theme = p.theme.clone();
         let bar = RectF { h: FIELD_H, ..area };
         p.round_rect(bar, FIELD_H / 2.0, faint(theme.text, if self.field.active() { 0x20 } else { 0x14 }));
@@ -610,12 +639,15 @@ mod tests {
     }
 
     #[test]
-    fn left_and_right_go_to_the_other_column_if_there_is_a_row() {
-        assert_eq!(moved_across(1, VK_RIGHT, 5, 10), Some(6));
-        assert_eq!(moved_across(6, VK_LEFT, 5, 10), Some(1));
-        assert_eq!(moved_across(3, VK_RIGHT, 5, 7), Some(3));
-        assert_eq!(moved_across(1, VK_LEFT, 5, 7), Some(1));
-        assert_eq!(moved_across(4, VK_DOWN, 5, 7), Some(5));
+    fn recent_ones_go_two_to_a_line_and_the_arrows_follow_them() {
+        assert_eq!(moved_across(0, VK_RIGHT, 5, 10), Some(1));
+        assert_eq!(moved_across(1, VK_RIGHT, 5, 10), Some(1));
+        assert_eq!(moved_across(3, VK_LEFT, 5, 10), Some(2));
+        assert_eq!(moved_across(2, VK_LEFT, 5, 10), Some(2));
+        assert_eq!(moved_across(0, VK_RIGHT, 5, 1), Some(0));
+        assert_eq!(moved_across(1, VK_DOWN, 5, 7), Some(3));
+        assert_eq!(moved_across(5, VK_DOWN, 5, 7), Some(5));
+        assert_eq!(moved_across(3, VK_UP, 5, 7), Some(1));
     }
 
     fn opened(names: &[&str]) -> SearchPanel {

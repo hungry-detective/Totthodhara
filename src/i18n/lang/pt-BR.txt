@@ -19,6 +19,8 @@ About this PC	Sobre este PC
 Above Windows' taskbar; maximised windows stop at it	Acima da barra de tarefas do Windows; janelas maximizadas param nela
 Accessibility	Acessibilidade
 Activation	Ativação
+Add a clock	Adicionar um relógio
+Add a clock (the oldest goes)	Adicionar um relógio (o mais antigo sai)
 Add a reminder, e.g. Meeting 15:30	Adicione um lembrete, ex.: Reunião 15:30
 Add a task, e.g. Pay rent friday	Adicione uma tarefa, ex.: Pagar o aluguel 18:00
 Add a time, like 6pm or tomorrow	Adicione um horário, como 18:00
@@ -81,6 +83,8 @@ Clear history	Limpar histórico
 Clear sky	Céu limpo
 Clear unpinned?	Limpar não fixados?
 Clear?	Limpar?
+Cleared	Limpo
+Click a clock to give it a short name	Clique num relógio para dar a ele um nome curto
 Click animation	Animação do clique
 Click to add	Clique para adicionar
 Clicking an item also pastes it where you were typing	Clicar em um item também o cola onde você estava digitando
@@ -146,7 +150,7 @@ Display	Tela
 Dot	Ponto
 Download and upload, every second	Download e upload, a cada segundo
 Drag all	Arrastar tudo
-Drag files, pictures or text and a place to drop them shows above the bar	Arraste arquivos, imagens ou texto e um local para soltá-los aparece acima da barra
+Drag files, pictures or text over the bar and a place to drop them opens in it	Arraste arquivos, imagens ou texto sobre a barra e um lugar para soltá-los se abre nela
 Drag it out	Arraste para fora
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Arraste sobre uma área ou clique em uma janela  ·  Enter captura tudo  ·  Esc
 Drive {}	Unidade {}
@@ -194,6 +198,7 @@ Fonts	Fontes
 For the weather in the Widgets tab	Para o clima na guia Widgets
 Force end	Forçar fim
 Forest	Floresta
+Forgets everything opened from Search	Esquece tudo o que foi aberto pela Pesquisa
 Format JSON	Formatar JSON
 Found 1 event in {} ✓	1 evento encontrado em {} ✓
 Found {} events in {} ✓	{} eventos encontrados em {} ✓
@@ -219,7 +224,10 @@ Heavy rain	Chuva forte
 Height	Altura
 Hidden (password). Click to copy it again.	Oculto (senha). Clique para copiar de novo.
 Hidden on screen and encrypted for your Windows account	Ocultas na tela e criptografadas para sua conta do Windows
+Hide clocks	Ocultar relógios
 Hide in fullscreen	Ocultar em tela cheia
+Hide meters	Ocultar medidores
+Hide network speed	Ocultar velocidade da rede
 Hide the pointer	Ocultar o ponteiro
 Hold it down and drag	Mantenha pressionado e arraste
 How busy the PC is; drag it anywhere on the bar	O quanto o PC está ocupado; arraste para qualquer lugar da barra
@@ -356,6 +364,7 @@ No place by that name	Nenhum lugar com esse nome
 No screenshot	Nenhuma captura
 No sound device	Nenhum dispositivo de som
 No wireless displays found	Nenhuma tela sem fio encontrada
+No zone has that name.	Nenhum fuso tem esse nome.
 None chosen	Nada escolhido
 None yet: add some below.	Nenhum ainda: adicione abaixo.
 None. Use the bell-off button on a notification to mute its app.	Nenhum. Use o botão de sino cortado em uma notificação para silenciar o aplicativo.
@@ -491,6 +500,7 @@ Screenshot key	Tecla de captura
 Screenshot taken	Captura feita
 Search	Pesquisar
 Search apps	Pesquisar apps
+Search history	Histórico de pesquisa
 Search key	Tecla de pesquisa
 Search the web for “{}”	Pesquisar “{}” na web
 Second screen only	Somente segunda tela
@@ -510,6 +520,8 @@ Show hidden icons	Mostrar ícones ocultos
 Show it	Mostrar
 Show notch	Mostrar notch
 Show notifications	Mostrar notificações
+Show on Windows' taskbar	Mostrar na barra de tarefas do Windows
+Show recent searches	Mostrar pesquisas recentes
 Show the Clip Bar	Mostrar a Clip Bar
 Show tray icon	Mostrar ícone da bandeja
 Showers	Pancadas de chuva
@@ -645,6 +657,8 @@ Turn auto-hide on	Ativar ocultar automaticamente
 Turn off an app's banners in Windows to see it only here	Desative as faixas de um app no Windows para vê-lo só aqui
 Turn on location for desktop apps to see networks	Ative a localização para aplicativos da área de trabalho para ver redes
 Turn on the color filter shortcut in Settings once	Ative o atalho do filtro de cor nas Configurações uma vez
+Type a city, country or +6	Digite uma cidade, país ou +6
+Type a short name, then Enter; empty brings back its own	Digite um nome curto e pressione Enter; vazio traz de volta o próprio
 Type your town to see it here	Digite sua cidade para vê-la aqui
 Typing	Digitação
 UPPER CASE	MAIÚSCULAS
@@ -683,6 +697,7 @@ What a marked click looks like	Como um clique marcado aparece
 What drops down from the island	O que desce da ilha
 What the closed island shows	O que a ilha fechada mostra
 What you copy, kept for later	O que você copia, guardado para depois
+What you opened shows while nothing is typed; off keeps none	O que você abriu aparece enquanto nada é digitado; desligado não guarda nada
 Whatever you start shows up here	O que você tocar aparece aqui
 When nothing is playing	Quando nada está tocando
 When several apps have music, the island shows this one	Quando vários apps têm música, a ilha mostra este

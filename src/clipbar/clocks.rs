@@ -32,6 +32,97 @@ pub fn all_zones() -> Vec<Zone> {
     v
 }
 
+/// A zone as Windows' own list shows it: "(UTC+06:00) Dhaka".
+pub struct Named {
+    pub id: String,
+    pub display: String,
+    /// Minutes ahead of UTC, without daylight saving time.
+    pub offset: i32,
+}
+
+impl Named {
+    /// What a search looks in: the name, Windows' key and the offset as
+    /// people type it ("+6", "+06:00", "utc+6").
+    pub fn words(&self) -> String {
+        format!("{} {} {}", self.display, self.id, offset_words(self.offset))
+    }
+}
+
+/// "+06:00", "-03:30", "+00:00".
+pub fn offset_text(min: i32) -> String {
+    let sign = if min < 0 { '-' } else { '+' };
+    format!("{sign}{:02}:{:02}", min.abs() / 60, min.abs() % 60)
+}
+
+/// The offset in the ways it is typed: "+6 +06:00 utc+6", "+5:45 ...".
+pub fn offset_words(min: i32) -> String {
+    let sign = if min < 0 { '-' } else { '+' };
+    let short = if min % 60 == 0 { format!("{sign}{}", min.abs() / 60) } else { format!("{sign}{}:{:02}", min.abs() / 60, min.abs() % 60) };
+    format!("{short} {} utc{short} gmt{short}", offset_text(min))
+}
+
+/// Windows' name for a zone in the PC's language, else the English one.
+fn display_of(id: &str) -> Option<String> {
+    use windows::Win32::System::Registry::{HKEY, HKEY_LOCAL_MACHINE, KEY_READ, RRF_RT_REG_SZ, RegCloseKey, RegGetValueW, RegLoadMUIStringW, RegOpenKeyExW};
+    use windows::core::{HSTRING, PWSTR, w};
+    let path = HSTRING::from(format!(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones\{id}"));
+    let mut key = HKEY::default();
+    if unsafe { RegOpenKeyExW(HKEY_LOCAL_MACHINE, &path, None, KEY_READ, &mut key) }.is_err() {
+        return None;
+    }
+    let mut buf = [0u16; 256];
+    let mut got = 0u32;
+    let mui = unsafe { RegLoadMUIStringW(key, w!("MUI_Display"), Some(PWSTR(buf.as_mut_ptr())), (buf.len() * 2) as u32, Some(&mut got), 0, None) };
+    let mut name = if mui.is_ok() { wide(&buf) } else { String::new() };
+    if name.is_empty() {
+        let mut len = (buf.len() * 2) as u32;
+        if unsafe { RegGetValueW(key, None, w!("Display"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut len)) }.is_ok() {
+            name = wide(&buf);
+        }
+    }
+    unsafe {
+        let _ = RegCloseKey(key);
+    }
+    (!name.is_empty()).then_some(name)
+}
+
+/// Every zone Windows knows, named and ordered as in its own list: by
+/// offset, then by name. Read once.
+pub fn named_zones() -> &'static [Named] {
+    static NAMED: std::sync::OnceLock<Vec<Named>> = std::sync::OnceLock::new();
+    NAMED.get_or_init(|| {
+        let mut v: Vec<Named> = all_zones()
+            .into_iter()
+            .map(|z| {
+                let offset = -z.tz.Bias;
+                let display = display_of(&z.id).unwrap_or_else(|| format!("(UTC{}) {}", offset_text(offset), z.id));
+                Named { id: z.id, display, offset }
+            })
+            .collect();
+        v.sort_by(|a, b| a.offset.cmp(&b.offset).then_with(|| a.display.cmp(&b.display)));
+        v
+    })
+}
+
+/// The key name of this PC's own zone.
+pub fn local_id() -> String {
+    wide(&local().tz.TimeZoneKeyName)
+}
+
+/// A chosen clock as Settings shows it: the place, and the offset under it.
+pub fn shown_as(id: &str) -> (String, String) {
+    if let Some((_, name, sub)) = OFFERED.iter().find(|(z, _, _)| z.eq_ignore_ascii_case(id)) {
+        return (name.to_string(), sub.to_string());
+    }
+    match named_zones().iter().find(|z| z.id.eq_ignore_ascii_case(id)) {
+        Some(z) => {
+            let place = z.display.split_once(") ").map_or(z.display.as_str(), |(_, p)| p);
+            (place.split(',').next().unwrap_or(place).trim().to_string(), format!("UTC{}", offset_text(z.offset)))
+        }
+        None => (id.to_string(), String::new()),
+    }
+}
+
 fn local() -> Zone {
     let mut d = DYNAMIC_TIME_ZONE_INFORMATION::default();
     unsafe { GetDynamicTimeZoneInformation(&mut d) };
@@ -154,16 +245,25 @@ pub fn h_mm(h: u16, m: u16) -> String {
 #[derive(Clone, Default)]
 pub struct Clocks {
     zones: Vec<Zone>,
+    /// A name given to each, if any.
+    tags: Vec<Option<String>>,
 }
 
+/// The longest short name a clock takes.
+pub const TAG_MOST: usize = 8;
+
 impl Clocks {
-    pub fn new(ids: &[String]) -> Clocks {
+    pub fn new(ids: &[String], names: &std::collections::BTreeMap<String, String>) -> Clocks {
         let known = if ids.iter().any(|i| i != "Local") { all_zones() } else { Vec::new() };
-        let zones = ids
-            .iter()
-            .filter_map(|id| if id == "Local" { Some(local()) } else { known.iter().find(|z| z.id.eq_ignore_ascii_case(id)).cloned() })
-            .collect();
-        Clocks { zones }
+        let (mut zones, mut tags) = (Vec::new(), Vec::new());
+        for id in ids {
+            let z = if id == "Local" { Some(local()) } else { known.iter().find(|z| z.id.eq_ignore_ascii_case(id)).cloned() };
+            if let Some(z) = z {
+                zones.push(z);
+                tags.push(names.get(id).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()));
+            }
+        }
+        Clocks { zones, tags }
     }
 
     /// Tag and time of each clock, now.
@@ -179,6 +279,8 @@ impl Clocks {
                 let utc_min = i32::from(utc.wHour) * 60 + i32::from(utc.wMinute);
                 (tag_for(&z.id, in_daylight(&z.tz, utc_min, utc.wDay, &l)), h_mm(l.wHour, l.wMinute))
             })
+            .zip(&self.tags)
+            .map(|((tag, time), given)| (given.clone().unwrap_or(tag), time))
             .collect()
     }
 }

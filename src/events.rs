@@ -57,8 +57,8 @@ pub const WM_APP_SMART: u32 = WM_APP + 20;
 /// What the shelf's drop targets saw.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ZoneNews {
-    /// Something that can be dropped is over the shelf bar.
-    Touched,
+    /// Something that can be dropped came over the shelf bar, or left it.
+    BarOver(bool),
     /// A drag came over the zone, or left it.
     Over(bool),
     /// It was dropped on the zone.
@@ -118,6 +118,8 @@ pub enum AppEvent {
     Run(crate::window::tray::TrayCommand),
     /// The dock's battery was clicked: open the notch's Quick Controls.
     OpenControls,
+    /// Shift twice: the clipboard window comes, or goes.
+    ToggleClipWindow,
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
     /// A file was loaded for the preview.

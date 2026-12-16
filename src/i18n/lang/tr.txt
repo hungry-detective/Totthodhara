@@ -19,6 +19,8 @@ About this PC	Hakkında
 Above Windows' taskbar; maximised windows stop at it	Windows görev çubuğunun üstünde; büyütülmüş pencereler orada durur
 Accessibility	Erişilebilirlik
 Activation	Etkinleştirme
+Add a clock	Saat ekle
+Add a clock (the oldest goes)	Saat ekle (en eskisi gider)
 Add a reminder, e.g. Meeting 15:30	Anımsatıcı ekleyin, ör. Toplantı 15:30
 Add a task, e.g. Pay rent friday	Görev ekleyin, ör. Kirayı öde 18:00
 Add a time, like 6pm or tomorrow	Saat ekleyin, ör. 18:00 veya “tomorrow”
@@ -81,6 +83,8 @@ Clear history	Geçmişi temizle
 Clear sky	Açık
 Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
+Cleared	Temizlendi
+Click a clock to give it a short name	Kısa bir ad vermek için bir saate tıklayın
 Click animation	Tıklama animasyonu
 Click to add	Eklemek için tıklayın
 Clicking an item also pastes it where you were typing	Bir öğeye tıklamak onu yazdığınız yere de yapıştırır
@@ -146,7 +150,7 @@ Display	Ekran
 Dot	Nokta
 Download and upload, every second	İndirme ve yükleme, her saniye
 Drag all	Tümünü sürükle
-Drag files, pictures or text and a place to drop them shows above the bar	Dosya, resim veya metin sürükleyin; çubuğun üstünde bırakma yeri çıkar
+Drag files, pictures or text over the bar and a place to drop them opens in it	Dosyaları, resimleri veya metni çubuğun üzerine sürükleyin; içinde bırakma yeri açılır
 Drag it out	Dışarı sürükleyin
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bir alanı sürükleyerek seçin veya bir pencereye tıklayın  ·  Enter her şeyi alır  ·  Esc
 Drive {}	Sürücü {}
@@ -194,6 +198,7 @@ Fonts	Yazı tipleri
 For the weather in the Widgets tab	Pencere öğeleri sekmesindeki hava durumu için
 Force end	Zorla sonlandır
 Forest	Orman
+Forgets everything opened from Search	Aramadan açılan her şeyi unutur
 Format JSON	JSON biçimlendir
 Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
@@ -219,7 +224,10 @@ Heavy rain	Şiddetli yağmur
 Height	Yükseklik
 Hidden (password). Click to copy it again.	Gizli (parola). Yeniden kopyalamak için tıklayın.
 Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Windows hesabınız için şifrelenir
+Hide clocks	Saatleri gizle
 Hide in fullscreen	Tam ekranda gizle
+Hide meters	Göstergeleri gizle
+Hide network speed	Ağ hızını gizle
 Hide the pointer	İşaretçiyi gizle
 Hold it down and drag	Basılı tutup sürükleyin
 How busy the PC is; drag it anywhere on the bar	Bilgisayarın ne kadar meşgul olduğu; çubukta istediğiniz yere sürükleyin
@@ -356,6 +364,7 @@ No place by that name	Bu adda bir yer yok
 No screenshot	Ekran görüntüsü yok
 No sound device	Ses cihazı yok
 No wireless displays found	Kablosuz ekran bulunamadı
+No zone has that name.	Bu adda bir saat dilimi yok.
 None chosen	Seçilmedi
 None yet: add some below.	Henüz yok: aşağıdan ekleyin.
 None. Use the bell-off button on a notification to mute its app.	Yok. Bir uygulamayı sessize almak için bildirimindeki üstü çizili zil düğmesini kullanın.
@@ -491,6 +500,7 @@ Screenshot key	Ekran görüntüsü tuşu
 Screenshot taken	Ekran görüntüsü alındı
 Search	Ara
 Search apps	Uygulama ara
+Search history	Arama geçmişi
 Search key	Arama tuşu
 Search the web for “{}”	Web'de ara: “{}”
 Second screen only	Yalnızca ikinci ekran
@@ -510,6 +520,8 @@ Show hidden icons	Gizli simgeleri göster
 Show it	Göster
 Show notch	Çentiği göster
 Show notifications	Bildirimleri göster
+Show on Windows' taskbar	Windows görev çubuğunda göster
+Show recent searches	Son aramaları göster
 Show the Clip Bar	Clip Bar'ı göster
 Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
@@ -645,6 +657,8 @@ Turn auto-hide on	Otomatik gizlemeyi aç
 Turn off an app's banners in Windows to see it only here	Yalnızca burada görmek için bir uygulamanın başlıklarını Windows'ta kapatın
 Turn on location for desktop apps to see networks	Ağları görmek için masaüstü uygulamalarında konumu açın
 Turn on the color filter shortcut in Settings once	Ayarlar'da renk filtresi kısayolunu bir kez açın
+Type a city, country or +6	Şehir, ülke veya +6 yazın
+Type a short name, then Enter; empty brings back its own	Kısa bir ad yazıp Enter’a basın; boş bırakmak kendi adını geri getirir
 Type your town to see it here	Burada görmek için şehrinizi yazın
 Typing	Yazma
 UPPER CASE	BÜYÜK HARF
@@ -683,6 +697,7 @@ What a marked click looks like	İşaretli tıklamanın görünümü
 What drops down from the island	Adadan aşağı açılanlar
 What the closed island shows	Kapalı adanın gösterdiği
 What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
+What you opened shows while nothing is typed; off keeps none	Hiçbir şey yazılmadığında açtıklarınız görünür; kapalıyken hiçbiri tutulmaz
 Whatever you start shows up here	Başlattığınız her şey burada görünür
 When nothing is playing	Hiçbir şey çalmıyorken
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir

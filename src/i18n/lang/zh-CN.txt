@@ -19,6 +19,8 @@ About this PC	系统信息
 Above Windows' taskbar; maximised windows stop at it	位于 Windows 任务栏上方；最大化窗口止于此处
 Accessibility	辅助功能
 Activation	激活
+Add a clock	添加时钟
+Add a clock (the oldest goes)	添加时钟（最早的会被移除）
 Add a reminder, e.g. Meeting 15:30	添加提醒，例如：会议 15:30
 Add a task, e.g. Pay rent friday	添加待办，例如：交房租 18:00
 Add a time, like 6pm or tomorrow	请加上时间，例如 6pm 或 tomorrow
@@ -81,6 +83,8 @@ Clear history	清除历史记录
 Clear sky	晴
 Clear unpinned?	清除未固定项？
 Clear?	清除？
+Cleared	已清除
+Click a clock to give it a short name	点击时钟可为它取个简称
 Click animation	点击动画
 Click to add	点击添加
 Clicking an item also pastes it where you were typing	单击项目时，也会将其粘贴到你正在输入的位置
@@ -146,7 +150,7 @@ Display	屏幕
 Dot	圆点
 Download and upload, every second	下载和上传，每秒更新
 Drag all	全部拖动
-Drag files, pictures or text and a place to drop them shows above the bar	拖动文件、图片或文字时，栏上方会出现放置区域
+Drag files, pictures or text over the bar and a place to drop them opens in it	将文件、图片或文字拖到横栏上，栏内会出现放置的位置
 Drag it out	拖出来
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖动选择区域，或单击窗口  ·  Enter 截取全部  ·  Esc
 Drive {}	驱动器 {}
@@ -194,6 +198,7 @@ Fonts	字体
 For the weather in the Widgets tab	用于“小组件”标签页中的天气
 Force end	强制结束
 Forest	森林
+Forgets everything opened from Search	清除从搜索中打开的所有记录
 Format JSON	格式化 JSON
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
@@ -219,7 +224,10 @@ Heavy rain	大雨
 Height	高度
 Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再次复制。
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
+Hide clocks	隐藏时钟
 Hide in fullscreen	全屏时隐藏
+Hide meters	隐藏仪表
+Hide network speed	隐藏网速
 Hide the pointer	隐藏指针
 Hold it down and drag	按住并拖动
 How busy the PC is; drag it anywhere on the bar	电脑的繁忙程度；可拖到栏上任意位置
@@ -356,6 +364,7 @@ No place by that name	找不到该地点
 No screenshot	没有屏幕截图
 No sound device	没有声音设备
 No wireless displays found	未找到无线显示器
+No zone has that name.	没有这个名称的时区。
 None chosen	未选择
 None yet: add some below.	还没有：在下方添加。
 None. Use the bell-off button on a notification to mute its app.	无。在通知上使用静音铃铛按钮，即可将其应用静音。
@@ -491,6 +500,7 @@ Screenshot key	截图快捷键
 Screenshot taken	已截图
 Search	搜索
 Search apps	搜索应用
+Search history	搜索历史
 Search key	搜索快捷键
 Search the web for “{}”	在网上搜索“{}”
 Second screen only	仅第二屏幕
@@ -510,6 +520,8 @@ Show hidden icons	显示隐藏的图标
 Show it	显示文件
 Show notch	显示刘海
 Show notifications	显示通知
+Show on Windows' taskbar	在 Windows 任务栏上显示
+Show recent searches	显示最近搜索
 Show the Clip Bar	显示 Clip Bar
 Show tray icon	显示托盘图标
 Showers	阵雨
@@ -645,6 +657,8 @@ Turn auto-hide on	开启自动隐藏
 Turn off an app's banners in Windows to see it only here	在 Windows 中关闭某个应用的横幅，即可只在这里看到它
 Turn on location for desktop apps to see networks	开启桌面应用的位置访问权限以查看网络
 Turn on the color filter shortcut in Settings once	请先在设置中开启一次颜色滤镜快捷键
+Type a city, country or +6	输入城市、国家或 +6
+Type a short name, then Enter; empty brings back its own	输入简称后按 Enter；留空则恢复原名
 Type your town to see it here	输入你所在的城镇即可在此显示
 Typing	输入
 UPPER CASE	大写
@@ -683,6 +697,7 @@ What a marked click looks like	标记点击的样子
 What drops down from the island	从灵动岛下拉显示的内容
 What the closed island shows	灵动岛收起时显示的内容
 What you copy, kept for later	保留你复制的内容，供以后使用
+What you opened shows while nothing is typed; off keeps none	未输入时显示打开过的内容；关闭后不保留任何记录
 Whatever you start shows up here	你启动的任何程序都会显示在这里
 When nothing is playing	未播放时
 When several apps have music, the island shows this one	多个应用都有音乐时，岛显示这一个
