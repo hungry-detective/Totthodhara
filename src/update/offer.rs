@@ -65,6 +65,22 @@ pub fn read(json: &serde_json::Value, now: Version) -> Found {
     Found::Newer(Offer { version: format!("{}.{}.{}", v[0], v[1], v[2]), size, zip_url, sha_url, sha256: String::new() })
 }
 
+/// Where the project's page for its latest release leads: GitHub sends
+/// ".../releases/latest" on to ".../releases/tag/v1.2.3". Read when the API
+/// says no (it allows 60 questions an hour per connection); the page has no
+/// such limit. The zip's size isn't known then: it is taken from the zip,
+/// which must still match the release's hash.
+pub fn from_page(url: &str, now: Version) -> Found {
+    const TAG: &str = "https://github.com/hungry-detective/Totthodhara/releases/tag/";
+    let Some(tag) = url.strip_prefix(TAG).map(|t| t.trim_end_matches('/')) else { return Found::Refused };
+    let Some(v) = version_of(tag) else { return Found::Refused };
+    if v <= now {
+        return Found::Latest;
+    }
+    let base = format!("https://github.com/hungry-detective/Totthodhara/releases/download/{tag}/");
+    Found::Newer(Offer { version: format!("{}.{}.{}", v[0], v[1], v[2]), size: 0, zip_url: format!("{base}{ZIP}"), sha_url: format!("{base}{ZIP}.sha256"), sha256: String::new() })
+}
+
 /// The hash in a `.sha256` file: "<64 hex>  name", or the hex alone.
 pub fn hash_in(text: &str) -> Option<String> {
     let h = text.split_whitespace().next()?.to_ascii_lowercase();
@@ -105,6 +121,17 @@ pub fn release(tag: &str, size: u64) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_release_page_gives_the_version_when_the_api_says_no() {
+        let page = "https://github.com/hungry-detective/Totthodhara/releases/tag/v9.2.1";
+        let Found::Newer(o) = from_page(page, [3, 0, 0]) else { panic!("refused") };
+        assert_eq!((o.version.as_str(), o.size), ("9.2.1", 0));
+        assert!(o.zip_url.ends_with("/download/v9.2.1/Totthodhara-windows-portable.zip") && o.sha_url.ends_with(".zip.sha256"));
+        assert_eq!(from_page(page, [9, 2, 1]), Found::Latest);
+        assert_eq!(from_page("https://github.com/someone-else/Totthodhara/releases/tag/v9.0.0", [0, 0, 0]), Found::Refused);
+        assert_eq!(from_page("https://github.com/hungry-detective/Totthodhara/releases", [0, 0, 0]), Found::Refused);
+    }
 
     #[test]
     fn versions_compare_by_number() {

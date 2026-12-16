@@ -29,6 +29,8 @@ pub const PAGE: &str = "https://github.com/hungry-detective/Totthodhara";
 pub const MAKER: &str = "hungry-detective";
 /// What GitHub says about the newest release.
 const LATEST: &str = "https://api.github.com/repos/hungry-detective/Totthodhara/releases/latest";
+/// The same on the website, which leads to the release's own page.
+const LATEST_PAGE: &str = "https://github.com/hungry-detective/Totthodhara/releases/latest";
 /// The fetched zip, and the exe taken out of it to put in place.
 const ZIP: &str = offer::ZIP;
 const UNPACKED: &str = "totthodhara-update";
@@ -146,8 +148,16 @@ fn fetched(offer: &Offer) -> Option<Vec<u8>> {
 /// Looks at the newest release, and fetches its zip if it is newer.
 fn look(ready: &Option<Offer>) -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(LATEST).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
-    let mut offer = match offer::read(&json, offer::current()) {
+    // The API allows 60 questions an hour per connection; when it says no,
+    // the release page still says which is the newest.
+    let found = match net.json(LATEST).ok().flatten() {
+        Some(json) => offer::read(&json, offer::current()),
+        None => {
+            let page = net.final_url(LATEST_PAGE).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
+            offer::from_page(&page, offer::current())
+        }
+    };
+    let mut offer = match found {
         Found::Latest => return Ok(Status::Latest),
         Found::Refused => return Err("the release has no portable zip with its hash".into()),
         Found::Newer(o) => o,
@@ -161,6 +171,10 @@ fn look(ready: &Option<Offer>) -> Result<Status, String> {
     let text = net.bytes_up_to(&offer.sha_url, 4096).map_err(|e| e.to_string())?.ok_or("the release has no hash")?;
     offer.sha256 = offer::hash_in(&String::from_utf8_lossy(&text)).ok_or("the release's hash can't be read")?;
     let file = net.bytes(&offer.zip_url).map_err(|e| e.to_string())?.ok_or("the release has no zip")?;
+    // Found from the page: the size is the zip's own, the hash still decides.
+    if offer.size == 0 && (file.len() as u64) <= offer::MAX_SIZE {
+        offer.size = file.len() as u64;
+    }
     if !offer.matches(&file) {
         return Err("the zip isn't the one the release's hash names".into());
     }
@@ -254,6 +268,18 @@ pub fn finish() -> Option<Finished> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Asks GitHub itself.
+    #[test]
+    #[ignore]
+    fn live_the_release_page_leads_to_the_newest_tag() {
+        unsafe {
+            let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
+        }
+        let page = Net::new().unwrap().final_url(LATEST_PAGE).unwrap().unwrap();
+        println!("{page}");
+        assert!(matches!(offer::from_page(&page, [0, 0, 0]), offer::Found::Newer(_)));
+    }
 
     fn offer() -> Offer {
         let Found::Newer(o) = offer::read(&offer::release("v9.0.0", 13), [0, 0, 0]) else { panic!() };

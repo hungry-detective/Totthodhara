@@ -237,7 +237,10 @@ gives it to the exe in its folder.
   loads DLLs only from System32 (`build.rs`, `setup::run`). Keep that.
 
 **Updates** (`src/update/`). 20 seconds after the start and then every ten
-minutes, the app asks GitHub's API for the latest release. A newer one must
+minutes, the app asks GitHub's API for the latest release. The API allows 60
+questions an hour per connection; when it says no, the website's
+`releases/latest` is read instead, whose redirect names the tag
+(`offer::from_page`), and the zip's size comes from the zip itself. A newer one must
 carry `Totthodhara-windows-portable.zip` and `<zip>.sha256`, both under this
 repository's releases; the zip is fetched, checked against that hash and its
 size, and offered. It is installed only on a click: Windows' own `tar.exe`

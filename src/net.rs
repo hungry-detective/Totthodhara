@@ -39,6 +39,15 @@ impl Net {
         Ok(resp.IsSuccessStatusCode()?.then_some(resp))
     }
 
+    /// Where `url` leads after redirects, when it answers.
+    pub fn final_url(&self, url: &str) -> Result<Option<String>> {
+        let resp = self.0.GetWithOptionAsync(&Uri::CreateUri(&HSTRING::from(url))?, HttpCompletionOption::ResponseHeadersRead)?.join()?;
+        if !resp.IsSuccessStatusCode()? {
+            return Ok(None);
+        }
+        Ok(Some(resp.RequestMessage()?.RequestUri()?.AbsoluteUri()?.to_string_lossy()))
+    }
+
     pub fn json(&self, url: &str) -> Result<Option<serde_json::Value>> {
         let Some(resp) = self.get(url)? else { return Ok(None) };
         let body = resp.Content()?.ReadAsStringAsync()?.join()?;
