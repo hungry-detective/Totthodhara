@@ -32,9 +32,20 @@ pub struct Shot {
     pub px: Vec<u8>,
 }
 
-/// A screenshot on disk, and what goes on the clipboard.
+/// Where a screenshot goes.
+pub enum Place {
+    /// The Screenshots folder, under a new name.
+    Folder,
+    /// A file the user chose; JPEG when it ends so, else PNG.
+    File(PathBuf),
+    /// Only the clipboard.
+    Clipboard,
+}
+
+/// A screenshot on disk (unless it went only to the clipboard), and what
+/// goes on the clipboard.
 pub struct Saved {
-    pub file: PathBuf,
+    pub file: Option<PathBuf>,
     pub png: Vec<u8>,
     pub dib: Vec<u8>,
 }
@@ -166,22 +177,68 @@ pub fn folder() -> PathBuf {
 }
 
 /// "Screenshot 2026-12-07 at 03.45.12"
-fn stem() -> String {
+pub fn stem() -> String {
     let t = unsafe { GetLocalTime() };
     format!("Screenshot {:04}-{:02}-{:02} at {:02}.{:02}.{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond)
 }
 
-fn keep(shot: &Shot, dir: &Path) -> std::result::Result<Saved, String> {
+fn keep(shot: &Shot, place: &Place, dir: &Path) -> std::result::Result<Saved, String> {
     let (w, h) = (shot.at.width() as u32, shot.at.height() as u32);
-    let png = picture::factory().and_then(|wic| picture::encode(&wic, w, h, &shot.px, Format::Png)).map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let file = super::convert::write_new(dir, &stem(), "png", &png).map_err(|e| e.to_string())?;
+    let encode = |f| picture::factory().and_then(|wic| picture::encode(&wic, w, h, &shot.px, f)).map_err(|e| e.to_string());
+    let png = encode(Format::Png)?;
+    let file = match place {
+        Place::Folder => Some(keep_in(&png, dir)?),
+        Place::File(path) => {
+            let jpeg = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("jpg") || e.eq_ignore_ascii_case("jpeg"));
+            let bytes = if jpeg { encode(Format::Jpeg)? } else { png.clone() };
+            std::fs::write(path, bytes).map_err(|e| e.to_string())?;
+            Some(path.clone())
+        }
+        Place::Clipboard => None,
+    };
     Ok(Saved { file, png, dib: dib_from_bgra(w, h, &shot.px) })
 }
 
-/// Keeps a screenshot in the background; `News::Shot` says how it went.
+fn keep_in(png: &[u8], dir: &Path) -> std::result::Result<PathBuf, String> {
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    super::convert::write_new(dir, &stem(), "png", png).map_err(|e| e.to_string())
+}
+
+/// Keeps a screenshot in the Screenshots folder, in the background;
+/// `News::Shot` says how it went.
 pub fn save(shot: Shot, tx: EventSender) {
-    net::spawn("screenshot", move || tx.send(AppEvent::Tool(News::Shot(keep(&shot, &folder())))));
+    save_to(shot, Place::Folder, tx);
+}
+
+pub fn save_to(shot: Shot, place: Place, tx: EventSender) {
+    net::spawn("screenshot", move || tx.send(AppEvent::Tool(News::Shot(keep(&shot, &place, &folder())))));
+}
+
+/// Asks where to save a screenshot: a PNG (or JPEG) in the Screenshots
+/// folder to begin with. `None`: the user said no.
+pub fn ask_where(owner: windows::Win32::Foundation::HWND, title: &str) -> Option<PathBuf> {
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+    use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+    use windows::Win32::UI::Shell::{FileSaveDialog, IFileSaveDialog, IShellItem, SHCreateItemFromParsingName, SIGDN_FILESYSPATH};
+    use windows::core::{HSTRING, w};
+    unsafe {
+        let dlg: IFileSaveDialog = CoCreateInstance(&FileSaveDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        let types = [COMDLG_FILTERSPEC { pszName: w!("PNG"), pszSpec: w!("*.png") }, COMDLG_FILTERSPEC { pszName: w!("JPEG"), pszSpec: w!("*.jpg;*.jpeg") }];
+        let _ = dlg.SetFileTypes(&types);
+        let _ = dlg.SetDefaultExtension(w!("png"));
+        let _ = dlg.SetTitle(&HSTRING::from(title));
+        let _ = dlg.SetFileName(&HSTRING::from(stem()));
+        let dir = folder();
+        let _ = std::fs::create_dir_all(&dir);
+        if let Ok(item) = SHCreateItemFromParsingName::<_, _, IShellItem>(&HSTRING::from(dir.as_os_str()), None) {
+            let _ = dlg.SetFolder(&item);
+        }
+        dlg.Show(Some(owner)).ok()?;
+        let p = dlg.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+        let s = p.to_string().ok();
+        CoTaskMemFree(Some(p.0 as *const _));
+        s.map(PathBuf::from)
+    }
 }
 
 /// The newest of `files` (with when they were changed) first, pictures only.
@@ -240,10 +297,18 @@ mod tests {
             let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
         }
         let dir = std::env::temp_dir().join(format!("np-shot-{}", std::process::id()));
-        let s = keep(&numbered(RectI { left: 0, top: 0, right: 5, bottom: 3 }), &dir).unwrap();
+        let s = keep(&numbered(RectI { left: 0, top: 0, right: 5, bottom: 3 }), &Place::Folder, &dir).unwrap();
+        let file = s.file.clone().unwrap();
         let wic = picture::factory().unwrap();
-        assert_eq!(picture::size(&picture::open(&wic, &s.file).unwrap()).unwrap(), (5, 3));
-        assert!(s.file.file_name().unwrap().to_string_lossy().starts_with("Screenshot 2"));
+        assert_eq!(picture::size(&picture::open(&wic, &file).unwrap()).unwrap(), (5, 3));
+        assert!(file.file_name().unwrap().to_string_lossy().starts_with("Screenshot 2"));
+        // Chosen by the user: there, and JPEG when it ends so.
+        let chosen = dir.join("mine.jpg");
+        let s = keep(&numbered(RectI { left: 0, top: 0, right: 5, bottom: 3 }), &Place::File(chosen.clone()), &dir).unwrap();
+        assert_eq!(s.file.as_deref(), Some(chosen.as_path()));
+        assert_eq!(std::fs::read(&chosen).unwrap()[..2], [0xFF, 0xD8]);
+        // Only for the clipboard: no file at all.
+        assert!(keep(&numbered(RectI { left: 0, top: 0, right: 5, bottom: 3 }), &Place::Clipboard, &dir).unwrap().file.is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

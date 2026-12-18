@@ -12,6 +12,7 @@
 7 days	7 дней
 A longer message is cut after these	Более длинное сообщение обрезается
 A note before events	Напоминание перед событиями
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	Перо, маркер, стрелки, рамки и текст под выбранной областью; Enter или «Готово» сохраняет её
 A thin line until you point at it, like the island; windows reach the taskbar	Тонкая линия, пока на неё не наведёте, как остров; окна доходят до панели задач
 A video or picture behind the desktop icons	Видео или картинка за значками рабочего стола
 A video's sound	Звук видео
@@ -42,6 +43,8 @@ Apps show up here once they play something.	Приложения появятс�
 Apps, Windows settings and your files, by name	Приложения, параметры Windows и ваши файлы по имени
 Apps, folders, files and settings, from one key	Приложения, папки, файлы и параметры одной клавишей
 Area	Область
+Area or window	Область или окно
+Arrow	Стрелка
 As wide as the closed island	Шириной с закрытый остров
 Auto	Авто
 Automatic	Автоматически
@@ -87,6 +90,8 @@ Clear unpinned?	Очистить незакрепленные?
 Clear?	Очистить?
 Cleared	Очищено
 Click a clock to give it a short name	Нажмите на часы, чтобы дать им короткое имя
+Click a screen  ·  Esc	Щёлкните экран  ·  Esc
+Click a window  ·  Esc	Щёлкните окно  ·  Esc
 Click animation	Анимация щелчка
 Click to add	Нажмите, чтобы добавить
 Clicking an item also pastes it where you were typing	Щелчок по элементу также вставляет его туда, где вы печатали
@@ -109,6 +114,7 @@ Closing…	Закрытие…
 Cloudy	Облачно
 Color filters	Цветовые фильтры
 Colors	Цвета
+Colour, size and fill	Цвет, размер и заливка
 Colours of the island and the Clip Bar	Цвета острова и Clip Bar
 Connect	Подключиться
 Connected	Подключено
@@ -117,9 +123,11 @@ Convert	Преобразовать
 Convert files	Преобразовать файлы
 Converted	Преобразовано
 Copied, and kept in the Tools tab	Скопировано и сохранено на вкладке «Инструменты»
+Copied, and saved where you chose	Скопирован и сохранён в выбранном месте
 Copies it shows	Сколько копий показывать
 Copies line up	Выравнивание копий
 Copy	Копировать
+Copy only	Только копировать
 Copy screenshots	Копировать снимки экрана
 Copy something and it shows up here	Скопируйте что-нибудь, и оно появится здесь
 Copy text, links, pictures or files and they show up here	Скопируйте текст, ссылки, изображения или файлы — они появятся здесь
@@ -145,10 +153,12 @@ Data usage	Использование данных
 Date and time	Дата и время
 Default apps	Приложения по умолчанию
 Delete	Удалить
+Delete all	Удалить всё
 Delete it?	Удалить?
 Delete settings and history too	Также удалить параметры и журнал
 Disconnect	Отключиться
 Display	Дисплей
+Done	Готово
 Dot	Точка
 Download and upload, every second	Загрузка и отдача, каждую секунду
 Drag all	Перетащить все
@@ -166,11 +176,13 @@ Drop shelf	Полка для перетаскивания
 Drop zone while dragging	Зона сброса при перетаскивании
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
+Ellipse	Эллипс
 Empty pill	Пустая капсула
 End	Завершить
 End task	Снять задачу
 Energy saver	Экономия энергии
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter — открыть  ·  Ctrl+Enter — показать папку  ·  Esc — закрыть
+Eraser	Ластик
 Events from the calendars you use	События из ваших календарей
 Exit	Выход
 Extend	Расширить
@@ -207,6 +219,7 @@ Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Бесплатно, от voidtools; устанавливается через winget, установщик Windows
 From a folder	Из папки
 From the section you switch "Daily" on for in the Wallpapers tab	Из раздела, для которого включено «Ежедневно» на вкладке «Обои»
+Full screen	Весь экран
 GPU	ГП
 Game Mode	Игровой режим
 Games and videos get the whole screen	Игры и видео занимают весь экран
@@ -232,6 +245,7 @@ Hide in fullscreen	Скрывать в полноэкранном режиме
 Hide meters	Скрыть индикаторы
 Hide network speed	Скрыть скорость сети
 Hide the pointer	Скрывать указатель
+Highlighter	Маркер
 Hold it down and drag	Зажмите и перетащите
 How busy the PC is; drag it anywhere on the bar	Загрузка ПК; перетащите в любое место панели
 How long a new notification stays	Сколько держится новое уведомление
@@ -254,6 +268,7 @@ Into another format	В другой формат
 Island	Остров
 Island in the music's colour	Остров в цвет музыки
 It comes back as soon as the mouse moves	Возвращается, как только мышь двинется
+It couldn't be copied	Не удалось скопировать
 It couldn't be put in that folder: {}	Не удалось поместить в эту папку: {}
 It couldn't be saved	Не удалось сохранить
 It couldn't be started: {}	Не удалось запустить: {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice не удалось прео�
 LibreOffice isn't there any more	LibreOffice больше не найден
 LibreOffice took too long	LibreOffice слишком долго не отвечал
 Light	Светлая
+Line	Линия
 Lines on the island	Строк на острове
 Links	Ссылки
 Live captions	Динамические субтитры
@@ -304,6 +320,7 @@ Main screen	Основной экран
 Make it…	Преобразовать в…
 Make them… (one PDF for all)	Преобразовать в… (один PDF для всех)
 Mark clicks	Отмечать щелчки
+Mark up screenshots	Пометки на снимках экрана
 Maximised and snapped windows stop below it	Развёрнутые и прикреплённые окна начинаются под ним
 Measuring…	Измерение…
 Memory	Память
@@ -323,6 +340,7 @@ More accessibility settings	Другие специальные возможно
 More apps	Другие приложения
 More display settings	Другие параметры дисплея
 More files	Другие файлы
+More ways to keep it	Другие способы сохранить
 Mostly clear	Преимущественно ясно
 Mouse	Мышь
 Mouse jump	Прыжок мыши
@@ -356,6 +374,7 @@ No Wi-Fi adapter	Нет адаптера Wi-Fi
 No app has that name.	Нет приложения с таким названием.
 No app is playing sound	Ни одно приложение не воспроизводит звук
 No app matches	Нет подходящих приложений
+No fill	Без заливки
 No glass and no pills; copied items get an outline	Без стекла и плашек; у скопированного — контур
 No lyrics for this track	Нет текста для этой песни
 No matches	Нет совпадений
@@ -442,6 +461,7 @@ Pause behind full windows	Пауза за развёрнутыми окнами
 Pause notch	Приостановить вырез
 Pause on battery saver	Пауза в режиме экономии заряда
 Paused	Пауза
+Pen	Перо
 Permission wasn't given	Разрешение не получено
 Photos	Фотографии
 Pick a program, or copy a website's link and press Paste link.	Выберите программу или скопируйте ссылку на сайт и нажмите «Вставить ссылку».
@@ -470,13 +490,17 @@ Programs	Программы
 Project	Проецирование
 Project page	Страница проекта
 Quick Controls	Быстрое управление
+Quick markup	Быстрые пометки
 Quick settings	Быстрые настройки
 Quit	Выход
 RAM	ОЗУ
 Rain	Дождь
+Ready to paste	Готов к вставке
 Ready to paste; each one is saved in your Screenshots folder too	Готовы для вставки; каждый также сохраняется в папке «Снимки экрана»
 Recent	Недавние
 Recovery	Восстановление
+Rectangle	Прямоугольник
+Redo	Повторить
 Reminder	Напоминание
 Remote Desktop	Удаленный рабочий стол
 Remove	Удалить
@@ -492,14 +516,18 @@ Rose	Роза
 Rounded ends	Скруглённые края
 Running	Запущено
 Same as Windows	Как в Windows
+Save as…	Сохранить как…
+Save the screenshot	Сохранить снимок экрана
 Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
+Saved where you chose	Сохранён в выбранном месте
 Saved {} ago	Сохранено {} назад
 Say Yes when Windows asks	Нажмите «Да», когда Windows спросит
 Screen	Экран
 Screen time	Экранное время
 Screen {}	Экран {}
 Screenshot	Снимок экрана
+Screenshot copied	Снимок экрана скопирован
 Screenshot key	Клавиши снимка экрана
 Screenshot taken	Снимок экрана сделан
 Search	Поиск
@@ -670,6 +698,7 @@ URL decode	Декодировать URL
 URL encode	Кодировать URL
 Under the record: the apps' icons, without their names	Под пластинкой: значки приложений, без их названий
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	В разделе «Опубликовать календарь» выберите календарь и «Может просматривать все сведения», затем нажмите «Опубликовать».
+Undo	Отменить
 Unknown title	Без названия
 Unpin	Открепить
 Unpin from taskbar	Открепить от панели задач
@@ -721,6 +750,7 @@ Widgets	Виджеты
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	Окно
 Windows Security	Безопасность Windows
 Windows Update	Центр обновления Windows
 Windows asks for your permission once	Windows запросит разрешение один раз

@@ -5,6 +5,7 @@
 7 days
 A longer message is cut after these
 A note before events
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it
 A thin line until you point at it, like the island; windows reach the taskbar
 A video or picture behind the desktop icons
 A video's sound
@@ -35,6 +36,8 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Apps, folders, files and settings, from one key
 Area
+Area or window
+Arrow
 As wide as the closed island
 Auto
 Automatic
@@ -80,6 +83,8 @@ Clear unpinned?
 Clear?
 Cleared
 Click a clock to give it a short name
+Click a screen  ·  Esc
+Click a window  ·  Esc
 Click animation
 Click to add
 Clicking an item also pastes it where you were typing
@@ -102,6 +107,7 @@ Closing…
 Cloudy
 Color filters
 Colors
+Colour, size and fill
 Colours of the island and the Clip Bar
 Connect
 Connected
@@ -110,9 +116,11 @@ Convert
 Convert files
 Converted
 Copied, and kept in the Tools tab
+Copied, and saved where you chose
 Copies it shows
 Copies line up
 Copy
+Copy only
 Copy screenshots
 Copy something and it shows up here
 Copy text, links, pictures or files and they show up here
@@ -138,10 +146,12 @@ Data usage
 Date and time
 Default apps
 Delete
+Delete all
 Delete it?
 Delete settings and history too
 Disconnect
 Display
+Done
 Dot
 Download and upload, every second
 Drag all
@@ -159,11 +169,13 @@ Drop shelf
 Drop zone while dragging
 Duplicate
 Dynamic Island and dock
+Ellipse
 Empty pill
 End
 End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
+Eraser
 Events from the calendars you use
 Exit
 Extend
@@ -200,6 +212,7 @@ Found {} events in {} ✓
 Free, from voidtools; installed by winget, Windows' own installer
 From a folder
 From the section you switch "Daily" on for in the Wallpapers tab
+Full screen
 GPU
 Game Mode
 Games and videos get the whole screen
@@ -225,6 +238,7 @@ Hide in fullscreen
 Hide meters
 Hide network speed
 Hide the pointer
+Highlighter
 Hold it down and drag
 How busy the PC is; drag it anywhere on the bar
 How long a new notification stays
@@ -247,6 +261,7 @@ Into another format
 Island
 Island in the music's colour
 It comes back as soon as the mouse moves
+It couldn't be copied
 It couldn't be put in that folder: {}
 It couldn't be saved
 It couldn't be started: {}
@@ -278,6 +293,7 @@ LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
 Light
+Line
 Lines on the island
 Links
 Live captions
@@ -297,6 +313,7 @@ Main screen
 Make it…
 Make them… (one PDF for all)
 Mark clicks
+Mark up screenshots
 Maximised and snapped windows stop below it
 Measuring…
 Memory
@@ -316,6 +333,7 @@ More accessibility settings
 More apps
 More display settings
 More files
+More ways to keep it
 Mostly clear
 Mouse
 Mouse jump
@@ -349,6 +367,7 @@ No Wi-Fi adapter
 No app has that name.
 No app is playing sound
 No app matches
+No fill
 No glass and no pills; copied items get an outline
 No lyrics for this track
 No matches
@@ -435,6 +454,7 @@ Pause behind full windows
 Pause notch
 Pause on battery saver
 Paused
+Pen
 Permission wasn't given
 Photos
 Pick a program, or copy a website's link and press Paste link.
@@ -463,13 +483,17 @@ Programs
 Project
 Project page
 Quick Controls
+Quick markup
 Quick settings
 Quit
 RAM
 Rain
+Ready to paste
 Ready to paste; each one is saved in your Screenshots folder too
 Recent
 Recovery
+Rectangle
+Redo
 Reminder
 Remote Desktop
 Remove
@@ -485,14 +509,18 @@ Rose
 Rounded ends
 Running
 Same as Windows
+Save as…
+Save the screenshot
 Saved as {}
 Saved just now
+Saved where you chose
 Saved {} ago
 Say Yes when Windows asks
 Screen
 Screen time
 Screen {}
 Screenshot
+Screenshot copied
 Screenshot key
 Screenshot taken
 Search
@@ -663,6 +691,7 @@ URL decode
 URL encode
 Under the record: the apps' icons, without their names
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
+Undo
 Unknown title
 Unpin
 Unpin from taskbar
@@ -714,6 +743,7 @@ Widgets
 Win+Alt+P
 Win+Shift+D
 Win+Shift+H
+Window
 Windows Security
 Windows Update
 Windows asks for your permission once

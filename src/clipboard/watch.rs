@@ -371,6 +371,16 @@ pub enum Payload<'a> {
 
 /// Replaces the clipboard with `p`, marked as ours so it isn't recorded again.
 pub fn write(hwnd: HWND, p: Payload) -> Result<()> {
+    put(hwnd, p, true)
+}
+
+/// Puts something new on the clipboard, such as a screenshot: unlike what
+/// `write` puts back, it is recorded like a copy from any other app.
+pub fn write_new(hwnd: HWND, p: Payload) -> Result<()> {
+    put(hwnd, p, false)
+}
+
+fn put(hwnd: HWND, p: Payload, mark: bool) -> Result<()> {
     if !open(hwnd) {
         return Err(windows::core::Error::from_thread());
     }
@@ -387,7 +397,7 @@ pub fn write(hwnd: HWND, p: Payload) -> Result<()> {
                 set(CF_DIB.0 as u32, dib)?;
             }
         }
-        set(format(INTERNAL_FORMAT), &[0])
+        if mark { set(format(INTERNAL_FORMAT), &[0]) } else { Ok(()) }
     })();
     unsafe {
         let _ = CloseClipboard();

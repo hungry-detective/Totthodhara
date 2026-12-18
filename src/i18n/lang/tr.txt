@@ -12,6 +12,7 @@
 7 days	7 gün
 A longer message is cut after these	Daha uzun bir ileti bundan sonra kesilir
 A note before events	Etkinliklerden önce hatırlatma
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	Seçilen alanın altında kalem, vurgulayıcı, oklar, kutular ve metin; Enter ya da Bitti onu saklar
 A thin line until you point at it, like the island; windows reach the taskbar	Üzerine gelene kadar ince bir çizgi, ada gibi; pencereler görev çubuğuna kadar uzanır
 A video or picture behind the desktop icons	Masaüstü simgelerinin arkasında bir video veya resim
 A video's sound	Videonun sesi
@@ -42,6 +43,8 @@ Apps show up here once they play something.	Uygulamalar bir şey çaldığında 
 Apps, Windows settings and your files, by name	Uygulamalar, Windows ayarları ve dosyalarınız, ada göre
 Apps, folders, files and settings, from one key	Uygulamalar, klasörler, dosyalar ve ayarlar tek tuşla
 Area	Alan
+Area or window	Alan veya pencere
+Arrow	Ok
 As wide as the closed island	Kapalı ada kadar geniş
 Auto	Otomatik
 Automatic	Otomatik
@@ -87,6 +90,8 @@ Clear unpinned?	Sabitlenmemişler temizlensin mi?
 Clear?	Temizlensin mi?
 Cleared	Temizlendi
 Click a clock to give it a short name	Kısa bir ad vermek için bir saate tıklayın
+Click a screen  ·  Esc	Bir ekrana tıklayın  ·  Esc
+Click a window  ·  Esc	Bir pencereye tıklayın  ·  Esc
 Click animation	Tıklama animasyonu
 Click to add	Eklemek için tıklayın
 Clicking an item also pastes it where you were typing	Bir öğeye tıklamak onu yazdığınız yere de yapıştırır
@@ -109,6 +114,7 @@ Closing…	Kapatılıyor…
 Cloudy	Bulutlu
 Color filters	Renk filtreleri
 Colors	Renkler
+Colour, size and fill	Renk, boyut ve dolgu
 Colours of the island and the Clip Bar	Ada ve Clip Bar renkleri
 Connect	Bağlan
 Connected	Bağlı
@@ -117,9 +123,11 @@ Convert	Dönüştür
 Convert files	Dosyaları dönüştür
 Converted	Dönüştürüldü
 Copied, and kept in the Tools tab	Kopyalandı ve Araçlar sekmesinde saklandı
+Copied, and saved where you chose	Kopyalandı ve seçtiğiniz yere kaydedildi
 Copies it shows	Gösterilen kopyalar
 Copies line up	Kopyaların hizası
 Copy	Kopyala
+Copy only	Yalnızca kopyala
 Copy screenshots	Ekran görüntülerini kopyala
 Copy something and it shows up here	Bir şey kopyalayın, burada görünür
 Copy text, links, pictures or files and they show up here	Metin, bağlantı, resim veya dosya kopyalayın; burada görünürler
@@ -145,10 +153,12 @@ Data usage	Veri kullanımı
 Date and time	Tarih ve saat
 Default apps	Varsayılan uygulamalar
 Delete	Sil
+Delete all	Tümünü sil
 Delete it?	Silinsin mi?
 Delete settings and history too	Ayarları ve geçmişi de sil
 Disconnect	Bağlantıyı kes
 Display	Ekran
+Done	Bitti
 Dot	Nokta
 Download and upload, every second	İndirme ve yükleme, her saniye
 Drag all	Tümünü sürükle
@@ -166,11 +176,13 @@ Drop shelf	Bırakma rafı
 Drop zone while dragging	Sürüklerken bırakma alanı
 Duplicate	Çoğalt
 Dynamic Island and dock	Dynamic Island ve dock
+Ellipse	Elips
 Empty pill	Boş kapsül
 End	Sonlandır
 End task	Görevi sonlandır
 Energy saver	Enerji tasarrufu
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter açar  ·  Ctrl+Enter klasörü gösterir  ·  Esc kapatır
+Eraser	Silgi
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Exit	Çıkış
 Extend	Genişlet
@@ -207,6 +219,7 @@ Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 Free, from voidtools; installed by winget, Windows' own installer	Ücretsiz, voidtools’tan; Windows’un kendi yükleyicisi winget ile kurulur
 From a folder	Bir klasörden
 From the section you switch "Daily" on for in the Wallpapers tab	Duvar kağıtları sekmesinde “Günlük” seçeneğini açtığınız bölümden
+Full screen	Tam ekran
 GPU	GPU
 Game Mode	Oyun Modu
 Games and videos get the whole screen	Oyunlar ve videolar tüm ekranı kullanır
@@ -232,6 +245,7 @@ Hide in fullscreen	Tam ekranda gizle
 Hide meters	Göstergeleri gizle
 Hide network speed	Ağ hızını gizle
 Hide the pointer	İşaretçiyi gizle
+Highlighter	Vurgulayıcı
 Hold it down and drag	Basılı tutup sürükleyin
 How busy the PC is; drag it anywhere on the bar	Bilgisayarın ne kadar meşgul olduğu; çubukta istediğiniz yere sürükleyin
 How long a new notification stays	Yeni bildirimin ne kadar kalacağı
@@ -254,6 +268,7 @@ Into another format	Başka bir biçime
 Island	Ada
 Island in the music's colour	Müziğin renginde ada
 It comes back as soon as the mouse moves	Fare oynar oynamaz geri gelir
+It couldn't be copied	Kopyalanamadı
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
 It couldn't be saved	Kaydedilemedi
 It couldn't be started: {}	Başlatılamadı: {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice bu dosyayı dönüştüremedi
 LibreOffice isn't there any more	LibreOffice artık yüklü değil
 LibreOffice took too long	LibreOffice çok uzun sürdü
 Light	Açık
+Line	Çizgi
 Lines on the island	Adadaki satırlar
 Links	Bağlantılar
 Live captions	Canlı altyazılar
@@ -304,6 +320,7 @@ Main screen	Ana ekran
 Make it…	Dönüştür…
 Make them… (one PDF for all)	Dönüştür… (hepsi tek PDF)
 Mark clicks	Tıklamaları işaretle
+Mark up screenshots	Ekran görüntülerine işaret koy
 Maximised and snapped windows stop below it	Ekranı kaplayan ve yaslanan pencereler altında durur
 Measuring…	Ölçülüyor…
 Memory	Bellek
@@ -323,6 +340,7 @@ More accessibility settings	Diğer erişilebilirlik ayarları
 More apps	Diğer uygulamalar
 More display settings	Diğer ekran ayarları
 More files	Diğer dosyalar
+More ways to keep it	Saklamanın diğer yolları
 Mostly clear	Çoğunlukla açık
 Mouse	Fare
 Mouse jump	Fare atlama
@@ -356,6 +374,7 @@ No Wi-Fi adapter	Wi-Fi bağdaştırıcısı yok
 No app has that name.	Bu adda bir uygulama yok.
 No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
+No fill	Dolgu yok
 No glass and no pills; copied items get an outline	Cam ve hap yok; kopyalananlar çerçeve alır
 No lyrics for this track	Bu parça için şarkı sözü yok
 No matches	Eşleşme yok
@@ -442,6 +461,7 @@ Pause behind full windows	Tam pencerelerin arkasında duraklat
 Pause notch	Çentiği duraklat
 Pause on battery saver	Pil tasarrufunda duraklat
 Paused	Duraklatıldı
+Pen	Kalem
 Permission wasn't given	İzin verilmedi
 Photos	Fotoğraflar
 Pick a program, or copy a website's link and press Paste link.	Bir program seçin veya bir web sitesinin bağlantısını kopyalayıp Bağlantıyı yapıştır'a basın.
@@ -470,13 +490,17 @@ Programs	Programlar
 Project	Yansıt
 Project page	Proje sayfası
 Quick Controls	Hızlı Denetimler
+Quick markup	Hızlı işaretleme
 Quick settings	Hızlı ayarlar
 Quit	Çıkış
 RAM	RAM
 Rain	Yağmur
+Ready to paste	Yapıştırmaya hazır
 Ready to paste; each one is saved in your Screenshots folder too	Yapıştırmaya hazır; her biri Ekran Görüntüleri klasörünüze de kaydedilir
 Recent	Son kullanılanlar
 Recovery	Kurtarma
+Rectangle	Dikdörtgen
+Redo	Yinele
 Reminder	Anımsatıcı
 Remote Desktop	Uzak Masaüstü
 Remove	Kaldır
@@ -492,14 +516,18 @@ Rose	Gül
 Rounded ends	Yuvarlak uçlar
 Running	Çalışıyor
 Same as Windows	Windows ile aynı
+Save as…	Farklı kaydet…
+Save the screenshot	Ekran görüntüsünü kaydet
 Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
+Saved where you chose	Seçtiğiniz yere kaydedildi
 Saved {} ago	{} önce kaydedildi
 Say Yes when Windows asks	Windows sorduğunda Evet deyin
 Screen	Ekran
 Screen time	Ekran süresi
 Screen {}	Ekran {}
 Screenshot	Ekran görüntüsü
+Screenshot copied	Ekran görüntüsü kopyalandı
 Screenshot key	Ekran görüntüsü tuşu
 Screenshot taken	Ekran görüntüsü alındı
 Search	Ara
@@ -670,6 +698,7 @@ URL decode	URL kodunu çöz
 URL encode	URL kodla
 Under the record: the apps' icons, without their names	Plağın altında: uygulamaların simgeleri, adları olmadan
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Takvim yayımla” altında bir takvim ve “Tüm ayrıntıları görüntüleyebilir” seçeneğini seçin, ardından Yayımla'ya basın.
+Undo	Geri al
 Unknown title	Bilinmeyen başlık
 Unpin	Sabitlemeyi kaldır
 Unpin from taskbar	Görev çubuğundan sabitlemeyi kaldır
@@ -721,6 +750,7 @@ Widgets	Pencere öğeleri
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	Pencere
 Windows Security	Windows Güvenliği
 Windows Update	Windows Update
 Windows asks for your permission once	Windows izninizi bir kez ister

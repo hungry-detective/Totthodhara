@@ -12,6 +12,7 @@
 7 days	7 ngày
 A longer message is cut after these	Tin nhắn dài hơn sẽ bị cắt sau số dòng này
 A note before events	Nhắc nhở trước sự kiện
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	Bút, bút dạ quang, mũi tên, khung và chữ dưới vùng đã chọn; Enter hoặc Xong để giữ lại
 A thin line until you point at it, like the island; windows reach the taskbar	Một đường mảnh cho đến khi bạn trỏ vào, như đảo; cửa sổ chạm tới thanh tác vụ
 A video or picture behind the desktop icons	Video hoặc ảnh phía sau biểu tượng màn hình
 A video's sound	Âm thanh của video
@@ -42,6 +43,8 @@ Apps show up here once they play something.	Ứng dụng sẽ hiện ở đây k
 Apps, Windows settings and your files, by name	Ứng dụng, cài đặt Windows và tệp của bạn, theo tên
 Apps, folders, files and settings, from one key	Ứng dụng, thư mục, tệp và cài đặt chỉ bằng một phím
 Area	Vùng
+Area or window	Vùng hoặc cửa sổ
+Arrow	Mũi tên
 As wide as the closed island	Rộng bằng đảo khi đóng
 Auto	Tự động
 Automatic	Tự động
@@ -87,6 +90,8 @@ Clear unpinned?	Xóa các mục chưa ghim?
 Clear?	Xóa?
 Cleared	Đã xóa
 Click a clock to give it a short name	Bấm vào đồng hồ để đặt tên ngắn
+Click a screen  ·  Esc	Bấm vào một màn hình  ·  Esc
+Click a window  ·  Esc	Bấm vào một cửa sổ  ·  Esc
 Click animation	Hiệu ứng nhấp
 Click to add	Nhấp để thêm
 Clicking an item also pastes it where you were typing	Nhấp vào một mục cũng sẽ dán nó vào nơi bạn đang gõ
@@ -109,6 +114,7 @@ Closing…	Đang đóng…
 Cloudy	Nhiều mây
 Color filters	Bộ lọc màu
 Colors	Màu sắc
+Colour, size and fill	Màu, cỡ và tô nền
 Colours of the island and the Clip Bar	Màu của đảo và Clip Bar
 Connect	Kết nối
 Connected	Đã kết nối
@@ -117,9 +123,11 @@ Convert	Chuyển đổi
 Convert files	Chuyển đổi tệp
 Converted	Đã chuyển đổi
 Copied, and kept in the Tools tab	Đã sao chép và lưu trong tab Công cụ
+Copied, and saved where you chose	Đã sao chép và lưu vào nơi bạn chọn
 Copies it shows	Số bản sao hiển thị
 Copies line up	Căn các bản sao
 Copy	Sao chép
+Copy only	Chỉ sao chép
 Copy screenshots	Sao chép ảnh chụp màn hình
 Copy something and it shows up here	Sao chép thứ gì đó và nó sẽ hiện ở đây
 Copy text, links, pictures or files and they show up here	Sao chép văn bản, liên kết, ảnh hoặc tệp và chúng sẽ hiện ở đây
@@ -145,10 +153,12 @@ Data usage	Mức sử dụng dữ liệu
 Date and time	Ngày & giờ
 Default apps	Ứng dụng mặc định
 Delete	Xóa
+Delete all	Xóa tất cả
 Delete it?	Xóa mục này?
 Delete settings and history too	Xóa cả cài đặt và lịch sử
 Disconnect	Ngắt kết nối
 Display	Hiển thị
+Done	Xong
 Dot	Chấm
 Download and upload, every second	Tải xuống và tải lên, mỗi giây
 Drag all	Kéo tất cả
@@ -166,11 +176,13 @@ Drop shelf	Kệ thả
 Drop zone while dragging	Vùng thả khi kéo
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
+Ellipse	Hình elip
 Empty pill	Viên thuốc trống
 End	Kết thúc
 End task	Kết thúc tác vụ
 Energy saver	Trình tiết kiệm năng lượng
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
+Eraser	Tẩy
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Exit	Thoát
 Extend	Mở rộng
@@ -207,6 +219,7 @@ Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Miễn phí, của voidtools; cài bằng winget, trình cài đặt của Windows
 From a folder	Từ một thư mục
 From the section you switch "Daily" on for in the Wallpapers tab	Từ mục bạn bật “Hằng ngày” trong tab Hình nền
+Full screen	Toàn màn hình
 GPU	GPU
 Game Mode	Chế độ trò chơi
 Games and videos get the whole screen	Trò chơi và video chiếm toàn màn hình
@@ -232,6 +245,7 @@ Hide in fullscreen	Ẩn khi toàn màn hình
 Hide meters	Ẩn đồng hồ đo
 Hide network speed	Ẩn tốc độ mạng
 Hide the pointer	Ẩn con trỏ
+Highlighter	Bút dạ quang
 Hold it down and drag	Giữ và kéo
 How busy the PC is; drag it anywhere on the bar	Mức bận của PC; kéo đến bất kỳ đâu trên thanh
 How long a new notification stays	Thông báo mới hiển thị trong bao lâu
@@ -254,6 +268,7 @@ Into another format	Sang định dạng khác
 Island	Đảo
 Island in the music's colour	Island theo màu của bản nhạc
 It comes back as soon as the mouse moves	Hiện lại ngay khi chuột di chuyển
+It couldn't be copied	Không sao chép được
 It couldn't be put in that folder: {}	Không thể đặt vào thư mục đó: {}
 It couldn't be saved	Không thể lưu
 It couldn't be started: {}	Không thể khởi động: {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice không thể chuyển đổi 
 LibreOffice isn't there any more	LibreOffice không còn ở đó nữa
 LibreOffice took too long	LibreOffice mất quá nhiều thời gian
 Light	Sáng
+Line	Đường thẳng
 Lines on the island	Số dòng trên đảo
 Links	Liên kết
 Live captions	Phụ đề trực tiếp
@@ -304,6 +320,7 @@ Main screen	Màn hình chính
 Make it…	Tạo…
 Make them… (one PDF for all)	Tạo chúng… (một PDF cho tất cả)
 Mark clicks	Đánh dấu cú nhấp
+Mark up screenshots	Đánh dấu ảnh chụp màn hình
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
 Measuring…	Đang đo…
 Memory	Bộ nhớ
@@ -323,6 +340,7 @@ More accessibility settings	Thêm cài đặt hỗ trợ tiếp cận
 More apps	Thêm ứng dụng
 More display settings	Thêm cài đặt hiển thị
 More files	Thêm tệp
+More ways to keep it	Cách khác để giữ lại
 Mostly clear	Phần lớn trời quang
 Mouse	Chuột
 Mouse jump	Nhảy chuột
@@ -356,6 +374,7 @@ No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
 No app has that name.	Không có ứng dụng nào có tên đó.
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
+No fill	Không tô nền
 No glass and no pills; copied items get an outline	Không kính, không viên; mục đã sao chép có viền
 No lyrics for this track	Không có lời cho bài hát này
 No matches	Không có kết quả khớp
@@ -442,6 +461,7 @@ Pause behind full windows	Tạm dừng khi bị cửa sổ che kín
 Pause notch	Tạm dừng notch
 Pause on battery saver	Tạm dừng khi tiết kiệm pin
 Paused	Đã tạm dừng
+Pen	Bút
 Permission wasn't given	Chưa được cấp quyền
 Photos	Ảnh
 Pick a program, or copy a website's link and press Paste link.	Chọn một chương trình, hoặc sao chép liên kết trang web rồi bấm Dán liên kết.
@@ -470,13 +490,17 @@ Programs	Chương trình
 Project	Chiếu
 Project page	Trang Chiếu
 Quick Controls	Điều khiển nhanh
+Quick markup	Đánh dấu nhanh
 Quick settings	Cài đặt nhanh
 Quit	Thoát
 RAM	RAM
 Rain	Mưa
+Ready to paste	Sẵn sàng để dán
 Ready to paste; each one is saved in your Screenshots folder too	Sẵn sàng để dán; mỗi ảnh cũng được lưu vào thư mục Ảnh chụp màn hình
 Recent	Gần đây
 Recovery	Khôi phục
+Rectangle	Hình chữ nhật
+Redo	Làm lại
 Reminder	Lời nhắc
 Remote Desktop	Máy tính từ xa
 Remove	Gỡ
@@ -492,14 +516,18 @@ Rose	Hồng
 Rounded ends	Bo tròn hai đầu
 Running	Đang chạy
 Same as Windows	Giống Windows
+Save as…	Lưu thành…
+Save the screenshot	Lưu ảnh chụp màn hình
 Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
+Saved where you chose	Đã lưu vào nơi bạn chọn
 Saved {} ago	Đã lưu {} trước
 Say Yes when Windows asks	Chọn Có khi Windows hỏi
 Screen	Màn hình
 Screen time	Thời gian sử dụng
 Screen {}	Màn hình {}
 Screenshot	Ảnh chụp màn hình
+Screenshot copied	Đã sao chép ảnh chụp
 Screenshot key	Phím chụp màn hình
 Screenshot taken	Đã chụp màn hình
 Search	Tìm kiếm
@@ -670,6 +698,7 @@ URL decode	Giải mã URL
 URL encode	Mã hóa URL
 Under the record: the apps' icons, without their names	Dưới đĩa: biểu tượng của các ứng dụng, không có tên
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Dưới “Xuất bản lịch” (“Publish a calendar”), chọn một lịch và “Có thể xem tất cả chi tiết” (“Can view all details”), rồi nhấn Xuất bản (Publish).
+Undo	Hoàn tác
 Unknown title	Không rõ tiêu đề
 Unpin	Bỏ ghim
 Unpin from taskbar	Bỏ ghim khỏi thanh tác vụ
@@ -721,6 +750,7 @@ Widgets	Tiện ích
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	Cửa sổ
 Windows Security	Bảo mật Windows
 Windows Update	Windows Update
 Windows asks for your permission once	Windows chỉ xin phép bạn một lần

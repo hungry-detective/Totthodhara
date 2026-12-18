@@ -1,6 +1,6 @@
 [package]
 name = "totthodhara"
-version = "3.2.2"
+version = "3.3.0"
 authors = ["hungry-detective"]
 description = "Totthodhara: clipboard shelf, island and dock for Windows 10 and 11 (built on PixelPerch, MIT)"
 license = "MIT"

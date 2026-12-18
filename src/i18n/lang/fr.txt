@@ -12,6 +12,7 @@
 7 days	7 jours
 A longer message is cut after these	Un message plus long est coupé après
 A note before events	Une alerte avant les événements
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	Stylo, surligneur, flèches, cadres et texte sous la zone choisie ; Entrée ou Terminé la garde
 A thin line until you point at it, like the island; windows reach the taskbar	Une fine ligne jusqu’à ce que vous la pointiez, comme l’îlot ; les fenêtres vont jusqu’à la barre des tâches
 A video or picture behind the desktop icons	Une vidéo ou une image derrière les icônes du bureau
 A video's sound	Le son de la vidéo
@@ -42,6 +43,8 @@ Apps show up here once they play something.	Les apps apparaissent ici dès qu'el
 Apps, Windows settings and your files, by name	Applications, paramètres Windows et vos fichiers, par nom
 Apps, folders, files and settings, from one key	Applis, dossiers, fichiers et paramètres, d’une touche
 Area	Zone
+Area or window	Zone ou fenêtre
+Arrow	Flèche
 As wide as the closed island	Aussi large que l’îlot fermé
 Auto	Auto
 Automatic	Automatique
@@ -87,6 +90,8 @@ Clear unpinned?	Effacer les éléments non épinglés ?
 Clear?	Effacer ?
 Cleared	Effacé
 Click a clock to give it a short name	Cliquez sur une horloge pour lui donner un nom court
+Click a screen  ·  Esc	Cliquez sur un écran  ·  Échap
+Click a window  ·  Esc	Cliquez sur une fenêtre  ·  Échap
 Click animation	Animation du clic
 Click to add	Cliquer pour ajouter
 Clicking an item also pastes it where you were typing	Cliquer sur un élément le colle aussi là où vous écriviez
@@ -109,6 +114,7 @@ Closing…	Fermeture…
 Cloudy	Nuageux
 Color filters	Filtres de couleur
 Colors	Couleurs
+Colour, size and fill	Couleur, taille et remplissage
 Colours of the island and the Clip Bar	Couleurs de l’île et de la Clip Bar
 Connect	Se connecter
 Connected	Connecté
@@ -117,9 +123,11 @@ Convert	Convertir
 Convert files	Convertir des fichiers
 Converted	Converti
 Copied, and kept in the Tools tab	Copié et conservé dans l'onglet Outils
+Copied, and saved where you chose	Copiée et enregistrée à l’endroit choisi
 Copies it shows	Copies affichées
 Copies line up	Alignement des copies
 Copy	Copier
+Copy only	Copier seulement
 Copy screenshots	Copier les captures
 Copy something and it shows up here	Copiez quelque chose et il apparaît ici
 Copy text, links, pictures or files and they show up here	Copiez du texte, des liens, des images ou des fichiers : ils apparaîtront ici
@@ -145,10 +153,12 @@ Data usage	Utilisation des données
 Date and time	Date et heure
 Default apps	Applications par défaut
 Delete	Supprimer
+Delete all	Tout effacer
 Delete it?	Le supprimer ?
 Delete settings and history too	Supprimer aussi les paramètres et l'historique
 Disconnect	Se déconnecter
 Display	Écran
+Done	Terminé
 Dot	Point
 Download and upload, every second	Téléchargement et envoi, chaque seconde
 Drag all	Tout glisser
@@ -166,11 +176,13 @@ Drop shelf	Étagère de dépôt
 Drop zone while dragging	Zone de dépôt pendant le glisser
 Duplicate	Dupliquer
 Dynamic Island and dock	Dynamic Island et dock
+Ellipse	Ellipse
 Empty pill	Pilule vide
 End	Terminer
 End task	Fin de tâche
 Energy saver	Économiseur d'énergie
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrée ouvre  ·  Ctrl+Entrée affiche le dossier  ·  Échap ferme
+Eraser	Gomme
 Events from the calendars you use	Événements de vos calendriers
 Exit	Quitter
 Extend	Étendre
@@ -207,6 +219,7 @@ Found {} events in {} ✓	{} événements trouvés dans {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Gratuit, de voidtools ; installé par winget, l’installateur de Windows
 From a folder	Depuis un dossier
 From the section you switch "Daily" on for in the Wallpapers tab	De la section où vous activez « Quotidien » dans l'onglet Fonds d'écran
+Full screen	Plein écran
 GPU	GPU
 Game Mode	Mode Jeu
 Games and videos get the whole screen	Les jeux et vidéos occupent tout l'écran
@@ -232,6 +245,7 @@ Hide in fullscreen	Masquer en plein écran
 Hide meters	Masquer les jauges
 Hide network speed	Masquer la vitesse réseau
 Hide the pointer	Masquer le pointeur
+Highlighter	Surligneur
 Hold it down and drag	Maintenez enfoncé et faites glisser
 How busy the PC is; drag it anywhere on the bar	L'activité du PC ; faites-la glisser n'importe où sur la barre
 How long a new notification stays	Combien de temps une nouvelle notification reste
@@ -254,6 +268,7 @@ Into another format	Vers un autre format
 Island	Île
 Island in the music's colour	Îlot aux couleurs de la musique
 It comes back as soon as the mouse moves	Il revient dès que la souris bouge
+It couldn't be copied	Elle n’a pas pu être copiée
 It couldn't be put in that folder: {}	Impossible de le placer dans ce dossier : {}
 It couldn't be saved	Impossible de l'enregistrer
 It couldn't be started: {}	Impossible de le démarrer : {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice n'a pas pu convertir ce fichi
 LibreOffice isn't there any more	LibreOffice n'est plus installé
 LibreOffice took too long	LibreOffice a mis trop de temps
 Light	Clair
+Line	Ligne
 Lines on the island	Lignes sur l’îlot
 Links	Liens
 Live captions	Sous-titres en direct
@@ -304,6 +320,7 @@ Main screen	Écran principal
 Make it…	Convertir en…
 Make them… (one PDF for all)	Convertir en… (un seul PDF)
 Mark clicks	Marquer les clics
+Mark up screenshots	Annoter les captures
 Maximised and snapped windows stop below it	Les fenêtres agrandies et ancrées s'arrêtent en dessous
 Measuring…	Mesure…
 Memory	Mémoire
@@ -323,6 +340,7 @@ More accessibility settings	Plus de paramètres d'accessibilité
 More apps	Plus d'applications
 More display settings	Plus de paramètres d'affichage
 More files	Plus de fichiers
+More ways to keep it	D’autres façons de la garder
 Mostly clear	Plutôt dégagé
 Mouse	Souris
 Mouse jump	Saut de souris
@@ -356,6 +374,7 @@ No Wi-Fi adapter	Aucune carte Wi-Fi
 No app has that name.	Aucune appli ne porte ce nom.
 No app is playing sound	Aucune application ne joue de son
 No app matches	Aucune app ne correspond
+No fill	Sans remplissage
 No glass and no pills; copied items get an outline	Ni verre ni pastilles ; les éléments copiés ont un contour
 No lyrics for this track	Pas de paroles pour ce titre
 No matches	Aucun résultat
@@ -442,6 +461,7 @@ Pause behind full windows	Pause derrière les fenêtres pleines
 Pause notch	Suspendre l'encoche
 Pause on battery saver	Pause en économiseur de batterie
 Paused	En pause
+Pen	Stylo
 Permission wasn't given	Autorisation refusée
 Photos	Photos
 Pick a program, or copy a website's link and press Paste link.	Choisissez un programme, ou copiez le lien d'un site et appuyez sur Coller le lien.
@@ -470,13 +490,17 @@ Programs	Programmes
 Project	Projeter
 Project page	Page du projet
 Quick Controls	Contrôles rapides
+Quick markup	Annotation rapide
 Quick settings	Paramètres rapides
 Quit	Quitter
 RAM	RAM
 Rain	Pluie
+Ready to paste	Prête à coller
 Ready to paste; each one is saved in your Screenshots folder too	Prêtes à coller ; chacune est aussi enregistrée dans votre dossier Captures d'écran
 Recent	Récents
 Recovery	Récupération
+Rectangle	Rectangle
+Redo	Rétablir
 Reminder	Rappel
 Remote Desktop	Bureau à distance
 Remove	Supprimer
@@ -492,14 +516,18 @@ Rose	Rose
 Rounded ends	Extrémités arrondies
 Running	En cours
 Same as Windows	Comme Windows
+Save as…	Enregistrer sous…
+Save the screenshot	Enregistrer la capture
 Saved as {}	Enregistré sous {}
 Saved just now	Enregistré à l'instant
+Saved where you chose	Enregistrée à l’endroit choisi
 Saved {} ago	Enregistré il y a {}
 Say Yes when Windows asks	Répondez Oui quand Windows le demande
 Screen	Écran
 Screen time	Temps d'écran
 Screen {}	Écran {}
 Screenshot	Capture d'écran
+Screenshot copied	Capture copiée
 Screenshot key	Touche de capture
 Screenshot taken	Capture effectuée
 Search	Recherche
@@ -670,6 +698,7 @@ URL decode	Décoder l'URL
 URL encode	Encoder l'URL
 Under the record: the apps' icons, without their names	Sous le disque : les icônes des applis, sans leurs noms
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Sous « Publier un calendrier », choisissez un calendrier et « Peut afficher tous les détails », puis Publier.
+Undo	Annuler
 Unknown title	Titre inconnu
 Unpin	Désépingler
 Unpin from taskbar	Détacher de la barre des tâches
@@ -721,6 +750,7 @@ Widgets	Widgets
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Maj+D
 Win+Shift+H	Win+Maj+H
+Window	Fenêtre
 Windows Security	Sécurité Windows
 Windows Update	Windows Update
 Windows asks for your permission once	Windows vous demande l'autorisation une seule fois

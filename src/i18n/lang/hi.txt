@@ -12,6 +12,7 @@
 7 days	7 दिन
 A longer message is cut after these	लंबा संदेश इसके बाद काटा जाता है
 A note before events	इवेंट से पहले रिमाइंडर
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	चुने गए हिस्से के नीचे पेन, हाइलाइटर, तीर, बॉक्स और टेक्स्ट; Enter या हो गया उसे रखता है
 A thin line until you point at it, like the island; windows reach the taskbar	आइलैंड की तरह, इशारा करने तक एक पतली रेखा; विंडो टास्कबार तक पहुँचती हैं
 A video or picture behind the desktop icons	डेस्कटॉप आइकनों के पीछे एक वीडियो या तस्वीर
 A video's sound	वीडियो की आवाज़
@@ -42,6 +43,8 @@ Apps show up here once they play something.	कुछ चलाते ही ऐ
 Apps, Windows settings and your files, by name	ऐप्स, Windows सेटिंग्स और आपकी फ़ाइलें, नाम से
 Apps, folders, files and settings, from one key	ऐप, फ़ोल्डर, फ़ाइलें और सेटिंग्स, एक कुंजी से
 Area	क्षेत्र
+Area or window	क्षेत्र या विंडो
+Arrow	तीर
 As wide as the closed island	बंद आइलैंड जितनी चौड़ी
 Auto	स्वतः
 Automatic	अपने-आप
@@ -87,6 +90,8 @@ Clear unpinned?	अनपिन किए गए साफ़ करें?
 Clear?	साफ़ करें?
 Cleared	साफ़ किया गया
 Click a clock to give it a short name	किसी घड़ी को छोटा नाम देने के लिए उस पर क्लिक करें
+Click a screen  ·  Esc	कोई स्क्रीन क्लिक करें  ·  Esc
+Click a window  ·  Esc	कोई विंडो क्लिक करें  ·  Esc
 Click animation	क्लिक एनिमेशन
 Click to add	जोड़ने के लिए क्लिक करें
 Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
@@ -109,6 +114,7 @@ Closing…	बंद हो रहा है…
 Cloudy	बादल
 Color filters	रंग फ़िल्टर
 Colors	रंग
+Colour, size and fill	रंग, आकार और भराव
 Colours of the island and the Clip Bar	आइलैंड और Clip Bar के रंग
 Connect	कनेक्ट करें
 Connected	कनेक्ट है
@@ -117,9 +123,11 @@ Convert	कन्वर्ट करें
 Convert files	फ़ाइलें कन्वर्ट करें
 Converted	कन्वर्ट हो गया
 Copied, and kept in the Tools tab	कॉपी हुआ और टूल्स टैब में रखा गया
+Copied, and saved where you chose	कॉपी हुआ, और आपकी चुनी जगह सहेजा गया
 Copies it shows	दिखाई जाने वाली कॉपी
 Copies line up	कॉपियाँ कहाँ लगें
 Copy	कॉपी करें
+Copy only	केवल कॉपी करें
 Copy screenshots	स्क्रीनशॉट कॉपी करें
 Copy something and it shows up here	कुछ कॉपी करें, वह यहाँ दिखेगा
 Copy text, links, pictures or files and they show up here	टेक्स्ट, लिंक, चित्र या फ़ाइलें कॉपी करें, वे यहाँ दिखेंगे
@@ -145,10 +153,12 @@ Data usage	डेटा उपयोग
 Date and time	दिनांक और समय
 Default apps	डिफ़ॉल्ट ऐप्स
 Delete	हटाएँ
+Delete all	सब मिटाएँ
 Delete it?	हटाएँ?
 Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
+Done	हो गया
 Dot	बिंदु
 Download and upload, every second	डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
@@ -166,11 +176,13 @@ Drop shelf	ड्रॉप शेल्फ़
 Drop zone while dragging	खींचते समय ड्रॉप ज़ोन
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
+Ellipse	दीर्घवृत्त
 Empty pill	खाली कैप्सूल
 End	समाप्त करें
 End task	कार्य समाप्त करें
 Energy saver	ऊर्जा बचतकर्ता
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोलें  ·  Ctrl+Enter: फ़ोल्डर दिखाएँ  ·  Esc: बंद करें
+Eraser	इरेज़र
 Events from the calendars you use	आपके कैलेंडर के इवेंट
 Exit	बाहर निकलें
 Extend	विस्तारित करें
@@ -207,6 +219,7 @@ Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
 Free, from voidtools; installed by winget, Windows' own installer	मुफ़्त, voidtools से; Windows के अपने इंस्टॉलर winget से इंस्टॉल होता है
 From a folder	किसी फ़ोल्डर से
 From the section you switch "Daily" on for in the Wallpapers tab	वॉलपेपर टैब में जिस अनुभाग के लिए आप "रोज़ाना" चालू करते हैं, उससे
+Full screen	पूरी स्क्रीन
 GPU	GPU
 Game Mode	गेम मोड
 Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
@@ -232,6 +245,7 @@ Hide in fullscreen	फ़ुल स्क्रीन में छिपाए�
 Hide meters	मीटर छिपाएँ
 Hide network speed	नेटवर्क गति छिपाएँ
 Hide the pointer	पॉइंटर छिपाएँ
+Highlighter	हाइलाइटर
 Hold it down and drag	दबाए रखें और खींचें
 How busy the PC is; drag it anywhere on the bar	PC कितना व्यस्त है; इसे बार पर कहीं भी खींचें
 How long a new notification stays	नई सूचना कितनी देर दिखती है
@@ -254,6 +268,7 @@ Into another format	दूसरे फ़ॉर्मेट में
 Island	आइलैंड
 Island in the music's colour	संगीत के रंग में आइलैंड
 It comes back as soon as the mouse moves	माउस हिलते ही वापस आ जाता है
+It couldn't be copied	इसे कॉपी नहीं किया जा सका
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
 It couldn't be saved	सहेजा नहीं जा सका
 It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन
 LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
 LibreOffice took too long	LibreOffice ने बहुत समय लिया
 Light	हल्का
+Line	रेखा
 Lines on the island	आइलैंड पर पंक्तियाँ
 Links	लिंक
 Live captions	लाइव कैप्शन
@@ -304,6 +320,7 @@ Main screen	मुख्य स्क्रीन
 Make it…	इसे बनाएँ…
 Make them… (one PDF for all)	इन्हें बनाएँ… (सभी का एक PDF)
 Mark clicks	क्लिक चिह्नित करें
+Mark up screenshots	स्क्रीनशॉट पर निशान लगाएँ
 Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
 Measuring…	मापा जा रहा है…
 Memory	मेमोरी
@@ -323,6 +340,7 @@ More accessibility settings	अधिक पहुँच-योग्यता �
 More apps	अधिक ऐप्स
 More display settings	अधिक डिस्प्ले सेटिंग्स
 More files	अधिक फ़ाइलें
+More ways to keep it	इसे रखने के और तरीके
 Mostly clear	अधिकतर साफ़
 Mouse	माउस
 Mouse jump	माउस जंप
@@ -356,6 +374,7 @@ No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
 No app has that name.	इस नाम का कोई ऐप नहीं है।
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
+No fill	कोई भराव नहीं
 No glass and no pills; copied items get an outline	न ग्लास, न पिल; कॉपी की गई चीज़ों को किनारा मिलता है
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
@@ -442,6 +461,7 @@ Pause behind full windows	पूरी विंडो के पीछे र�
 Pause notch	नॉच रोकें
 Pause on battery saver	बैटरी सेवर पर रोकें
 Paused	रुका हुआ
+Pen	पेन
 Permission wasn't given	अनुमति नहीं दी गई
 Photos	फ़ोटो
 Pick a program, or copy a website's link and press Paste link.	कोई प्रोग्राम चुनें, या किसी वेबसाइट का लिंक कॉपी करके लिंक चिपकाएँ दबाएँ।
@@ -470,13 +490,17 @@ Programs	प्रोग्राम
 Project	प्रोजेक्ट
 Project page	प्रोजेक्ट पेज
 Quick Controls	त्वरित नियंत्रण
+Quick markup	त्वरित मार्कअप
 Quick settings	त्वरित सेटिंग्स
 Quit	बाहर निकलें
 RAM	RAM
 Rain	बारिश
+Ready to paste	पेस्ट के लिए तैयार
 Ready to paste; each one is saved in your Screenshots folder too	पेस्ट के लिए तैयार; हर एक आपके Screenshots फ़ोल्डर में भी सहेजा जाता है
 Recent	हाल के
 Recovery	पुनर्प्राप्ति
+Rectangle	आयत
+Redo	फिर से करें
 Reminder	रिमाइंडर
 Remote Desktop	रिमोट डेस्कटॉप
 Remove	हटाएँ
@@ -492,14 +516,18 @@ Rose	गुलाबी
 Rounded ends	गोल किनारे
 Running	चल रहा है
 Same as Windows	Windows के समान
+Save as…	इस रूप में सहेजें…
+Save the screenshot	स्क्रीनशॉट सहेजें
 Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
+Saved where you chose	आपकी चुनी जगह सहेजा गया
 Saved {} ago	{} पहले सहेजा गया
 Say Yes when Windows asks	Windows पूछे तो हाँ चुनें
 Screen	स्क्रीन
 Screen time	स्क्रीन टाइम
 Screen {}	स्क्रीन {}
 Screenshot	स्क्रीनशॉट
+Screenshot copied	स्क्रीनशॉट कॉपी हुआ
 Screenshot key	स्क्रीनशॉट कुंजी
 Screenshot taken	स्क्रीनशॉट लिया गया
 Search	खोज
@@ -670,6 +698,7 @@ URL decode	URL डिकोड करें
 URL encode	URL एन्कोड करें
 Under the record: the apps' icons, without their names	रिकॉर्ड के नीचे: ऐप्स के आइकन, उनके नाम के बिना
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Publish a calendar” के नीचे, एक कैलेंडर और “Can view all details” चुनें, फिर Publish दबाएँ।
+Undo	पूर्ववत करें
 Unknown title	अज्ञात शीर्षक
 Unpin	पिन हटाएँ
 Unpin from taskbar	टास्कबार से अनपिन करें
@@ -721,6 +750,7 @@ Widgets	विजेट
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	विंडो
 Windows Security	Windows सुरक्षा
 Windows Update	Windows अपडेट
 Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है

@@ -239,6 +239,43 @@ impl Painter<'_> {
         unsafe { self.ctx.PopLayer() }
     }
 
+    /// The outline of the ellipse in `r`, `width` thick, centred on its edge.
+    pub fn ellipse_stroke(&mut self, r: RectF, width: f32, c: Rgba) {
+        self.set(c);
+        let e = D2D1_ELLIPSE { point: Vector2 { x: r.x + r.w / 2.0, y: r.y + r.h / 2.0 }, radiusX: r.w / 2.0, radiusY: r.h / 2.0 };
+        unsafe { self.ctx.DrawEllipse(&e, &self.brush, width, None) }
+    }
+
+    pub fn ellipse_fill(&mut self, r: RectF, c: Rgba) {
+        self.set(c);
+        let e = D2D1_ELLIPSE { point: Vector2 { x: r.x + r.w / 2.0, y: r.y + r.h / 2.0 }, radiusX: r.w / 2.0, radiusY: r.h / 2.0 };
+        unsafe { self.ctx.FillEllipse(&e, &self.brush) }
+    }
+
+    /// Turns what is drawn next by `angle` (radians, clockwise) around `c`;
+    /// gives back the transform to restore with `set_transform`.
+    pub fn push_rotation(&mut self, angle: f32, c: Vector2) -> Matrix3x2 {
+        let mut t = Matrix3x2::default();
+        unsafe { self.ctx.GetTransform(&mut t) };
+        let (s, co) = angle.sin_cos();
+        let r = Matrix3x2 { m11: co, m12: s, m21: -s, m22: co, m31: c.x - c.x * co + c.y * s, m32: c.y - c.x * s - c.y * co };
+        // A point goes through `r` first, then through what was there.
+        let both = Matrix3x2 {
+            m11: r.m11 * t.m11 + r.m12 * t.m21,
+            m12: r.m11 * t.m12 + r.m12 * t.m22,
+            m21: r.m21 * t.m11 + r.m22 * t.m21,
+            m22: r.m21 * t.m12 + r.m22 * t.m22,
+            m31: r.m31 * t.m11 + r.m32 * t.m21 + t.m31,
+            m32: r.m31 * t.m12 + r.m32 * t.m22 + t.m32,
+        };
+        unsafe { self.ctx.SetTransform(&both) };
+        t
+    }
+
+    pub fn set_transform(&mut self, t: Matrix3x2) {
+        unsafe { self.ctx.SetTransform(&t) };
+    }
+
     pub fn circle(&mut self, cx: f32, cy: f32, radius: f32, c: Rgba) {
         self.set(c);
         let e = D2D1_ELLIPSE { point: Vector2 { x: cx, y: cy }, radiusX: radius, radiusY: radius };
@@ -278,6 +315,30 @@ impl Painter<'_> {
             layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR).ok()?;
             Some(layout)
         }
+    }
+
+    /// How wide and high `lines` come out, and where the end of its text is.
+    pub fn lines_size(lines: &IDWriteTextLayout) -> (f32, f32) {
+        let mut m = Default::default();
+        unsafe {
+            if lines.GetMetrics(&mut m).is_err() {
+                return (0.0, 0.0);
+            }
+        }
+        (m.widthIncludingTrailingWhitespace, m.height)
+    }
+
+    /// Where a caret after the `index`th UTF-16 unit of `lines` stands: x, y
+    /// and its height.
+    pub fn caret(lines: &IDWriteTextLayout, index: u32) -> (f32, f32, f32) {
+        use windows::Win32::Graphics::DirectWrite::DWRITE_HIT_TEST_METRICS;
+        let (mut x, mut y, mut m) = (0.0, 0.0, DWRITE_HIT_TEST_METRICS::default());
+        unsafe {
+            if lines.HitTestTextPosition(index, false, &mut x, &mut y, &mut m).is_err() {
+                return (0.0, 0.0, 0.0);
+            }
+        }
+        (x, y, m.height)
     }
 
     pub fn draw_lines(&mut self, lines: &IDWriteTextLayout, x: f32, y: f32, c: Rgba) {
@@ -597,6 +658,42 @@ pub fn count_lines(s: &str, w: f32, size: f32, weight: u16) -> usize {
             if layout.GetMetrics(&mut tm).is_ok() { tm.lineCount.max(1) as usize } else { 1 }
         }
     })
+}
+
+/// The `w` by `h` pixels `f` draws, in memory: solid BGRA rows from the top.
+/// For pictures that are kept, such as a screenshot with its marks.
+pub fn offscreen(dev: &windows::Win32::Graphics::Direct2D::ID2D1Device, dwrite: &IDWriteFactory, cache: &TextCache, theme: &Theme, (w, h): (u32, u32), f: impl FnOnce(&mut Painter)) -> Result<Vec<u8>> {
+    use windows::Win32::Graphics::Direct2D::Common::{D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT};
+    use windows::Win32::Graphics::Direct2D::{
+        D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_TARGET, D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_MAP_OPTIONS_READ,
+    };
+    use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
+    unsafe {
+        let ctx = dev.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
+        let size = D2D_SIZE_U { width: w.max(1), height: h.max(1) };
+        let mut how = D2D1_BITMAP_PROPERTIES1 {
+            pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
+            bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET,
+            ..Default::default()
+        };
+        let target = ctx.CreateBitmap(size, None, 0, &how)?;
+        how.bitmapOptions = D2D1_BITMAP_OPTIONS_CPU_READ | D2D1_BITMAP_OPTIONS_CANNOT_DRAW;
+        let read = ctx.CreateBitmap(size, None, 0, &how)?;
+        ctx.SetTarget(&target);
+        ctx.BeginDraw();
+        ctx.Clear(Some(&d2d_color(Rgba(0, 0, 0, 0xFF))));
+        let brush = ctx.CreateSolidColorBrush(&d2d_color(theme.text), None)?;
+        f(&mut Painter { ctx: ctx.clone(), theme, dwrite, cache, brush });
+        ctx.EndDraw(None, None)?;
+        read.CopyFromBitmap(None, &target, None)?;
+        let map = read.Map(D2D1_MAP_OPTIONS_READ)?;
+        let mut out = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h {
+            out.extend_from_slice(std::slice::from_raw_parts(map.bits.add((y * map.pitch) as usize), w as usize * 4));
+        }
+        read.Unmap()?;
+        Ok(out)
+    }
 }
 
 /// Draws without a window, for tests; a picture of it is kept in the folder

@@ -12,6 +12,7 @@
 7 days	7 日間
 A longer message is cut after these	これより長いメッセージは省略されます
 A note before events	予定の前に通知
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	選んだ範囲の下にペン、蛍光ペン、矢印、枠、テキスト。Enter か完了で保存します
 A thin line until you point at it, like the island; windows reach the taskbar	アイランドのように、ポイントするまで細い線。ウィンドウはタスクバーまで届きます
 A video or picture behind the desktop icons	デスクトップのアイコンの後ろに動画か画像
 A video's sound	動画の音
@@ -42,6 +43,8 @@ Apps show up here once they play something.	何かを再生するとアプリが
 Apps, Windows settings and your files, by name	アプリ、Windows の設定、ファイルを名前で検索
 Apps, folders, files and settings, from one key	アプリ、フォルダー、ファイル、設定をひとつのキーで
 Area	範囲
+Area or window	範囲またはウィンドウ
+Arrow	矢印
 As wide as the closed island	閉じたアイランドと同じ幅
 Auto	自動
 Automatic	自動
@@ -87,6 +90,8 @@ Clear unpinned?	固定以外をクリア？
 Clear?	クリア？
 Cleared	消去しました
 Click a clock to give it a short name	時計をクリックすると短い名前を付けられます
+Click a screen  ·  Esc	画面をクリック  ·  Esc
+Click a window  ·  Esc	ウィンドウをクリック  ·  Esc
 Click animation	クリックのアニメーション
 Click to add	クリックして追加
 Clicking an item also pastes it where you were typing	項目をクリックすると、入力中の場所にも貼り付けます
@@ -109,6 +114,7 @@ Closing…	閉じています…
 Cloudy	くもり
 Color filters	カラー フィルター
 Colors	色
+Colour, size and fill	色、サイズ、塗りつぶし
 Colours of the island and the Clip Bar	アイランドと Clip Bar の色
 Connect	接続
 Connected	接続済み
@@ -117,9 +123,11 @@ Convert	変換
 Convert files	ファイルを変換
 Converted	変換しました
 Copied, and kept in the Tools tab	コピーしました。ツール タブにも保存されています
+Copied, and saved where you chose	コピーし、選んだ場所に保存しました
 Copies it shows	表示するコピー数
 Copies line up	コピーの並べ方
 Copy	コピー
+Copy only	コピーのみ
 Copy screenshots	スクリーンショットをコピー
 Copy something and it shows up here	何かをコピーするとここに表示されます
 Copy text, links, pictures or files and they show up here	テキスト、リンク、画像、ファイルをコピーするとここに表示されます
@@ -145,10 +153,12 @@ Data usage	データ使用状況
 Date and time	日付と時刻
 Default apps	既定のアプリ
 Delete	削除
+Delete all	すべて削除
 Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
 Disconnect	切断
 Display	ディスプレイ
+Done	完了
 Dot	ドット
 Download and upload, every second	ダウンロードとアップロード、毎秒
 Drag all	すべてドラッグ
@@ -166,11 +176,13 @@ Drop shelf	ドロップシェルフ
 Drop zone while dragging	ドラッグ中のドロップ場所
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
+Ellipse	楕円
 Empty pill	空のピル
 End	終了
 End task	タスクの終了
 Energy saver	省エネ機能
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·  Ctrl+Enter でフォルダーを表示  ·  Esc で閉じる
+Eraser	消しゴム
 Events from the calendars you use	使っているカレンダーの予定
 Exit	終了
 Extend	拡張
@@ -207,6 +219,7 @@ Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 Free, from voidtools; installed by winget, Windows' own installer	voidtools の無料アプリ。Windows 標準のインストーラー winget で入れます
 From a folder	フォルダーから
 From the section you switch "Daily" on for in the Wallpapers tab	壁紙タブで「毎日」をオンにしたカテゴリから
+Full screen	全画面
 GPU	GPU
 Game Mode	ゲーム モード
 Games and videos get the whole screen	ゲームや動画は画面全体に表示
@@ -232,6 +245,7 @@ Hide in fullscreen	全画面表示で隠す
 Hide meters	メーターを隠す
 Hide network speed	ネットワーク速度を隠す
 Hide the pointer	ポインターを隠す
+Highlighter	蛍光ペン
 Hold it down and drag	押したままドラッグ
 How busy the PC is; drag it anywhere on the bar	PC の負荷。バー上の好きな場所へドラッグできます
 How long a new notification stays	新しい通知を表示する時間
@@ -254,6 +268,7 @@ Into another format	別の形式に
 Island	アイランド
 Island in the music's colour	アイランドを音楽の色に
 It comes back as soon as the mouse moves	マウスを動かすとすぐ戻ります
+It couldn't be copied	コピーできませんでした
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
 It couldn't be saved	保存できませんでした
 It couldn't be started: {}	起動できませんでした：{}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice でそのファイルを変�
 LibreOffice isn't there any more	LibreOffice が見つからなくなりました
 LibreOffice took too long	LibreOffice の処理に時間がかかりすぎました
 Light	ライト
+Line	直線
 Lines on the island	アイランドでの行数
 Links	リンク
 Live captions	ライブ キャプション
@@ -304,6 +320,7 @@ Main screen	メイン画面
 Make it…	変換先…
 Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
 Mark clicks	クリックを表示
+Mark up screenshots	スクリーンショットに書き込む
 Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
 Measuring…	測定中…
 Memory	メモリ
@@ -323,6 +340,7 @@ More accessibility settings	その他のアクセシビリティ設定
 More apps	その他のアプリ
 More display settings	その他のディスプレイ設定
 More files	その他のファイル
+More ways to keep it	ほかの保存方法
 Mostly clear	おおむね晴れ
 Mouse	マウス
 Mouse jump	マウスジャンプ
@@ -356,6 +374,7 @@ No Wi-Fi adapter	Wi-Fi アダプターがありません
 No app has that name.	その名前のアプリはありません。
 No app is playing sound	音を再生しているアプリはありません
 No app matches	一致するアプリはありません
+No fill	塗りつぶしなし
 No glass and no pills; copied items get an outline	ガラスもピルもなし。コピーした項目には枠線
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
@@ -442,6 +461,7 @@ Pause behind full windows	全画面ウィンドウの後ろでは一時停止
 Pause notch	ノッチを一時停止
 Pause on battery saver	バッテリー節約時は一時停止
 Paused	一時停止中
+Pen	ペン
 Permission wasn't given	許可されませんでした
 Photos	写真
 Pick a program, or copy a website's link and press Paste link.	プログラムを選ぶか、Web サイトのリンクをコピーして「リンクを貼り付け」を押します。
@@ -470,13 +490,17 @@ Programs	プログラム
 Project	投影
 Project page	プロジェクト ページ
 Quick Controls	クイック コントロール
+Quick markup	クイック マークアップ
 Quick settings	クイック設定
 Quit	終了
 RAM	RAM
 Rain	雨
+Ready to paste	貼り付けできます
 Ready to paste; each one is saved in your Screenshots folder too	すぐに貼り付け可能。スクリーンショット フォルダーにも保存されます
 Recent	最近
 Recovery	回復
+Rectangle	四角形
+Redo	やり直し
 Reminder	リマインダー
 Remote Desktop	リモート デスクトップ
 Remove	削除
@@ -492,14 +516,18 @@ Rose	ローズ
 Rounded ends	角を丸める
 Running	実行中
 Same as Windows	Windows と同じ
+Save as…	名前を付けて保存…
+Save the screenshot	スクリーンショットを保存
 Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
+Saved where you chose	選んだ場所に保存しました
 Saved {} ago	{}前に保存しました
 Say Yes when Windows asks	Windows から確認されたら [はい] を選んでください
 Screen	画面
 Screen time	スクリーン タイム
 Screen {}	ディスプレイ {}
 Screenshot	スクリーンショット
+Screenshot copied	スクリーンショットをコピーしました
 Screenshot key	スクリーンショットのキー
 Screenshot taken	スクリーンショットを撮りました
 Search	検索
@@ -670,6 +698,7 @@ URL decode	URL デコード
 URL encode	URL エンコード
 Under the record: the apps' icons, without their names	レコードの下：アプリのアイコンだけ、名前なし
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
+Undo	元に戻す
 Unknown title	不明なタイトル
 Unpin	ピン留めを外す
 Unpin from taskbar	タスクバーからピン留めを外す
@@ -721,6 +750,7 @@ Widgets	ウィジェット
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	ウィンドウ
 Windows Security	Windows セキュリティ
 Windows Update	Windows Update
 Windows asks for your permission once	Windows から一度だけ許可を求められます

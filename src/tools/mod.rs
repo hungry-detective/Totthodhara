@@ -5,6 +5,7 @@ pub mod choose;
 pub mod convert;
 pub mod documents;
 pub mod libre;
+pub mod marks;
 pub mod media;
 pub mod office;
 pub mod pages;

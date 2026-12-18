@@ -12,6 +12,7 @@
 7 days	7 días
 A longer message is cut after these	Un mensaje más largo se corta después
 A note before events	Un aviso antes de los eventos
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	Lápiz, resaltador, flechas, recuadros y texto bajo el área elegida; Intro o Listo la guarda
 A thin line until you point at it, like the island; windows reach the taskbar	Una línea fina hasta que la señalas, como la isla; las ventanas llegan a la barra de tareas
 A video or picture behind the desktop icons	Un vídeo o una imagen detrás de los iconos del escritorio
 A video's sound	El sonido del vídeo
@@ -42,6 +43,8 @@ Apps show up here once they play something.	Las apps aparecen aquí cuando repro
 Apps, Windows settings and your files, by name	Aplicaciones, configuración de Windows y tus archivos, por nombre
 Apps, folders, files and settings, from one key	Aplicaciones, carpetas, archivos y ajustes con una tecla
 Area	Área
+Area or window	Área o ventana
+Arrow	Flecha
 As wide as the closed island	Tan ancha como la isla cerrada
 Auto	Automático
 Automatic	Automático
@@ -87,6 +90,8 @@ Clear unpinned?	¿Borrar no anclados?
 Clear?	¿Borrar?
 Cleared	Borrado
 Click a clock to give it a short name	Haz clic en un reloj para darle un nombre corto
+Click a screen  ·  Esc	Haz clic en una pantalla  ·  Esc
+Click a window  ·  Esc	Haz clic en una ventana  ·  Esc
 Click animation	Animación del clic
 Click to add	Clic para añadir
 Clicking an item also pastes it where you were typing	Al hacer clic en un elemento, también se pega donde escribías
@@ -109,6 +114,7 @@ Closing…	Cerrando…
 Cloudy	Nublado
 Color filters	Filtros de color
 Colors	Colores
+Colour, size and fill	Color, tamaño y relleno
 Colours of the island and the Clip Bar	Colores de la isla y de la Clip Bar
 Connect	Conectar
 Connected	Conectado
@@ -117,9 +123,11 @@ Convert	Convertir
 Convert files	Convertir archivos
 Converted	Convertido
 Copied, and kept in the Tools tab	Copiado y guardado en la pestaña Herramientas
+Copied, and saved where you chose	Copiada y guardada donde elegiste
 Copies it shows	Copias que muestra
 Copies line up	Alinear las copias
 Copy	Copiar
+Copy only	Solo copiar
 Copy screenshots	Copiar capturas
 Copy something and it shows up here	Copia algo y aparecerá aquí
 Copy text, links, pictures or files and they show up here	Copia texto, vínculos, imágenes o archivos y aparecerán aquí
@@ -145,10 +153,12 @@ Data usage	Uso de datos
 Date and time	Fecha y hora
 Default apps	Aplicaciones predeterminadas
 Delete	Eliminar
+Delete all	Borrar todo
 Delete it?	¿Eliminar?
 Delete settings and history too	Eliminar también la configuración y el historial
 Disconnect	Desconectar
 Display	Pantalla
+Done	Listo
 Dot	Punto
 Download and upload, every second	Descarga y subida, cada segundo
 Drag all	Arrastrar todo
@@ -166,11 +176,13 @@ Drop shelf	Estante de soltar
 Drop zone while dragging	Zona para soltar al arrastrar
 Duplicate	Duplicar
 Dynamic Island and dock	Dynamic Island y dock
+Ellipse	Elipse
 Empty pill	Píldora vacía
 End	Finalizar
 End task	Finalizar tarea
 Energy saver	Ahorro de energía
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrar abre  ·  Ctrl+Entrar muestra la carpeta  ·  Esc cierra
+Eraser	Borrador
 Events from the calendars you use	Eventos de los calendarios que usas
 Exit	Salir
 Extend	Extender
@@ -207,6 +219,7 @@ Found {} events in {} ✓	{} eventos encontrados en {} ✓
 Free, from voidtools; installed by winget, Windows' own installer	Gratis, de voidtools; lo instala winget, el instalador de Windows
 From a folder	Desde una carpeta
 From the section you switch "Daily" on for in the Wallpapers tab	De la sección en la que activas "Diario" en la pestaña Fondos de pantalla
+Full screen	Pantalla completa
 GPU	GPU
 Game Mode	Modo de juego
 Games and videos get the whole screen	Los juegos y vídeos ocupan toda la pantalla
@@ -232,6 +245,7 @@ Hide in fullscreen	Ocultar en pantalla completa
 Hide meters	Ocultar medidores
 Hide network speed	Ocultar velocidad de red
 Hide the pointer	Ocultar el puntero
+Highlighter	Resaltador
 Hold it down and drag	Mantén pulsado y arrastra
 How busy the PC is; drag it anywhere on the bar	Lo ocupado que está el PC; arrástralo a cualquier lugar de la barra
 How long a new notification stays	Cuánto tiempo se queda una notificación nueva
@@ -254,6 +268,7 @@ Into another format	A otro formato
 Island	Isla
 Island in the music's colour	Isla del color de la música
 It comes back as soon as the mouse moves	Vuelve en cuanto se mueve el ratón
+It couldn't be copied	No se pudo copiar
 It couldn't be put in that folder: {}	No se pudo poner en esa carpeta: {}
 It couldn't be saved	No se pudo guardar
 It couldn't be started: {}	No se pudo iniciar: {}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice no pudo convertir ese archivo
 LibreOffice isn't there any more	LibreOffice ya no está instalado
 LibreOffice took too long	LibreOffice tardó demasiado
 Light	Claro
+Line	Línea
 Lines on the island	Líneas en la isla
 Links	Vínculos
 Live captions	Subtítulos en directo
@@ -304,6 +320,7 @@ Main screen	Pantalla principal
 Make it…	Convertir en…
 Make them… (one PDF for all)	Convertir en… (un PDF para todas)
 Mark clicks	Marcar clics
+Mark up screenshots	Anotar capturas
 Maximised and snapped windows stop below it	Las ventanas maximizadas y acopladas quedan debajo
 Measuring…	Midiendo…
 Memory	Memoria
@@ -323,6 +340,7 @@ More accessibility settings	Más configuración de accesibilidad
 More apps	Más aplicaciones
 More display settings	Más configuración de pantalla
 More files	Más archivos
+More ways to keep it	Más formas de guardarla
 Mostly clear	Mayormente despejado
 Mouse	Mouse
 Mouse jump	Salto del ratón
@@ -356,6 +374,7 @@ No Wi-Fi adapter	No hay adaptador Wi-Fi
 No app has that name.	Ninguna aplicación tiene ese nombre.
 No app is playing sound	Ninguna aplicación está reproduciendo sonido
 No app matches	Ninguna app coincide
+No fill	Sin relleno
 No glass and no pills; copied items get an outline	Sin cristal ni píldoras; los elementos copiados llevan un contorno
 No lyrics for this track	No hay letra para esta canción
 No matches	Sin resultados
@@ -442,6 +461,7 @@ Pause behind full windows	Pausar tras ventanas completas
 Pause notch	Pausar muesca
 Pause on battery saver	Pausar con el ahorro de batería
 Paused	En pausa
+Pen	Lápiz
 Permission wasn't given	No se concedió el permiso
 Photos	Fotos
 Pick a program, or copy a website's link and press Paste link.	Elige un programa, o copia el enlace de un sitio web y pulsa Pegar enlace.
@@ -470,13 +490,17 @@ Programs	Programas
 Project	Proyectar
 Project page	Página del proyecto
 Quick Controls	Controles rápidos
+Quick markup	Anotación rápida
 Quick settings	Configuración rápida
 Quit	Salir
 RAM	RAM
 Rain	Lluvia
+Ready to paste	Lista para pegar
 Ready to paste; each one is saved in your Screenshots folder too	Listas para pegar; cada una se guarda también en tu carpeta Capturas de pantalla
 Recent	Recientes
 Recovery	Recuperación
+Rectangle	Rectángulo
+Redo	Rehacer
 Reminder	Recordatorio
 Remote Desktop	Escritorio remoto
 Remove	Quitar
@@ -492,14 +516,18 @@ Rose	Rosa
 Rounded ends	Extremos redondeados
 Running	En ejecución
 Same as Windows	Igual que Windows
+Save as…	Guardar como…
+Save the screenshot	Guardar la captura
 Saved as {}	Guardado como {}
 Saved just now	Guardado ahora mismo
+Saved where you chose	Guardada donde elegiste
 Saved {} ago	Guardado hace {}
 Say Yes when Windows asks	Di Sí cuando Windows pregunte
 Screen	Pantalla
 Screen time	Tiempo de pantalla
 Screen {}	Pantalla {}
 Screenshot	Captura de pantalla
+Screenshot copied	Captura copiada
 Screenshot key	Tecla de captura
 Screenshot taken	Captura realizada
 Search	Buscar
@@ -670,6 +698,7 @@ URL decode	Decodificar URL
 URL encode	Codificar URL
 Under the record: the apps' icons, without their names	Bajo el disco: los iconos de las apps, sin sus nombres
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	En “Publicar un calendario”, elige un calendario y “Puede ver todos los detalles” y luego Publicar.
+Undo	Deshacer
 Unknown title	Título desconocido
 Unpin	Desfijar
 Unpin from taskbar	Desanclar de la barra de tareas
@@ -721,6 +750,7 @@ Widgets	Widgets
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Mayús+D
 Win+Shift+H	Win+Mayús+H
+Window	Ventana
 Windows Security	Seguridad de Windows
 Windows Update	Windows Update
 Windows asks for your permission once	Windows te pide permiso una vez

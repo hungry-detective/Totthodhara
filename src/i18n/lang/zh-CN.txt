@@ -12,6 +12,7 @@
 7 days	7 天
 A longer message is cut after these	更长的消息会在此后截断
 A note before events	日程前提醒
+A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done keeps it	所选区域下方有笔、荧光笔、箭头、方框和文字；按 Enter 或“完成”即保存
 A thin line until you point at it, like the island; windows reach the taskbar	指向前只是一条细线，就像灵动岛；窗口可延伸到任务栏
 A video or picture behind the desktop icons	桌面图标后面的视频或图片
 A video's sound	视频的声音
@@ -42,6 +43,8 @@ Apps show up here once they play something.	应用播放内容后会显示在这
 Apps, Windows settings and your files, by name	按名称查找应用、Windows 设置和文件
 Apps, folders, files and settings, from one key	一个键找到应用、文件夹、文件和设置
 Area	区域
+Area or window	区域或窗口
+Arrow	箭头
 As wide as the closed island	与收起的灵动岛同宽
 Auto	自动
 Automatic	自动
@@ -87,6 +90,8 @@ Clear unpinned?	清除未固定项？
 Clear?	清除？
 Cleared	已清除
 Click a clock to give it a short name	点击时钟可为它取个简称
+Click a screen  ·  Esc	单击一个屏幕  ·  Esc
+Click a window  ·  Esc	单击一个窗口  ·  Esc
 Click animation	点击动画
 Click to add	点击添加
 Clicking an item also pastes it where you were typing	单击项目时，也会将其粘贴到你正在输入的位置
@@ -109,6 +114,7 @@ Closing…	正在关闭…
 Cloudy	阴
 Color filters	颜色滤镜
 Colors	颜色
+Colour, size and fill	颜色、大小和填充
 Colours of the island and the Clip Bar	灵动岛和 Clip Bar 的颜色
 Connect	连接
 Connected	已连接
@@ -117,9 +123,11 @@ Convert	转换
 Convert files	转换文件
 Converted	已转换
 Copied, and kept in the Tools tab	已复制，并保存在“工具”标签页中
+Copied, and saved where you chose	已复制，并保存到你选择的位置
 Copies it shows	显示的复制数
 Copies line up	复制项对齐
 Copy	复制
+Copy only	仅复制
 Copy screenshots	复制屏幕截图
 Copy something and it shows up here	复制内容后会显示在这里
 Copy text, links, pictures or files and they show up here	复制文本、链接、图片或文件后，它们会显示在这里
@@ -145,10 +153,12 @@ Data usage	数据使用量
 Date and time	日期和时间
 Default apps	默认应用
 Delete	删除
+Delete all	全部删除
 Delete it?	删除？
 Delete settings and history too	同时删除设置和历史记录
 Disconnect	断开连接
 Display	屏幕
+Done	完成
 Dot	圆点
 Download and upload, every second	下载和上传，每秒更新
 Drag all	全部拖动
@@ -166,11 +176,13 @@ Drop shelf	投放架
 Drop zone while dragging	拖动时显示放置区
 Duplicate	复制
 Dynamic Island and dock	灵动岛和程序坞
+Ellipse	椭圆
 Empty pill	空胶囊
 End	结束
 End task	结束任务
 Energy saver	节能模式
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter 打开  ·  Ctrl+Enter 显示所在文件夹  ·  Esc 关闭
+Eraser	橡皮擦
 Events from the calendars you use	来自你所用日历的日程
 Exit	退出
 Extend	扩展
@@ -207,6 +219,7 @@ Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 Free, from voidtools; installed by winget, Windows' own installer	免费，来自 voidtools；由 Windows 自带的安装工具 winget 安装
 From a folder	从文件夹
 From the section you switch "Daily" on for in the Wallpapers tab	来自你在“壁纸”标签页中开启了“每日”的分类
+Full screen	全屏
 GPU	GPU
 Game Mode	游戏模式
 Games and videos get the whole screen	让游戏和视频占满整个屏幕
@@ -232,6 +245,7 @@ Hide in fullscreen	全屏时隐藏
 Hide meters	隐藏仪表
 Hide network speed	隐藏网速
 Hide the pointer	隐藏指针
+Highlighter	荧光笔
 Hold it down and drag	按住并拖动
 How busy the PC is; drag it anywhere on the bar	电脑的繁忙程度；可拖到栏上任意位置
 How long a new notification stays	新通知停留多久
@@ -254,6 +268,7 @@ Into another format	转为其他格式
 Island	灵动岛
 Island in the music's colour	灵动岛随音乐变色
 It comes back as soon as the mouse moves	鼠标一动就会出现
+It couldn't be copied	无法复制
 It couldn't be put in that folder: {}	无法放入该文件夹：{}
 It couldn't be saved	无法保存
 It couldn't be started: {}	无法启动：{}
@@ -285,6 +300,7 @@ LibreOffice couldn't convert that file	LibreOffice 无法转换该文件
 LibreOffice isn't there any more	LibreOffice 已不存在
 LibreOffice took too long	LibreOffice 耗时过长
 Light	浅色
+Line	直线
 Lines on the island	在灵动岛上的行数
 Links	链接
 Live captions	实时辅助字幕
@@ -304,6 +320,7 @@ Main screen	主屏幕
 Make it…	转换为…
 Make them… (one PDF for all)	转换为…（全部合成一个 PDF）
 Mark clicks	标记点击
+Mark up screenshots	标注截图
 Maximised and snapped windows stop below it	最大化和贴靠的窗口停在它下方
 Measuring…	正在测量…
 Memory	内存
@@ -323,6 +340,7 @@ More accessibility settings	更多辅助功能设置
 More apps	更多应用
 More display settings	更多显示设置
 More files	更多文件
+More ways to keep it	更多保存方式
 Mostly clear	大部晴朗
 Mouse	鼠标
 Mouse jump	鼠标跳转
@@ -356,6 +374,7 @@ No Wi-Fi adapter	没有 WLAN 适配器
 No app has that name.	没有这个名称的应用。
 No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
+No fill	无填充
 No glass and no pills; copied items get an outline	无玻璃、无胶囊；复制的项目带轮廓
 No lyrics for this track	此曲目没有歌词
 No matches	无匹配项
@@ -442,6 +461,7 @@ Pause behind full windows	被窗口占满时暂停
 Pause notch	暂停刘海
 Pause on battery saver	省电模式时暂停
 Paused	已暂停
+Pen	笔
 Permission wasn't given	未获得许可
 Photos	照片
 Pick a program, or copy a website's link and press Paste link.	选择一个程序，或复制网站链接后按“粘贴链接”。
@@ -470,13 +490,17 @@ Programs	程序
 Project	投影
 Project page	项目主页
 Quick Controls	快捷控制
+Quick markup	快速标注
 Quick settings	快速设置
 Quit	退出
 RAM	RAM
 Rain	雨
+Ready to paste	可以粘贴了
 Ready to paste; each one is saved in your Screenshots folder too	可直接粘贴；每张也会保存在“屏幕截图”文件夹中
 Recent	最近
 Recovery	恢复
+Rectangle	矩形
+Redo	重做
 Reminder	提醒
 Remote Desktop	远程桌面
 Remove	卸载
@@ -492,14 +516,18 @@ Rose	玫瑰
 Rounded ends	圆角
 Running	运行中
 Same as Windows	与 Windows 相同
+Save as…	另存为…
+Save the screenshot	保存截图
 Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
+Saved where you chose	已保存到你选择的位置
 Saved {} ago	{}前已保存
 Say Yes when Windows asks	Windows 询问时，请选择“是”
 Screen	屏幕
 Screen time	屏幕使用时间
 Screen {}	屏幕 {}
 Screenshot	屏幕截图
+Screenshot copied	截图已复制
 Screenshot key	截图快捷键
 Screenshot taken	已截图
 Search	搜索
@@ -670,6 +698,7 @@ URL decode	URL 解码
 URL encode	URL 编码
 Under the record: the apps' icons, without their names	唱片下方：应用的图标，不显示名称
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	在“发布日历”下，选择一个日历和“可以查看所有详细信息”，然后点击“发布”。
+Undo	撤销
 Unknown title	未知标题
 Unpin	取消固定
 Unpin from taskbar	从任务栏取消固定
@@ -721,6 +750,7 @@ Widgets	小组件
 Win+Alt+P	Win+Alt+P
 Win+Shift+D	Win+Shift+D
 Win+Shift+H	Win+Shift+H
+Window	窗口
 Windows Security	Windows 安全中心
 Windows Update	Windows 更新
 Windows asks for your permission once	Windows 会请求一次你的许可

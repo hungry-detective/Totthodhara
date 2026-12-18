@@ -988,11 +988,13 @@ pub struct ScreenshotsCfg {
     pub key: Hotkey,
     /// Each one goes on the clipboard too, ready to paste.
     pub copy: bool,
+    /// Pen, arrows, boxes and text on it before it is kept.
+    pub mark: bool,
 }
 
 impl Default for ScreenshotsCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(), copy: true }
+        Self { key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(), copy: true, mark: true }
     }
 }
 

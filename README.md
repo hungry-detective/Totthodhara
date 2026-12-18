@@ -32,7 +32,7 @@ Closed, it is a small pill at the top of the screen that shows what is playing, 
 | **Widgets** | Weather, free space on your drives, timers |
 | **To-do and Notes** | Tasks with times, and notes that save as you type |
 | **Task Manager** | Processor, memory, graphics, disk and network at a glance, and the busiest apps |
-| **Tools** | Screenshots, and converting documents and pictures (PDF, text, RTF, JPG, PNG) |
+| **Tools** | Screenshots of an area, a window or a whole screen, marked up first if you like (Quick markup, Ctrl+E): pen, highlighter, eraser, arrows, lines, boxes and ellipses you can move, resize, turn and fill, text, ten colours, three sizes, undo; then saved, saved where you say, or only copied. And converting documents and pictures (PDF, text, RTF, JPG, PNG) |
 | **File shelf** | Drop files on it now, drag them all out later |
 | **Search** | Apps, Windows settings and files by name (<kbd>Alt</kbd>+<kbd>Space</kbd>); much faster with [Everything](https://www.voidtools.com) |
 | **Clipboard, Apps, Wallpapers** | Your copies, your own apps and sites, and wallpapers |

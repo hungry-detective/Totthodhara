@@ -589,7 +589,7 @@ impl App {
             if whole {
                 capture::save(shot, self.tx.clone());
             } else {
-                self.picker = Some(Picker::open(shot, self.hwnd(), &self.dev, &self.text, self.cfg.current.active_theme())?);
+                self.picker = Some(Picker::open(shot, self.hwnd(), &self.dev, &self.text, self.cfg.current.active_theme(), self.cfg.current.screenshots.mark)?);
             }
             Ok(())
         });
@@ -603,8 +603,16 @@ impl App {
         let Some(p) = &mut self.picker else { return };
         let Some(end) = p.on_signal(s, lparam, &self.dev, &self.text, self.cfg.current.active_theme()) else { return };
         self.picker = None;
-        if let Picked::Part(shot) = end {
-            capture::save(shot, self.tx.clone());
+        let Picked::Part(shot, how) = end else { return };
+        match how {
+            picker::Keep::Save => capture::save(shot, self.tx.clone()),
+            picker::Keep::CopyOnly => capture::save_to(shot, capture::Place::Clipboard, self.tx.clone()),
+            // The picker has gone: the dialog is the only window asking.
+            picker::Keep::SaveAs => {
+                if let Some(path) = capture::ask_where(self.hwnd(), tr("Save the screenshot")) {
+                    capture::save_to(shot, capture::Place::File(path), self.tx.clone());
+                }
+            }
         }
     }
 
@@ -624,11 +632,21 @@ impl App {
                 }
             }
             News::Shot(Ok(s)) => {
-                use crate::clipboard::watch::{Payload, write};
-                let copied = self.cfg.current.screenshots.copy
-                    && write(self.hwnd(), Payload::Image { png: &s.png, dib: &s.dib }).inspect_err(|e| log::debug(&format!("screenshot copy failed: {e}"))).is_ok();
-                let detail = if copied { tr("Copied, and kept in the Tools tab") } else { tr("Kept in the Tools tab") };
-                self.note(tools::panel::GLYPH_SHOT, tr("Screenshot taken"), detail);
+                use crate::clipboard::watch::{Payload, write_new};
+                // Only for the clipboard, it goes there whatever the setting says.
+                let copy = self.cfg.current.screenshots.copy || s.file.is_none();
+                let copied = copy && write_new(self.hwnd(), Payload::Image { png: &s.png, dib: &s.dib }).inspect_err(|e| log::debug(&format!("screenshot copy failed: {e}"))).is_ok();
+                let in_folder = s.file.as_ref().is_some_and(|f| f.parent() == Some(capture::folder().as_path()));
+                let detail = match (s.file.is_some(), in_folder, copied) {
+                    (false, _, true) => tr("Ready to paste"),
+                    (false, _, false) => tr("It couldn't be copied"),
+                    (true, true, true) => tr("Copied, and kept in the Tools tab"),
+                    (true, true, false) => tr("Kept in the Tools tab"),
+                    (true, false, true) => tr("Copied, and saved where you chose"),
+                    (true, false, false) => tr("Saved where you chose"),
+                };
+                let title = if s.file.is_none() && copied { tr("Screenshot copied") } else { tr("Screenshot taken") };
+                self.note(tools::panel::GLYPH_SHOT, title, detail);
             }
             News::Shot(Err(e)) => {
                 log::debug(&format!("screenshot not kept: {e}"));
