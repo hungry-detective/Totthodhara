@@ -218,20 +218,50 @@ fn seg_style(on: bool) -> TextStyle {
     TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { ink() } else { faint(0xC8) }, align: Align::Center, ..TextStyle::default() }
 }
 
-fn segment_widths(p: &Painter, labels: &[&str]) -> Vec<f32> {
+fn segment_widths(p: &Painter, labels: &[&str], room: f32) -> Vec<f32> {
     // Measured in bold, so a segment doesn't change size when chosen.
-    labels.iter().map(|l| p.text_width(l, &seg_style(true)).ceil() + 2.0 * SEG_ROOM).collect()
+    labels.iter().map(|l| p.text_width(l, &seg_style(true)).ceil() + 2.0 * room).collect()
 }
 
 /// How wide `segments` draws these.
 pub fn segments_width(p: &Painter, labels: &[&str]) -> f32 {
-    segment_widths(p, labels).iter().sum::<f32>() + 2.0 * SEG_PAD
+    segment_widths(p, labels, SEG_ROOM).iter().sum::<f32>() + 2.0 * SEG_PAD
 }
 
 /// A segmented control from `x`, centred on `cy`, with `chosen` raised;
 /// returns where each segment is.
 pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>) -> Vec<RectF> {
-    let widths = segment_widths(p, labels);
+    segments_with(p, ptr, (x, cy), labels, chosen, SEG_ROOM)
+}
+
+/// Splits segments whose words are this wide over lines `w` wide, and how
+/// much room each has beside its words: on one line if it can be.
+pub fn segment_lines(words: &[f32], w: f32) -> (f32, Vec<std::ops::Range<usize>>) {
+    let width = |r: std::ops::Range<usize>, room: f32| words[r].iter().map(|w| w.ceil() + 2.0 * room).sum::<f32>() + 2.0 * SEG_PAD;
+    if let Some(room) = [SEG_ROOM, 11.0, 8.0].into_iter().find(|&room| width(0..words.len(), room) <= w) {
+        return (room, vec![0..words.len()]);
+    }
+    let mut lines = vec![0..0];
+    for i in 0..words.len() {
+        let line = lines.last_mut().expect("never empty");
+        if line.start == line.end || width(line.start..i + 1, SEG_ROOM) <= w {
+            line.end = i + 1;
+        } else {
+            lines.push(i..i + 1);
+        }
+    }
+    (SEG_ROOM, lines)
+}
+
+/// The words of a segment in its widest look (DIP).
+pub fn segment_words(label: &str) -> f32 {
+    let st = seg_style(true);
+    crate::ui::painter::line_width(label, st.size, st.weight)
+}
+
+/// `segments` with `room` beside each one's words; `at` is its left end and middle.
+pub fn segments_with(p: &mut Painter, ptr: &Pointer, (x, cy): (f32, f32), labels: &[&str], chosen: Option<usize>, room: f32) -> Vec<RectF> {
+    let widths = segment_widths(p, labels, room);
     let bg = RectF { x, y: cy - SEG_H / 2.0, w: widths.iter().sum::<f32>() + 2.0 * SEG_PAD, h: SEG_H };
     p.round_rect(bg, R_CONTROL, faint(0x0B));
     p.round_rect_stroke(bg, R_CONTROL, 1.0, faint(0x12));

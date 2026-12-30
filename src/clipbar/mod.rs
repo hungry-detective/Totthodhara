@@ -40,6 +40,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
 
+use crate::clipboard::panel::on_accent;
 use crate::clipboard::store::ClipKind;
 use crate::config::{CardsAlign, Rgba, ShelfBarCfg, Side, Theme};
 use crate::events::{WM_APP_SHELFBAR, WM_APP_SHELFBAR_APPBAR};
@@ -196,6 +197,9 @@ pub struct Ghost {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Hit {
     Card(u64),
+    /// Pastes the chosen cards, or lets go of them.
+    PasteAll,
+    ChooseNone,
     Prev,
     Next,
     Panel,
@@ -263,6 +267,29 @@ pub fn lay_out(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32], align
         (None, None)
     };
     Parts { left: l, right: r, strip: RectF { x: from, y, w: (to - from).max(0.0), h: chip_h }, prev, next, panel, settings }
+}
+
+/// Lays the bar out with a pill `pill` wide ("Paste all") by the cards: in the
+/// free room beside them, so that no card moves under the pointer while more
+/// are chosen. Only when there is none do the cards make room for it.
+pub fn lay_out_with(w: f32, h: f32, left: &[f32], right: &[f32], cards: &[f32], align: CardsAlign, pill: f32) -> (Parts, RectF) {
+    let plain = lay_out(w, h, left, right, cards, align);
+    let need = pill + SPACE;
+    if plain.prev.is_none() {
+        let s = plain.strip;
+        let from = plain.left.last().map_or(PAD, |l| l.x + l.w) + SPACE;
+        let to = plain.right.first().map_or(plain.panel.x, |r| r.x) - SPACE;
+        if s.x + s.w + need <= to {
+            return (plain, RectF { x: s.x + s.w + SPACE, w: pill, ..s });
+        }
+        if s.x - need >= from {
+            return (plain, RectF { x: s.x - need, w: pill, ..s });
+        }
+    }
+    let right: Vec<f32> = std::iter::once(pill).chain(right.iter().copied()).collect();
+    let mut parts = lay_out(w, h, left, &right, cards, align);
+    let at = parts.right.remove(0);
+    (parts, at)
 }
 
 /// All cards of these widths side by side (DIP).
@@ -424,6 +451,10 @@ pub struct ShelfBar {
     parts: Parts,
     hits: Vec<(RectF, Hit)>,
     pub scroll: f32,
+    /// Cards chosen with Shift, in that order, and where "Paste all" and
+    /// the way out are (DIP).
+    pub chosen: Vec<u64>,
+    paste: Option<(RectF, RectF)>,
     scene: Scene,
     hover: Option<Hit>,
     pub tracking: bool,
@@ -497,6 +528,8 @@ impl ShelfBar {
             parts: Parts::default(),
             hits: Vec::new(),
             scroll: 0.0,
+            chosen: Vec::new(),
+            paste: None,
             scene: Scene::default(),
             hover: None,
             tracking: false,
@@ -710,6 +743,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
     pub fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme, scene: Option<Scene>) {
         if let Some(sc) = scene {
             self.scene = sc;
+            self.chosen.retain(|id| self.scene.cards.iter().any(|c| c.id == *id));
         }
         let theme = &ink_for(theme, self.scene.transparent);
         // A closed line shows nothing but itself.
@@ -724,6 +758,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         }
         let (w, h) = self.size_dip();
         let sc = &self.scene;
+        let chosen = &self.chosen;
         let ghost = self.ghost;
         let align = self.align;
         let s = self.content_scale();
@@ -776,9 +811,15 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
             let right: Vec<f32> = rc.iter().map(|(_, c)| measure(p, *c)).collect();
             let label = TextStyle { size: CARD_TEXT, weight: 500, ..TextStyle::default() };
             let widths: Vec<f32> = sc.cards.iter().map(|c| card_width(c, p.text_width(&c.label, &label))).collect();
-            let parts = lay_out(w, h, &left, &right, &widths, align);
+            let (parts, pill) = if chosen.is_empty() {
+                (lay_out(w, h, &left, &right, &widths, align), None)
+            } else {
+                let (parts, at) = lay_out_with(w, h, &left, &right, &widths, align, paste_width(p, chosen.len(), h - 2.0 * EDGE));
+                (parts, Some(at))
+            };
             let scroll = was.clamp(0.0, max_scroll(&widths, parts.strip.w));
-            paint(p, &parts, sc, (&lc, &rc), &widths, scroll, theme, drop, lit);
+            paint(p, &parts, sc, (&lc, &rc), &widths, scroll, theme, drop, lit, chosen);
+            let paste = pill.filter(|_| drop.is_none()).map(|r| draw_paste(p, r, chosen.len(), theme));
             if let Some(g) = ghost {
                 let mut x = g.x - g.grab;
                 let y = parts.strip.y;
@@ -792,13 +833,13 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
                     x += cw + SPACE;
                 }
             }
-            laid = Some((parts, widths, scroll, (lc, rc)));
+            laid = Some((parts, widths, scroll, (lc, rc), paste));
         });
         if let Err(e) = res {
             log::debug(&format!("shelf bar draw failed: {e}"));
         }
-        if let Some((parts, widths, scroll, chips)) = laid {
-            (self.parts, self.widths, self.scroll, self.chips) = (parts, widths, scroll, chips);
+        if let Some((parts, widths, scroll, chips, paste)) = laid {
+            (self.parts, self.widths, self.scroll, self.chips, self.paste) = (parts, widths, scroll, chips, paste);
         }
         self.hits = self.hits_now();
         let _ = self.show_hover(self.hover, theme);
@@ -816,6 +857,10 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
             let x0 = r.x.max(strip.x);
             let x1 = (r.x + r.w).min(strip.x + strip.w);
             v.push((RectF { x: x0, w: x1 - x0, ..r }, Hit::Card(c.id)));
+        }
+        if let Some((all, none)) = self.paste {
+            v.push((all, Hit::PasteAll));
+            v.push((none, Hit::ChooseNone));
         }
         if let Some(p) = self.parts.prev {
             v.push((p, Hit::Prev));
@@ -901,7 +946,7 @@ pub fn floor(mon: RectI, taskbar: Option<RectI>) -> i32 {
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
         // The arrows are round, and so is their highlight.
         let radius = match (part, r) {
-            (Some(Hit::Prev | Hit::Next), Some(r)) => r.h / 2.0,
+            (Some(Hit::Prev | Hit::Next | Hit::PasteAll | Hit::ChooseNone), Some(r)) => r.h / 2.0,
             _ => CHIP_R * s,
         };
         if let Err(e) = self.visual.set_highlight(r, radius, c) {
@@ -1043,7 +1088,7 @@ fn draw_drop_pill(p: &mut Painter, r: RectF, t: f32, theme: &Theme) {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme, drop: Option<f32>, lit: Option<Group>) {
+fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &[(Group, Chip)]), widths: &[f32], scroll: f32, theme: &Theme, drop: Option<f32>, lit: Option<Group>, chosen: &[u64]) {
     for (r, (g, c)) in parts.left.iter().zip(chips.0).chain(parts.right.iter().zip(chips.1)) {
         // The pointer is on this group: each of its chips lights up.
         if lit == Some(*g) && !matches!(c, Chip::Gap(_)) {
@@ -1088,6 +1133,13 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &
             continue;
         }
         draw_card(p, r, i + 1, c, theme, sc.transparent);
+        if let Some(n) = chosen.iter().position(|id| *id == c.id) {
+            // A frame, and which one it is in place of the card's number.
+            p.round_rect_stroke(RectF { x: r.x + 1.0, y: r.y + 1.0, w: r.w - 2.0, h: r.h - 2.0 }, CHIP_R - 1.0, 2.0, theme.accent);
+            let dot = RectF { x: r.x + 6.0, y: r.y + (r.h - 18.0) / 2.0, w: 18.0, h: 18.0 };
+            p.round_rect(dot, 9.0, theme.accent);
+            p.text(&(n + 1).to_string(), dot, &TextStyle { size: 11.0, weight: 700, color: on_accent(theme.accent), align: Align::Center, ..TextStyle::default() });
+        }
     }
     p.pop_fade();
     // The arrows sit on a round button, so they read as something to click.
@@ -1100,6 +1152,28 @@ fn paint(p: &mut Painter, parts: &Parts, sc: &Scene, chips: (&[(Group, Chip)], &
     }
     p.icon(G_PANEL, parts.panel, 16.0, theme.text);
     p.icon(G_SETTINGS, parts.settings, 16.0, theme.text);
+}
+
+fn paste_words(n: usize) -> (String, TextStyle) {
+    (crate::i18n::trf("Paste all ({})", &[&n]), TextStyle { size: CARD_TEXT, weight: 700, align: Align::Center, ..TextStyle::default() })
+}
+
+/// How wide "Paste all" and its × are together, `h` high.
+fn paste_width(p: &Painter, n: usize, h: f32) -> f32 {
+    let (words, st) = paste_words(n);
+    p.text_width(&words, &st).ceil() + 28.0 + 4.0 + h
+}
+
+/// Draws them in `r`: where the two are.
+fn draw_paste(p: &mut Painter, r: RectF, n: usize, theme: &Theme) -> (RectF, RectF) {
+    let all = RectF { w: r.w - r.h - 4.0, ..r };
+    let none = RectF { x: r.x + r.w - r.h, w: r.h, ..r };
+    let (words, st) = paste_words(n);
+    p.round_rect(all, r.h / 2.0, theme.accent);
+    p.text(&words, all, &TextStyle { color: on_accent(theme.accent), ..st });
+    p.circle(none.x + none.w / 2.0, none.y + none.h / 2.0, none.h / 2.0, faint(theme.text, 0x1C));
+    p.icon('\u{E711}', none, 10.0, theme.text);
+    (all, none)
 }
 
 pub(crate) fn draw_card(p: &mut Painter, r: RectF, n: usize, c: &Card, theme: &Theme, outline: bool) {
@@ -1157,6 +1231,25 @@ mod tests {
         assert!(p.panel.x < p.settings.x && p.settings.x + p.settings.w <= 1000.0 - PAD + 0.01);
         assert!(p.strip.x > p.left[1].x + p.left[1].w && p.strip.x + p.strip.w < p.right[0].x);
         assert!(p.prev.is_none(), "two cards fit");
+    }
+
+    #[test]
+    fn paste_all_takes_free_room_before_any_card_moves() {
+        let cards = [100.0, 100.0];
+        for a in [CardsAlign::Left, CardsAlign::Center, CardsAlign::Right] {
+            let plain = lay_out(1000.0, 32.0, &[60.0], &[60.0], &cards, a);
+            let (p, pill) = lay_out_with(1000.0, 32.0, &[60.0], &[60.0], &cards, a, 140.0);
+            assert_eq!(p, plain, "nothing moves");
+            assert!(pill.x >= p.strip.x + p.strip.w || pill.x + pill.w <= p.strip.x);
+            assert!(pill.x >= p.left[0].x + p.left[0].w && pill.x + pill.w <= p.right[0].x);
+        }
+        // A full bar: the cards' strip ends sooner.
+        let many = [150.0; 20];
+        let plain = lay_out(900.0, 32.0, &[], &[60.0], &many, CardsAlign::Left);
+        let (p, pill) = lay_out_with(900.0, 32.0, &[], &[60.0], &many, CardsAlign::Left, 140.0);
+        assert_eq!((p.strip.x, p.right.len()), (plain.strip.x, 1));
+        let n = p.next.unwrap();
+        assert!(n.x + n.w <= pill.x && pill.x + pill.w <= p.right[0].x);
     }
 
     #[test]
@@ -1281,9 +1374,13 @@ mod tests {
             let left = [chip_w("100%"), chip_w("100%"), chip_w("PHX 5:52 PM")];
             let right = [chip_w("999.9 KB/s"), chip_w("999.9 KB/s")];
             let widths = vec![160.0; sc.cards.len()];
-            let parts = lay_out(w, h, &left, &right, &widths, CardsAlign::Left);
+            let chosen: Vec<u64> = std::env::var("NP_CHOSEN").map(|_| vec![4, 3, 6]).unwrap_or_default();
+            let (parts, at) = if chosen.is_empty() { (lay_out(w, h, &left, &right, &widths, CardsAlign::Left), None) } else { let (a, b) = lay_out_with(w, h, &left, &right, &widths, CardsAlign::Left, paste_width(p, 3, h - 2.0 * EDGE)); (a, Some(b)) };
             let drop = std::env::var("NP_DROP").ok().map(|_| 0.6);
-            paint(p, &parts, &sc, (&lc, &rc), &widths, if drop.is_some() { 0.0 } else { 200.0 }, &theme, drop, std::env::var("NP_LIT").ok().map(|_| Group::Net));
+            paint(p, &parts, &sc, (&lc, &rc), &widths, if drop.is_some() { 0.0 } else { 200.0 }, &theme, drop, std::env::var("NP_LIT").ok().map(|_| Group::Net), &chosen);
+            if let Some(r) = at {
+                draw_paste(p, r, chosen.len(), &theme);
+            }
         });
     }
 

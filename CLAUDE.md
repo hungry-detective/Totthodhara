@@ -1,7 +1,7 @@
 # Totthodhara: notes for coding agents and contributors
 
 A Dynamic-Island-style notch and a taskbar replacement ("the dock") for
-Windows 11. One Rust program of about 2 MB, no framework, no web view. The
+Windows 11. One Rust program of about 9 MB, no framework, no web view. The
 [README](README.md) says what it does for people; this file says how it works
 and what to watch out for. Keep it true: when you change something described
 here, change it here too.
@@ -45,6 +45,12 @@ frame. Content is drawn with Direct2D and DirectWrite through `Painter`
 (`src/ui/painter.rs`), in DIPs, only when something changed. While drawing,
 panels push `HitRegion`s; clicks are matched against those.
 
+**Clicks while closed.** The island's window is always as large as the open
+island, so closed it must let clicks through (`WS_EX_TRANSPARENT`).
+`App::follow_clicks` decides this anew at every cursor check: only a music
+button, or a notification that opens its app, takes a click. Switching it from
+anywhere else left an unseen area that swallowed clicks on Explorer below.
+
 **Panels.** Each tab implements `Panel` (`src/panels/mod.rs`): `draw`,
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the
@@ -81,9 +87,9 @@ comments and order stay.
 | `tools/picker.rs`, `tools/marks.rs` | the screenshot key, after Snipping Tool: a bar at the top (area, window or screen; Quick markup, `screenshots.mark`, Ctrl+E), then marking up from a bar under the part, which has handles of its own. Marks stay shapes (picked up, moved, resized, turned; undo keeps whole states) until Done, Save as or Copy only draws them into the pixels (`painter::offscreen`) |
 | `mouse/` | mouse tools on a thread of their own: Ctrl twice finds the pointer, click marks, crosshairs, Mouse Jump, wrapping at the edges, hiding it while typing (`data\pointer-hidden.txt` brings it back after a crash) |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
-| `preview/` | Space on a file in Explorer |
+| `preview/` | Space on a file in Explorer: pictures through WIC, SVG through `resvg` (`svg.rs`; files it names are never read, they could be on a network), a PDF's pages and web pages to scroll through (`pages.rs`: only those near the view are drawn, asked for by `PreviewWindow::missing`), videos and sounds that play (`gif.rs`: a GIF's frames made one by one when due, never kept; `Turn`, `kept` and `whole` in `window.rs`: zoom around the pointer, with a sharper picture asked for once enlarged, `missing`; `cost.rs`: what the last look took, read only while one is open and shown on the Settings page; `player.rs`: Windows' `MediaPlayer`, a visual over the window, asked every 150 ms and never touched from its own events), ZIP lists and the words of Office files (`packed.rs`), text, else Windows' thumbnail. See-through pictures get light or dark paper (`on_paper`). HTML is drawn by the PC's own Edge or Chrome, started headless for that one look and spoken to over a pipe (`web.rs`): offline unless `preview.online`, files on other computers refused, no browser: its code |
 | `taskbar/` | the dock |
-| `settings/` | the Settings window |
+| `settings/` | the Settings window. The island's pages (`ISLAND_PAGES`: Look, Behaviour, Tabs, Apps, Popups, Music, Calendar, Notifications) are one line of choices at their top (two when narrow) and stand in under Island in the sidebar; the preview there (`island_preview.rs`) keeps one scale and shows the setting being dragged or pointed at (`View::focus`). The real island follows a dragged size too (`AppEvent::Trial`, `App::on_trial`): nothing is written until the slider is let go. `Control::Reset` puts a page's own keys back to the defaults, and undoes it. `Row::beside` puts two sliders on one line. The sidebar never scrolls: its lines move together in a lower window (`nav_step`) |
 | `setup/`, `update/` | installing, package identity, removing; updates |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
@@ -132,6 +138,12 @@ The clipboard window stands in for the bar once opened (`board_mode` in
 window back, and the window's grid button brings the bar back. Shift pressed
 twice opens or closes it (`clipbar/shifts.rs`, a hook on its own thread).
 Clicking a copy pastes it and leaves it where it is in the list.
+
+Shift and a click choose several copies (`ClipPanel::chosen`, the smart shelf's
+`Smart::chosen`, the bar's `ShelfBar::chosen`; there "Paste all" takes free room
+beside the cards, `lay_out_with`, so no card moves under the pointer). It pastes them one after another on a thread (`clipboard/together.rs`), as
+the clipboard holds one thing at a time. `shifts::held_to_choose` keeps that
+Shift from counting as a tap.
 
 A drag over the bar itself doesn't open the drop zone window: a pill grows
 among the cards (`drop_since`, `TIMER_DROP`, frames only while dragging) and
@@ -230,6 +242,16 @@ gives it to the exe in its folder.
   Microsoft.Windows.SDK.BuildTools, unpacked into `.tmp\sdkbt`.
 - A notification shows on the island as one line at the music pill's size
   (`SizeClass::Banner`): its app's icon, then "title: message".
+- A click on a notification does what Windows' own banner does
+  (`notifications/open.rs`): the listener doesn't give the toast's `launch`
+  words, so they are read from Windows' `wpndatabase.db` (read-only) and given
+  to the app's registered activator (package manifest, registry or Start menu
+  shortcut). That opens the right chat, or the right browser profile. Only
+  when that can't be done is the app just started. Apps like Electron ones
+  that listen only in their own process say nothing there: they just open.
+  Pressing such a notification in Windows' own centre was tried: nothing
+  reaches the app from there, not even by the mouse. Claude's app is the
+  exception: its group names the session, and `claude://` opens it.
 - The certificate's key was destroyed after signing (`make-package.ps1`), so
   trusting it can't be abused. A new package therefore means a new certificate
   and one more administrator question for everybody. Avoid changing
@@ -386,6 +408,9 @@ When trying things in the running app on somebody's PC:
 - Names in a program's version resource may come with a wrong length; they end at
   the first zero (`first_string` in `taskmgr/sys.rs`).
 - `WM_CLOSE` to the app's windows is not "quit". `WM_APP_QUIT` is.
+- At the end of `main::run` the process ends itself (`TerminateProcess`), after
+  `App` was dropped: letting go of Direct2D while unloading crashed, and
+  Windows' report of that kept the exe busy for half a minute.
 - A running exe can be renamed but not deleted. Updating relies on that;
   `totthodhara.old` is removed at the next start.
 - The text painter centres vertically in its rectangle. Give text only the

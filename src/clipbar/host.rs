@@ -576,7 +576,7 @@ impl App {
     /// has left, unless something on it is still pressed or dragged.
     pub(super) fn watch_slim(&mut self) {
         let (x, y) = cursor();
-        let busy = self.shelf.press.is_some() || self.shelf.drag.is_some() || self.shelf.bar.as_ref().is_some_and(|b| b.drop_since.is_some());
+        let busy = self.shelf.press.is_some() || self.shelf.drag.is_some() || self.shelf.bar.as_ref().is_some_and(|b| b.drop_since.is_some() || !b.chosen.is_empty());
         let Some(b) = &mut self.shelf.bar else {
             unsafe {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_SLIM);
@@ -753,7 +753,7 @@ impl App {
     pub(super) fn on_smart_message(&mut self, wp: WPARAM, lp: LPARAM) -> LRESULT {
         let msg = (wp.0 & 0xFFFF) as u32;
         let Some(s) = &mut self.shelf.smart else { return LRESULT(0) };
-        let (_, y) = s.dip(lp);
+        let (x, y) = s.dip(lp);
         let row = crate::clipbar::smart::row_at(y, s.cards.len());
         match msg {
             WM_MOUSEMOVE => {
@@ -802,6 +802,26 @@ impl App {
             }
             WM_LBUTTONUP => {
                 let id = row.and_then(|i| s.cards.get(i)).map(|c| c.id);
+                let (all, none) = s.bar.map_or((false, false), |(a, n)| (a.contains(x, y), n.contains(x, y)));
+                if all {
+                    let chosen = std::mem::take(&mut s.chosen);
+                    self.close_smart();
+                    self.clip_action(ClipAction::PasteAll(chosen));
+                    return LRESULT(0);
+                }
+                // Shift and a click choose; the list stays for more.
+                let choosing = id.filter(|_| crate::clipbar::shifts::held_to_choose());
+                if none || choosing.is_some() || (id.is_none() && !s.chosen.is_empty()) {
+                    match choosing {
+                        Some(id) => crate::clipboard::panel::choose(&mut s.chosen, id),
+                        None if none => s.chosen.clear(),
+                        None => return LRESULT(0),
+                    }
+                    let theme = self.cfg.current.active_theme().clone();
+                    s.draw(&self.dev, &self.text, &theme);
+                    self.shelf.pinned = true;
+                    return LRESULT(0);
+                }
                 self.close_smart();
                 if let Some(id) = id {
                     // Pasted where the words go, whatever the click setting.
@@ -1226,7 +1246,7 @@ impl App {
                 b.press = None;
                 let Some(hit) = crate::ui::hit::hit_test(&b.hits, x, y).cloned() else { return LRESULT(0) };
                 // Pasting goes to the app worked in, not to this window.
-                if matches!(hit.action, Action::Clip(ClipAction::Copy(_)))
+                if matches!(hit.action, Action::Clip(ClipAction::Copy(_) | ClipAction::PasteAll(_)))
                     && let Some(h) = b.before.take()
                 {
                     unsafe {
@@ -1360,7 +1380,26 @@ impl App {
             WM_LBUTTONUP => {
                 let pressed = self.shelf.press.take();
                 match hit {
+                    // Shift: more than one, pasted together.
+                    Some(Hit::Card(id)) if pressed.is_some_and(|p| p.2 == id) && crate::clipbar::shifts::held_to_choose() => {
+                        self.hide_shelf_peek();
+                        if let Some(b) = &mut self.shelf.bar {
+                            crate::clipboard::panel::choose(&mut b.chosen, id);
+                        }
+                        self.redraw_shelf_bar();
+                    }
+                    Some(Hit::PasteAll | Hit::ChooseNone) => {
+                        let ids = self.shelf.bar.as_mut().map(|b| std::mem::take(&mut b.chosen)).unwrap_or_default();
+                        if hit == Some(Hit::PasteAll) {
+                            self.clip_action(ClipAction::PasteAll(ids));
+                        } else {
+                            self.redraw_shelf_bar();
+                        }
+                    }
                     Some(Hit::Card(id)) if pressed.is_some_and(|p| p.2 == id) => {
+                        if let Some(b) = &mut self.shelf.bar {
+                            b.chosen.clear();
+                        }
                         let ctrl = unsafe { GetKeyState(VK_CONTROL.0 as i32) } < 0;
                         self.clip_action(if ctrl { ClipAction::Delete(id) } else { ClipAction::Copy(id) });
                     }

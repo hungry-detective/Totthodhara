@@ -29,7 +29,7 @@ pub enum PopupKind {
     /// `aumid`: the app it came from, opened by a click (empty: unknown).
     /// `text`: its title and message; `pieces` the same two lines at a
     /// time, shown one after another. `ms`: how long it shows in all.
-    Notification { app: String, text: String, aumid: String, pieces: Vec<Piece>, ms: u64 },
+    Notification { id: u32, app: String, text: String, aumid: String, pieces: Vec<Piece>, ms: u64 },
     /// Something the Tools tab has done (or couldn't do).
     Note { glyph: char, title: String, detail: String },
 }
@@ -291,7 +291,7 @@ pub fn piece_at(pieces: &[Piece], elapsed: u64) -> (usize, Option<u64>) {
 }
 
 /// A notification for the island, two lines at a time.
-pub fn notification(app: String, text: &str, aumid: String, cfg: &crate::config::Config) -> PopupKind {
+pub fn notification(id: u32, app: String, text: &str, aumid: String, cfg: &crate::config::Config) -> PopupKind {
     let shoulders = 2.0 * crate::layout::shoulder_dip(&cfg.island, SizeClass::Banner(0, 1));
     let most_text = crate::layout::banner_w_most(&cfg.island) - shoulders - BANNER_CHROME - BANNER_COUNT_W;
     let width = |s: &str| crate::ui::painter::line_width(s, BANNER_TEXT, BANNER_WEIGHT);
@@ -301,7 +301,7 @@ pub fn notification(app: String, text: &str, aumid: String, cfg: &crate::config:
         p.w = p.w.saturating_add(shoulders.ceil() as u16);
     }
     let ms = pieces.iter().map(|p| p.ms).sum();
-    PopupKind::Notification { app, text: text.to_string(), aumid, pieces, ms }
+    PopupKind::Notification { id, app, text: text.to_string(), aumid, pieces, ms }
 }
 
 /// For a showing notification, how long until its next sentence (ms).
@@ -493,7 +493,7 @@ mod tests {
         let cfg = crate::config::Config::default();
         let long = "Ana: The train is late. See you at the station around six instead, and bring the blue umbrella from the hall because it will rain all evening. The bus is full too, so maybe take a taxi if you can find one near the square. Ok?";
         for (name, text, at) in [("banner", "Ana: running late", 0), ("banner-long-1", long, 0), ("banner-long-2", long, 3000)] {
-            let k = notification("Chat".into(), text, String::new(), &cfg);
+            let k = notification(1, "Chat".into(), text, String::new(), &cfg);
             let (w, h) = crate::layout::island_size_dip(&cfg.island, k.size_at(at));
             crate::ui::painter::shot::take(name, w as u32, h as u32, |p| {
                 p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, cfg.island.radius_collapsed, Rgba(0x10, 0x10, 0x12, 0xFF));
@@ -532,7 +532,7 @@ mod tests {
     #[test]
     fn a_notification_is_as_wide_and_high_as_its_words() {
         let pc = |w, lines, ms| Piece { text: "t".into(), w, lines, ms };
-        let k = PopupKind::Notification { app: "A".into(), text: "t".into(), aumid: String::new(), pieces: vec![pc(300, 2, 2000), pc(500, 1, 3000)], ms: 5000 };
+        let k = PopupKind::Notification { id: 1, app: "A".into(), text: "t".into(), aumid: String::new(), pieces: vec![pc(300, 2, 2000), pc(500, 1, 3000)], ms: 5000 };
         assert_eq!(k.duration(1500), 5000);
         assert_eq!(k.size_at(100), SizeClass::Banner(300, 2));
         assert_eq!(k.size_at(2100), SizeClass::Banner(500, 1));

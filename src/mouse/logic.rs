@@ -18,6 +18,12 @@ pub struct Taps {
 pub const TAP_GAP: u64 = 450;
 
 impl Taps {
+    /// The key now down was held for something else: no tap.
+    pub fn spoil(&mut self) {
+        self.alone = false;
+        self.first = None;
+    }
+
     /// A key went down or up; true on the second tap.
     pub fn key(&mut self, ctrl: bool, down: bool, now: u64) -> bool {
         if !ctrl {

@@ -9,6 +9,8 @@
 +{} more	+{} 项
 0 min	0 分钟
 1 event	1 个日程
+1 file	1 个文件
+1 page	1 页
 7 days	7 天
 A longer message is cut after these	更长的消息会在此后截断
 A note before events	日程前提醒
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	指向前只是一条细线，就像灵动岛；窗口可延伸到任务栏
 A video or picture behind the desktop icons	桌面图标后面的视频或图片
 A video's sound	视频的声音
+About & updates	关于和更新
 About this PC	系统信息
 Above Windows' taskbar; maximised windows stop at it	位于 Windows 任务栏上方；最大化窗口止于此处
 Accessibility	辅助功能
@@ -48,9 +51,10 @@ Arrow	箭头
 As wide as the closed island	与收起的灵动岛同宽
 Auto	自动
 Automatic	自动
+Back to the defaults	恢复默认值
 Background	背景
 Before it hides when still	静止多久后隐藏
-Black	黑色
+Behaviour	行为
 Bluetooth	蓝牙
 Bluetooth and devices	蓝牙和其他设备
 Bluetooth devices	蓝牙设备
@@ -110,6 +114,7 @@ Closed corners	收起时圆角
 Closed height	收起时高度
 Closed line sits	收起的线条位置
 Closed width	收起时宽度
+Closed: {} × {}	收起：{} × {}
 Closing…	正在关闭…
 Cloudy	阴
 Color filters	颜色滤镜
@@ -138,6 +143,7 @@ Couldn't be opened	无法打开
 Couldn't keep a copy of your own wallpaper, so nothing was changed	无法保留你自己的壁纸副本，因此未做任何更改
 Couldn't save the picture	无法保存图片
 Couldn't save the picture: {}	无法保存图片：{}
+Counted while a preview is open; closed, it only waits for Space	仅在预览打开时统计；关闭后只等待空格键
 Crosshairs	十字准线
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	磁盘
 Daily	每日
-Data & about	数据和关于
+Dark	深色
 Data folder	数据文件夹
 Data usage	数据使用量
 Date and time	日期和时间
@@ -165,6 +171,7 @@ Drag all	全部拖动
 Drag files, pictures or text over the bar and a place to drop them opens in it	将文件、图片或文字拖到横栏上，栏内会出现放置的位置
 Drag it out	拖出来
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖动选择区域，或单击窗口  ·  Enter 截取全部  ·  Esc
+Drawing the page…	正在绘制页面…
 Drive {}	驱动器 {}
 Drives	驱动器
 Drizzle	毛毛雨
@@ -176,6 +183,7 @@ Drop shelf	投放架
 Drop zone while dragging	拖动时显示放置区
 Duplicate	复制
 Dynamic Island and dock	灵动岛和程序坞
+Edge drew the page with {} and is gone again	Edge 用 {} 绘制了页面，现已退出
 Ellipse	椭圆
 Empty pill	空胶囊
 End	结束
@@ -184,9 +192,11 @@ Energy saver	节能模式
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter 打开  ·  Ctrl+Enter 显示所在文件夹  ·  Esc 关闭
 Eraser	橡皮擦
 Events from the calendars you use	来自你所用日历的日程
+Everything on this page as it first was	此页的所有设置恢复原样
 Exit	退出
 Extend	扩展
 Fetched from LRCLIB using only the song title and artist	仅凭歌曲名和歌手从 LRCLIB 获取
+File preview	文件预览
 File shelf	文件架
 Files	文件
 Files from Everything	从 Everything 获取文件
@@ -210,6 +220,7 @@ Folders	文件夹
 Follow mouse	跟随鼠标
 Fonts	字体
 For the weather in the Widgets tab	用于“小组件”标签页中的天气
+For their pictures and fonts on the internet; off keeps them on this PC	用于加载网上的图片和字体；关闭则只留在本机
 Force end	强制结束
 Forest	森林
 Forgets everything opened from Search	清除从搜索中打开的所有记录
@@ -233,11 +244,14 @@ Ghibli	吉卜力
 GitHub couldn't be asked	无法连接 GitHub
 Glass	玻璃
 Google Calendar, Outlook or Todoist, by their secret link	通过私密链接添加 Google 日历、Outlook 或 Todoist
+Graphics	显卡
 Graphite	石墨
+HTML files drawn by Edge, out of sight; off shows their code	由 Edge 在后台绘制 HTML 文件；关闭则显示代码
 Hanging	贴边
 Hanging joins the top edge like a laptop notch	贴边时会像笔记本电脑的刘海一样连接顶部边缘
 Heavy rain	大雨
 Height	高度
+Hidden	已隐藏
 Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再次复制。
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
 Hide clocks	隐藏时钟
@@ -308,6 +322,7 @@ Live wallpaper	动态壁纸
 Loading controls…	正在加载控件…
 Location	位置
 Lock screen	锁屏界面
+Look	外观
 Look for updates	自动检查更新
 Looking for apps on this PC…	正在查找此电脑上的应用…
 Looking outside…	正在获取天气…
@@ -324,6 +339,7 @@ Mark up screenshots	标注截图
 Maximised and snapped windows stop below it	最大化和贴靠的窗口停在它下方
 Measuring…	正在测量…
 Memory	内存
+Memory, at most	内存（最高）
 Microphone	麦克风
 Microphone in use	麦克风正在使用
 Microphone is muted	麦克风已静音
@@ -340,6 +356,7 @@ More accessibility settings	更多辅助功能设置
 More apps	更多应用
 More display settings	更多显示设置
 More files	更多文件
+More themes	更多主题
 More ways to keep it	更多保存方式
 Mostly clear	大部晴朗
 Mouse	鼠标
@@ -405,11 +422,13 @@ Not supported on this Windows build	此 Windows 版本不支持
 Not there now	已不在原处
 Notes	笔记
 Nothing came out of that file	该文件未生成任何内容
+Nothing changed	没有改动
 Nothing copied yet	尚未复制任何内容
 Nothing counted here yet	这里尚未统计任何内容
 Nothing on this day	这一天没有日程
 Nothing playing	未在播放
 Nothing to do	没有待办
+Nothing yet: press Space on a file	暂无：请在文件上按空格键
 Notification access is off	通知访问权限已关闭
 Notifications	通知
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	通知未设置：{}。你可以稍后在“通知”标签页中设置。
@@ -445,8 +464,10 @@ Open corners	展开时圆角
 Open data folder	打开数据文件夹
 Open height	展开时高度
 Open network	开放网络
+Open now for {} s	正在打开，已 {} 秒
 Open width	展开时宽度
 Open {}	打开 {}
+Open: {} × {}	展开：{} × {}
 Opens Search from any app	在任何应用中打开搜索
 Or drag it from one to the other	或在两处之间拖动
 Otherwise they are copied; the shelf itself never moves or deletes anything	否则会复制；架子本身从不移动或删除任何东西
@@ -455,6 +476,7 @@ Over maximised windows	窗口最大化时
 PC screen only	仅电脑屏幕
 Paired	已配对
 Partly cloudy	多云
+Paste all ({})	全部粘贴 ({})
 Paste link	粘贴链接
 Paste on click	单击即粘贴
 Pause behind full windows	被窗口占满时暂停
@@ -484,6 +506,7 @@ Preview files with Space	按空格键预览文件
 Previous, play or pause, and next while music plays	播放音乐时显示上一首、播放/暂停和下一首
 Printers and scanners	打印机和扫描仪
 Privacy and security	隐私和安全性
+Processor	处理器
 Processor and memory	处理器和内存
 Processor and memory show on	处理器和内存显示在
 Programs	程序
@@ -508,6 +531,7 @@ Remove Totthodhara	卸载 Totthodhara
 Remove Totthodhara from this PC?	要从此电脑卸载 Totthodhara 吗？
 Remove duplicate lines	删除重复行
 Removing. Windows may ask for your permission…	正在卸载。Windows 可能会请求你的许可…
+Reset	重置
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	将指针停在屏幕顶部的灵动岛上即可打开。它会随 Windows 启动；此项及其他所有选项都在其设置中。
 Restart	重启
 Right	右
@@ -560,6 +584,7 @@ Showers	阵雨
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side of the screen	屏幕的一侧
 Sign-in options	登录选项
+Sizes, corners and shape as they first were; the theme stays	大小、圆角和形状恢复原样；主题不变
 Smart shelf	智能架
 Snow	雪
 Solid when closed	收起时不透明
@@ -569,6 +594,7 @@ Sort lines	排序行
 Sound	声音
 Sound output	声音输出
 Space	太空
+Space on a file in Explorer shows what is in it	在资源管理器中对文件按空格键即可查看内容
 Sparkle	闪光
 Speakers	扬声器
 Start	开始
@@ -591,7 +617,6 @@ Task Manager	任务管理器
 Task Manager order	任务管理器排序
 Task Manager rows	任务管理器行数
 Taskbar settings	任务栏设置
-Tasks	任务
 Temperature	温度
 Text	文本
 Text size	文本大小
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	任务栏上�
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
 The copied items always have one	复制的项目始终有
+The last look, {} s	上次预览，{} 秒
 The last ones show here	最近的项目会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
 The newest copies; the clipboard window has them all	最新的复制内容；剪贴板窗口里有全部
-The notch at the top: its look, size and behaviour	顶部刘海：外观、大小和行为
+The notch at the top: its colours, shape and size	顶部的灵动岛：颜色、形状和大小
 The one playing	正在播放的那个
 The picture service didn't answer	图片服务无响应
 The shelf is full	文件架已满
@@ -627,6 +653,7 @@ The update could not be unpacked	无法解压更新
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
 The update has no Totthodhara in it	更新中没有 Totthodhara
 The update is being fetched again	正在重新下载更新
+The version, updates, and where things are kept	版本、更新和数据存放位置
 The weather service didn't answer	天气服务无响应
 The window couldn't be opened.	无法打开窗口。
 Their copies stay out of the history	它们的复制内容不进入历史记录
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara 仍在使用中：{}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara 仍在运行，无法关闭：{}
 Totthodhara isn't in that folder any more	Totthodhara 已不在该文件夹中
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara 需要 Windows 10 版本 2004 或更高版本。
-Totthodhara on GitHub	GitHub 上的 Totthodhara
 Touchpad	触摸板
 Town or city	城镇或城市
 Transform and paste	转换并粘贴
@@ -725,9 +751,12 @@ Wallpaper	壁纸
 Wallpapers	壁纸
 Waves	波纹
 Weather	天气
+Web pages as they look	按实际外观显示网页
+Web pages may go online	允许网页联网
 Website	网站
 What a marked click looks like	标记点击的样子
 What drops down from the island	从灵动岛下拉显示的内容
+What it uses	占用情况
 What the closed island shows	灵动岛收起时显示的内容
 What you copy, kept for later	保留你复制的内容，供以后使用
 What you opened shows while nothing is typed; off keeps none	未输入时显示打开过的内容；关闭后不保留任何记录
@@ -735,8 +764,8 @@ Whatever you start shows up here	你启动的任何程序都会显示在这里
 When nothing is playing	未播放时
 When several apps have music, the island shows this one	多个应用都有音乐时，岛显示这一个
 When still	静止时
+When the island opens and hides, and what it shows while closed	灵动岛何时展开和隐藏，以及收起时显示什么
 Where Totthodhara goes	Totthodhara 的安装位置
-Where things are kept, and the version	数据存放位置和版本
 Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
 While a fullscreen or maximised window covers it	全屏或最大化窗口遮住时
@@ -756,6 +785,7 @@ Windows Update	Windows 更新
 Windows asks for your permission once	Windows 会请求一次你的许可
 Windows asks once; Totthodhara then restarts	Windows 会询问一次，随后 Totthodhara 将重启
 Windows behind don't show through; music colours still do	后方窗口不会透出；音乐颜色仍会显示
+Windows can't play this file here; it may open in another app	Windows 无法在此播放该文件；也许可以用其他应用打开
 Windows can't read that picture	Windows 无法读取该图片
 Windows couldn't join {}	Windows 无法连接到 {}
 Windows couldn't list Wi-Fi networks	Windows 无法列出 WLAN 网络
@@ -806,6 +836,7 @@ under 1 min	不到 1 分钟
 {} documents	{} 个文档
 {} done	已完成 {} 项
 {} events	{} 个日程
+{} files	{} 个文件
 {} files saved	已保存 {} 个文件
 {} free	可用 {}
 {} h	{} 小时
@@ -818,6 +849,7 @@ under 1 min	不到 1 分钟
 {} min	{} 分钟
 {} more, scroll here	还有 {} 项，在此滚动
 {} on the shelf	文件架上有 {} 项
+{} pages	{} 页
 {} pictures	{} 张图片
 {} presentations	{} 个演示文稿
 {} sound files	{} 个音频文件

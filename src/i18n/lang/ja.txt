@@ -9,6 +9,8 @@
 +{} more	+{} 件
 0 min	0 分
 1 event	1 件の予定
+1 file	1 個のファイル
+1 page	1 ページ
 7 days	7 日間
 A longer message is cut after these	これより長いメッセージは省略されます
 A note before events	予定の前に通知
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	アイランドのように、ポイントするまで細い線。ウィンドウはタスクバーまで届きます
 A video or picture behind the desktop icons	デスクトップのアイコンの後ろに動画か画像
 A video's sound	動画の音
+About & updates	情報と更新
 About this PC	バージョン情報
 Above Windows' taskbar; maximised windows stop at it	Windows のタスクバーの上。最大化したウィンドウはここまで
 Accessibility	アクセシビリティ
@@ -48,9 +51,10 @@ Arrow	矢印
 As wide as the closed island	閉じたアイランドと同じ幅
 Auto	自動
 Automatic	自動
+Back to the defaults	既定値に戻す
 Background	背景
 Before it hides when still	止まってから隠れるまで
-Black	ブラック
+Behaviour	動作
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth とデバイス
 Bluetooth devices	Bluetooth デバイス
@@ -110,6 +114,7 @@ Closed corners	閉じたときの角
 Closed height	閉じたときの高さ
 Closed line sits	閉じた線の位置
 Closed width	閉じたときの幅
+Closed: {} × {}	閉じた状態: {} × {}
 Closing…	閉じています…
 Cloudy	くもり
 Color filters	カラー フィルター
@@ -138,6 +143,7 @@ Couldn't be opened	開けませんでした
 Couldn't keep a copy of your own wallpaper, so nothing was changed	元の壁紙のコピーを保存できなかったため、何も変更していません
 Couldn't save the picture	画像を保存できませんでした
 Couldn't save the picture: {}	画像を保存できませんでした：{}
+Counted while a preview is open; closed, it only waits for Space	プレビューを開いている間に計測します。閉じている間は Space を待つだけです
 Crosshairs	十字線
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ディスク
 Daily	毎日
-Data & about	データと情報
+Dark	ダーク
 Data folder	データ フォルダー
 Data usage	データ使用状況
 Date and time	日付と時刻
@@ -165,6 +171,7 @@ Drag all	すべてドラッグ
 Drag files, pictures or text over the bar and a place to drop them opens in it	ファイル、画像、テキストをバーの上にドラッグすると、その中にドロップする場所が開きます
 Drag it out	ドラッグして取り出す
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	範囲をドラッグするか、ウィンドウをクリック  ·  Enter で全体  ·  Esc
+Drawing the page…	ページを描画中…
 Drive {}	ドライブ {}
 Drives	ドライブ
 Drizzle	霧雨
@@ -176,6 +183,7 @@ Drop shelf	ドロップシェルフ
 Drop zone while dragging	ドラッグ中のドロップ場所
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
+Edge drew the page with {} and is gone again	Edge が {} でページを描画し、すでに終了しました
 Ellipse	楕円
 Empty pill	空のピル
 End	終了
@@ -184,9 +192,11 @@ Energy saver	省エネ機能
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·  Ctrl+Enter でフォルダーを表示  ·  Esc で閉じる
 Eraser	消しゴム
 Events from the calendars you use	使っているカレンダーの予定
+Everything on this page as it first was	このページのすべてを最初の状態に
 Exit	終了
 Extend	拡張
 Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
+File preview	ファイルのプレビュー
 File shelf	ファイル シェルフ
 Files	ファイル
 Files from Everything	Everything からファイルを
@@ -210,6 +220,7 @@ Folders	フォルダー
 Follow mouse	マウスに追従
 Fonts	フォント
 For the weather in the Widgets tab	ウィジェット タブの天気用
+For their pictures and fonts on the internet; off keeps them on this PC	ネット上の画像やフォントのため。オフならこの PC 内だけで表示
 Force end	強制終了
 Forest	フォレスト
 Forgets everything opened from Search	検索から開いたものをすべて消去します
@@ -233,11 +244,14 @@ Ghibli	ジブリ
 GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Google Calendar, Outlook or Todoist, by their secret link	Google カレンダー、Outlook、Todoist を非公開リンクで追加
+Graphics	グラフィックス
 Graphite	グラファイト
+HTML files drawn by Edge, out of sight; off shows their code	HTML ファイルを Edge が裏で描画します。オフならコードを表示
 Hanging	吊り下げ
 Hanging joins the top edge like a laptop notch	吊り下げはノート PC のノッチのように上端につながります
 Heavy rain	大雨
 Height	高さ
+Hidden	非表示
 Hidden (password). Click to copy it again.	非表示（パスワード）。クリックすると再度コピーします。
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide clocks	時計を隠す
@@ -308,6 +322,7 @@ Live wallpaper	ライブ壁紙
 Loading controls…	コントロールを読み込み中…
 Location	位置情報
 Lock screen	ロック画面
+Look	外観
 Look for updates	更新を自動確認
 Looking for apps on this PC…	この PC のアプリを探しています…
 Looking outside…	天気を取得中…
@@ -324,6 +339,7 @@ Mark up screenshots	スクリーンショットに書き込む
 Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
 Measuring…	測定中…
 Memory	メモリ
+Memory, at most	メモリ (最大)
 Microphone	マイク
 Microphone in use	マイク使用中
 Microphone is muted	マイクはミュート中
@@ -340,6 +356,7 @@ More accessibility settings	その他のアクセシビリティ設定
 More apps	その他のアプリ
 More display settings	その他のディスプレイ設定
 More files	その他のファイル
+More themes	その他のテーマ
 More ways to keep it	ほかの保存方法
 Mostly clear	おおむね晴れ
 Mouse	マウス
@@ -405,11 +422,13 @@ Not supported on this Windows build	この Windows ビルドではサポート�
 Not there now	元の場所にありません
 Notes	メモ
 Nothing came out of that file	そのファイルからは何も出力されませんでした
+Nothing changed	変更なし
 Nothing copied yet	まだ何もコピーしていません
 Nothing counted here yet	まだ何も記録されていません
 Nothing on this day	この日の予定はありません
 Nothing playing	再生していません
 Nothing to do	やることはありません
+Nothing yet: press Space on a file	まだありません。ファイルで Space を押してください
 Notification access is off	通知へのアクセスはオフです
 Notifications	通知
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	通知は設定されていません：{}。後で通知タブから設定できます。
@@ -445,8 +464,10 @@ Open corners	開いたときの角
 Open data folder	データ フォルダーを開く
 Open height	開いたときの高さ
 Open network	オープン ネットワーク
+Open now for {} s	表示中 ({} 秒)
 Open width	開いたときの幅
 Open {}	{} を開く
+Open: {} × {}	開いた状態: {} × {}
 Opens Search from any app	どのアプリからでも検索を開きます
 Or drag it from one to the other	またはドラッグで移動
 Otherwise they are copied; the shelf itself never moves or deletes anything	それ以外はコピー。棚自体は何も移動・削除しません
@@ -455,6 +476,7 @@ Over maximised windows	ウィンドウ最大化時
 PC screen only	PC 画面のみ
 Paired	ペアリング済み
 Partly cloudy	晴れ時々くもり
+Paste all ({})	すべて貼り付け ({})
 Paste link	リンクを貼り付け
 Paste on click	クリックで貼り付け
 Pause behind full windows	全画面ウィンドウの後ろでは一時停止
@@ -484,6 +506,7 @@ Preview files with Space	Space でファイルをプレビュー
 Previous, play or pause, and next while music plays	音楽再生中は前へ・再生/一時停止・次へ
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
+Processor	プロセッサ
 Processor and memory	プロセッサとメモリ
 Processor and memory show on	プロセッサとメモリの表示先
 Programs	プログラム
@@ -508,6 +531,7 @@ Remove Totthodhara	Totthodhara を削除
 Remove Totthodhara from this PC?	この PC から Totthodhara を削除しますか？
 Remove duplicate lines	重複行を削除
 Removing. Windows may ask for your permission…	削除しています。Windows から許可を求められる場合があります…
+Reset	リセット
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
 Right	右
@@ -560,6 +584,7 @@ Showers	にわか雨
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side of the screen	画面の側
 Sign-in options	サインイン オプション
+Sizes, corners and shape as they first were; the theme stays	サイズ、角、形を最初の状態に。テーマはそのまま
 Smart shelf	スマートシェルフ
 Snow	雪
 Solid when closed	閉じたときは不透明
@@ -569,6 +594,7 @@ Sort lines	行を並べ替え
 Sound	サウンド
 Sound output	サウンド出力
 Space	宇宙
+Space on a file in Explorer shows what is in it	エクスプローラーのファイルで Space を押すと中身を表示
 Sparkle	きらめき
 Speakers	スピーカー
 Start	スタート
@@ -591,7 +617,6 @@ Task Manager	タスク マネージャー
 Task Manager order	タスク マネージャーの並び順
 Task Manager rows	タスク マネージャーの行数
 Taskbar settings	タスクバーの設定
-Tasks	タスク
 Temperature	温度
 Text	テキスト
 Text size	テキストのサイズ
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	タスクバ�
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
 The copied items always have one	コピーした項目には常にあります
+The last look, {} s	前回の表示 ({} 秒)
 The last ones show here	最近の項目がここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The newest copies; the clipboard window has them all	最新のコピー。クリップボードの窓にすべてあります
-The notch at the top: its look, size and behaviour	上部のノッチ：見た目、サイズ、動作
+The notch at the top: its colours, shape and size	上部のアイランド: 色、形、サイズ
 The one playing	再生中のもの
 The picture service didn't answer	画像サービスから応答がありません
 The shelf is full	シェルフがいっぱいです
@@ -627,6 +653,7 @@ The update could not be unpacked	更新を展開できませんでした
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 The update has no Totthodhara in it	更新に Totthodhara が含まれていません
 The update is being fetched again	更新を再取得しています
+The version, updates, and where things are kept	バージョン、更新、データの保存場所
 The weather service didn't answer	天気サービスから応答がありません
 The window couldn't be opened.	ウィンドウを開けませんでした。
 Their copies stay out of the history	そのコピーは履歴に残りません
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara はまだ使用中です：{}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara はまだ実行中で、閉じられませんでした：{}
 Totthodhara isn't in that folder any more	Totthodhara はそのフォルダーにありません
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara には Windows 10 バージョン 2004 以降が必要です。
-Totthodhara on GitHub	GitHub の Totthodhara
 Touchpad	タッチパッド
 Town or city	市区町村
 Transform and paste	変換して貼り付け
@@ -725,9 +751,12 @@ Wallpaper	壁紙
 Wallpapers	壁紙
 Waves	波
 Weather	天気
+Web pages as they look	ウェブページを見た目どおりに
+Web pages may go online	ウェブページのネット接続を許可
 Website	Web サイト
 What a marked click looks like	クリックの印の見た目
 What drops down from the island	アイランドから表示するもの
+What it uses	使用量
 What the closed island shows	閉じたアイランドに表示するもの
 What you copy, kept for later	コピーした内容を後で使えるよう保持
 What you opened shows while nothing is typed; off keeps none	何も入力していない間、開いたものを表示します。オフにすると何も残しません
@@ -735,8 +764,8 @@ Whatever you start shows up here	起動したものがここに表示されま�
 When nothing is playing	何も再生していないとき
 When several apps have music, the island shows this one	複数のアプリで音楽があるとき、アイランドはこれを表示します
 When still	止まっているとき
+When the island opens and hides, and what it shows while closed	アイランドが開くとき、隠れるとき、閉じているときの表示
 Where Totthodhara goes	Totthodhara のインストール先
-Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
 While a fullscreen or maximised window covers it	全画面または最大化ウィンドウで隠れている間
@@ -756,6 +785,7 @@ Windows Update	Windows Update
 Windows asks for your permission once	Windows から一度だけ許可を求められます
 Windows asks once; Totthodhara then restarts	Windows で一度確認された後、Totthodhara が再起動します
 Windows behind don't show through; music colours still do	背後のウィンドウは透けません。音楽の色は表示されます
+Windows can't play this file here; it may open in another app	ここでは再生できません。別のアプリで開ける場合があります
 Windows can't read that picture	Windows でその画像を読み取れません
 Windows couldn't join {}	Windows は {} に接続できませんでした
 Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一覧表示できませんでした
@@ -806,6 +836,7 @@ under 1 min	1 分未満
 {} documents	{} 個のドキュメント
 {} done	完了 {} 件
 {} events	{} 件の予定
+{} files	{} 個のファイル
 {} files saved	{} 個のファイルを保存しました
 {} free	空き {}
 {} h	{} 時間
@@ -818,6 +849,7 @@ under 1 min	1 分未満
 {} min	{} 分
 {} more, scroll here	あと {} 件、ここでスクロール
 {} on the shelf	シェルフに {} 件
+{} pages	{} ページ
 {} pictures	{} 枚の画像
 {} presentations	{} 個のプレゼンテーション
 {} sound files	{} 個のサウンド ファイル

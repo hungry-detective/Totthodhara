@@ -9,6 +9,8 @@
 +{} more	еще +{}
 0 min	0 мин
 1 event	1 событие
+1 file	1 файл
+1 page	1 страница
 7 days	7 дней
 A longer message is cut after these	Более длинное сообщение обрезается
 A note before events	Напоминание перед событиями
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	Тонкая линия, пока на неё не наведёте, как остров; окна доходят до панели задач
 A video or picture behind the desktop icons	Видео или картинка за значками рабочего стола
 A video's sound	Звук видео
+About & updates	О программе и обновления
 About this PC	О системе
 Above Windows' taskbar; maximised windows stop at it	Над панелью задач Windows; развёрнутые окна доходят до неё
 Accessibility	Специальные возможности
@@ -48,9 +51,10 @@ Arrow	Стрелка
 As wide as the closed island	Шириной с закрытый остров
 Auto	Авто
 Automatic	Автоматически
+Back to the defaults	Вернуть по умолчанию
 Background	Фон
 Before it hides when still	До скрытия в покое
-Black	Черная
+Behaviour	Поведение
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth и устройства
 Bluetooth devices	Устройства Bluetooth
@@ -110,6 +114,7 @@ Closed corners	Углы в закрытом виде
 Closed height	Высота в закрытом виде
 Closed line sits	Закрытая линия стоит
 Closed width	Ширина в закрытом виде
+Closed: {} × {}	Закрыт: {} × {}
 Closing…	Закрытие…
 Cloudy	Облачно
 Color filters	Цветовые фильтры
@@ -138,6 +143,7 @@ Couldn't be opened	Не удалось открыть
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Не удалось сохранить копию ваших обоев, поэтому ничего не изменено
 Couldn't save the picture	Не удалось сохранить изображение
 Couldn't save the picture: {}	Не удалось сохранить изображение: {}
+Counted while a preview is open; closed, it only waits for Space	Считается, пока просмотр открыт; закрытый только ждёт пробела
 Crosshairs	Перекрестие
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Пробел
 DISK	ДИСК
 Daily	Ежедневно
-Data & about	Данные и сведения
+Dark	Темная
 Data folder	Папка данных
 Data usage	Использование данных
 Date and time	Дата и время
@@ -165,6 +171,7 @@ Drag all	Перетащить все
 Drag files, pictures or text over the bar and a place to drop them opens in it	Перетащите файлы, картинки или текст на панель, и в ней откроется место, куда их бросить
 Drag it out	Перетащите наружу
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Выделите область или щелкните окно  ·  Enter — весь экран  ·  Esc
+Drawing the page…	Страница рисуется…
 Drive {}	Диск {}
 Drives	Диски
 Drizzle	Морось
@@ -176,6 +183,7 @@ Drop shelf	Полка для перетаскивания
 Drop zone while dragging	Зона сброса при перетаскивании
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
+Edge drew the page with {} and is gone again	Edge нарисовал страницу, заняв {}, и уже закрыт
 Ellipse	Эллипс
 Empty pill	Пустая капсула
 End	Завершить
@@ -184,9 +192,11 @@ Energy saver	Экономия энергии
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter — открыть  ·  Ctrl+Enter — показать папку  ·  Esc — закрыть
 Eraser	Ластик
 Events from the calendars you use	События из ваших календарей
+Everything on this page as it first was	Всё на этой странице как вначале
 Exit	Выход
 Extend	Расширить
 Fetched from LRCLIB using only the song title and artist	Загружается из LRCLIB только по названию песни и исполнителю
+File preview	Просмотр файлов
 File shelf	Полка файлов
 Files	Файлы
 Files from Everything	Файлы из Everything
@@ -210,6 +220,7 @@ Folders	Папки
 Follow mouse	Следовать за мышью
 Fonts	Шрифты
 For the weather in the Widgets tab	Для погоды на вкладке «Виджеты»
+For their pictures and fonts on the internet; off keeps them on this PC	Для картинок и шрифтов из интернета; если выключено, всё остаётся на этом ПК
 Force end	Завершить принудительно
 Forest	Лес
 Forgets everything opened from Search	Забывает всё, что открывалось из поиска
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	Не удалось связаться с GitHub
 Glass	Стекло
 Google Calendar, Outlook or Todoist, by their secret link	Google Календарь, Outlook или Todoist по секретной ссылке
+Graphics	Графика
 Graphite	Графит
+HTML files drawn by Edge, out of sight; off shows their code	HTML-файлы незаметно рисует Edge; если выключено, виден код
 Hanging	Подвесной
 Hanging joins the top edge like a laptop notch	Подвесной примыкает к верхнему краю, как вырез ноутбука
 Heavy rain	Ливень
 Height	Высота
+Hidden	Скрыт
 Hidden (password). Click to copy it again.	Скрыто (пароль). Щелкните, чтобы скопировать снова.
 Hidden on screen and encrypted for your Windows account	Скрыто на экране и зашифровано для вашей учетной записи Windows
 Hide clocks	Скрыть часы
@@ -308,6 +322,7 @@ Live wallpaper	Живые обои
 Loading controls…	Загрузка элементов управления…
 Location	Расположение
 Lock screen	Экран блокировки
+Look	Вид
 Look for updates	Искать обновления
 Looking for apps on this PC…	Поиск приложений на этом ПК…
 Looking outside…	Смотрим в окно…
@@ -324,6 +339,7 @@ Mark up screenshots	Пометки на снимках экрана
 Maximised and snapped windows stop below it	Развёрнутые и прикреплённые окна начинаются под ним
 Measuring…	Измерение…
 Memory	Память
+Memory, at most	Память, максимум
 Microphone	Микрофон
 Microphone in use	Микрофон используется
 Microphone is muted	Микрофон выключен
@@ -340,6 +356,7 @@ More accessibility settings	Другие специальные возможно
 More apps	Другие приложения
 More display settings	Другие параметры дисплея
 More files	Другие файлы
+More themes	Другие темы
 More ways to keep it	Другие способы сохранить
 Mostly clear	Преимущественно ясно
 Mouse	Мышь
@@ -405,11 +422,13 @@ Not supported on this Windows build	Не поддерживается в это�
 Not there now	Больше нет на месте
 Notes	Заметки
 Nothing came out of that file	Из этого файла ничего не получилось
+Nothing changed	Без изменений
 Nothing copied yet	Пока ничего не скопировано
 Nothing counted here yet	Здесь пока ничего не подсчитано
 Nothing on this day	В этот день ничего нет
 Nothing playing	Ничего не воспроизводится
 Nothing to do	Задач нет
+Nothing yet: press Space on a file	Пока ничего: нажмите пробел на файле
 Notification access is off	Доступ к уведомлениям выключен
 Notifications	Уведомления
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Уведомления не настроены: {}. Это можно сделать позже на вкладке «Уведомления».
@@ -445,8 +464,10 @@ Open corners	Углы в открытом виде
 Open data folder	Открыть папку данных
 Open height	Высота в открытом виде
 Open network	Открытая сеть
+Open now for {} s	Сейчас открыт, {} с
 Open width	Ширина в открытом виде
 Open {}	Открыть {}
+Open: {} × {}	Открыт: {} × {}
 Opens Search from any app	Открывает поиск из любого приложения
 Or drag it from one to the other	Или перетащите с одного на другое
 Otherwise they are copied; the shelf itself never moves or deletes anything	Иначе они копируются; сама полка ничего не перемещает и не удаляет
@@ -455,6 +476,7 @@ Over maximised windows	Над развернутыми окнами
 PC screen only	Только экран компьютера
 Paired	Сопряжено
 Partly cloudy	Переменная облачность
+Paste all ({})	Вставить все ({})
 Paste link	Вставить ссылку
 Paste on click	Вставлять по щелчку
 Pause behind full windows	Пауза за развёрнутыми окнами
@@ -484,6 +506,7 @@ Preview files with Space	Просмотр файлов клавишей Проб
 Previous, play or pause, and next while music plays	Назад, воспроизведение или пауза и вперёд, пока играет музыка
 Printers and scanners	Принтеры и сканеры
 Privacy and security	Конфиденциальность и защита
+Processor	Процессор
 Processor and memory	Процессор и память
 Processor and memory show on	Процессор и память показываются на
 Programs	Программы
@@ -508,6 +531,7 @@ Remove Totthodhara	Удалить Totthodhara
 Remove Totthodhara from this PC?	Удалить Totthodhara с этого компьютера?
 Remove duplicate lines	Удалить повторяющиеся строки
 Removing. Windows may ask for your permission…	Удаление. Windows может запросить разрешение…
+Reset	Сбросить
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Наведите указатель на остров вверху экрана, чтобы открыть его. Он запускается вместе с Windows; это и все остальное настраивается в его параметрах.
 Restart	Перезапустить
 Right	Справа
@@ -560,6 +584,7 @@ Showers	Ливни
 Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
 Side of the screen	Сторона экрана
 Sign-in options	Варианты входа
+Sizes, corners and shape as they first were; the theme stays	Размеры, углы и форма как вначале; тема остаётся
 Smart shelf	Умная полка
 Snow	Снег
 Solid when closed	Непрозрачный в закрытом виде
@@ -569,6 +594,7 @@ Sort lines	Сортировать строки
 Sound	Звук
 Sound output	Вывод звука
 Space	Космос
+Space on a file in Explorer shows what is in it	Пробел на файле в Проводнике показывает, что внутри
 Sparkle	Искры
 Speakers	Динамики
 Start	Пуск
@@ -591,7 +617,6 @@ Task Manager	Диспетчер задач
 Task Manager order	Порядок в диспетчере задач
 Task Manager rows	Строки диспетчера задач
 Taskbar settings	Параметры панели задач
-Tasks	Задачи
 Temperature	Температура
 Text	Текст
 Text size	Размер текста
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	Панель 
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
 The copied items always have one	У скопированного она есть всегда
+The last look, {} s	Последний просмотр, {} с
 The last ones show here	Здесь показываются последние
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
 The newest copies; the clipboard window has them all	Последние копии; в окне буфера обмена — все
-The notch at the top: its look, size and behaviour	Вырез сверху: вид, размер и поведение
+The notch at the top: its colours, shape and size	Остров вверху: цвета, форма и размер
 The one playing	Тот, что играет
 The picture service didn't answer	Сервис изображений не ответил
 The shelf is full	Полка заполнена
@@ -627,6 +653,7 @@ The update could not be unpacked	Не удалось распаковать об
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 The update has no Totthodhara in it	В обновлении нет Totthodhara
 The update is being fetched again	Обновление загружается повторно
+The version, updates, and where things are kept	Версия, обновления и где хранятся данные
 The weather service didn't answer	Сервис погоды не ответил
 The window couldn't be opened.	Не удалось открыть окно.
 Their copies stay out of the history	Их копии не попадают в журнал
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara все еще используетс
 Totthodhara is still running and couldn't be closed: {}	Totthodhara все еще работает, и его не удалось закрыть: {}
 Totthodhara isn't in that folder any more	Totthodhara больше нет в этой папке
 Totthodhara needs Windows 10 version 2004 or later.	Для Totthodhara нужна Windows 10 версии 2004 или новее.
-Totthodhara on GitHub	Totthodhara на GitHub
 Touchpad	Сенсорная панель
 Town or city	Город или населенный пункт
 Transform and paste	Преобразовать и вставить
@@ -725,9 +751,12 @@ Wallpaper	Обои
 Wallpapers	Обои
 Waves	Волны
 Weather	Погода
+Web pages as they look	Веб-страницы как в браузере
+Web pages may go online	Веб-страницам можно в интернет
 Website	Сайт
 What a marked click looks like	Как выглядит отмеченный щелчок
 What drops down from the island	Что выпадает из острова
+What it uses	Сколько это требует
 What the closed island shows	Что показывает закрытый остров
 What you copy, kept for later	Скопированное, сохраненное на потом
 What you opened shows while nothing is typed; off keeps none	Пока ничего не введено, показывается открытое ранее; выкл. — ничего не хранится
@@ -735,8 +764,8 @@ Whatever you start shows up here	Здесь появится все, что вы
 When nothing is playing	Когда ничего не играет
 When several apps have music, the island shows this one	Когда музыка есть в нескольких приложениях, остров показывает это
 When still	В покое
+When the island opens and hides, and what it shows while closed	Когда остров открывается и скрывается и что он показывает закрытым
 Where Totthodhara goes	Куда установить Totthodhara
-Where things are kept, and the version	Где хранятся данные, и версия
 Which monitor shows the island	На каком мониторе показывать остров
 Which tabs the open island has, and their keys	Какие вкладки есть у открытого острова и их клавиши
 While a fullscreen or maximised window covers it	Пока его закрывает полноэкранное или развёрнутое окно
@@ -756,6 +785,7 @@ Windows Update	Центр обновления Windows
 Windows asks for your permission once	Windows запросит разрешение один раз
 Windows asks once; Totthodhara then restarts	Windows спросит один раз, затем Totthodhara перезапустится
 Windows behind don't show through; music colours still do	Окна позади не просвечивают, а цвета музыки — да
+Windows can't play this file here; it may open in another app	Windows не может воспроизвести этот файл здесь; возможно, его откроет другое приложение
 Windows can't read that picture	Windows не удается прочитать это изображение
 Windows couldn't join {}	Windows не удалось подключиться к {}
 Windows couldn't list Wi-Fi networks	Windows не удалось получить список сетей Wi-Fi
@@ -806,6 +836,7 @@ under 1 min	менее 1 мин
 {} documents	Документов: {}
 {} done	Выполнено: {}
 {} events	Событий: {}
+{} files	Файлов: {}
 {} files saved	Сохранено файлов: {}
 {} free	Свободно: {}
 {} h	{} ч
@@ -818,6 +849,7 @@ under 1 min	менее 1 мин
 {} min	{} мин
 {} more, scroll here	Еще {}, прокрутите
 {} on the shelf	На полке: {}
+{} pages	Страниц: {}
 {} pictures	Изображений: {}
 {} presentations	Презентаций: {}
 {} sound files	Аудиофайлов: {}

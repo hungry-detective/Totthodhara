@@ -70,6 +70,10 @@ pub enum ClipAction {
     Tab(Option<ClipKind>),
     FocusSearch,
     Copy(u64),
+    /// Lets go of the copies chosen with Shift and a click.
+    ChooseNone,
+    /// Paste these, one after another.
+    PasteAll(Vec<u64>),
     Pin(u64, bool),
     Delete(u64),
     ClearUnpinned,
@@ -81,6 +85,50 @@ pub enum ClipAction {
     Keep(Vec<String>, Option<String>),
     /// Clear what isn't pinned, already confirmed (the shelf bar's menu).
     ClearNow,
+}
+
+/// Chooses `id`, or lets go of it when it was chosen.
+pub fn choose(chosen: &mut Vec<u64>, id: u64) {
+    match chosen.iter().position(|c| *c == id) {
+        Some(i) => {
+            chosen.remove(i);
+        }
+        None => chosen.push(id),
+    }
+}
+
+/// Words and signs on the accent colour.
+pub fn on_accent(c: Rgba) -> Rgba {
+    if c.0 as u32 * 299 + c.1 as u32 * 587 + c.2 as u32 * 114 > 150_000 { Rgba(0x10, 0x10, 0x12, 0xFF) } else { Rgba(0xFF, 0xFF, 0xFF, 0xFF) }
+}
+
+/// The mark of a chosen copy: a frame, and which one it is.
+pub fn draw_chosen(p: &mut Painter, r: RectF, radius: f32, n: usize) {
+    let accent = p.theme.accent;
+    p.round_rect_stroke(r, radius, 2.0, accent);
+    let dot = RectF { x: r.x + r.w - 23.0, y: r.y + 5.0, w: 18.0, h: 18.0 };
+    p.round_rect(dot, 9.0, accent);
+    p.text(&n.to_string(), dot, &TextStyle { size: 11.0, weight: 700, color: on_accent(accent), align: Align::Center, ..TextStyle::default() });
+}
+
+pub const PASTE_BAR_H: f32 = 30.0;
+
+/// "Paste all (3)" and a way out of choosing, in the middle of `r`: where
+/// the two are.
+pub fn draw_paste_bar(p: &mut Painter, r: RectF, n: usize) -> (RectF, RectF) {
+    let theme = p.theme.clone();
+    let words = trf("Paste all ({})", &[&n]);
+    let st = TextStyle { size: 12.5, weight: 700, color: on_accent(theme.accent), align: Align::Center, ..TextStyle::default() };
+    let w = p.text_width(&words, &st).ceil() + 36.0;
+    let all = RectF { x: (r.x + (r.w - w - 36.0) / 2.0).round(), y: r.y, w, h: PASTE_BAR_H };
+    let none = RectF { x: all.x + w + 6.0, w: PASTE_BAR_H, ..all };
+    p.round_rect(all, PASTE_BAR_H / 2.0, theme.accent);
+    p.text(&words, all, &st);
+    let t = theme.tint;
+    p.round_rect(none, PASTE_BAR_H / 2.0, Rgba(t.0, t.1, t.2, 0xF0));
+    p.round_rect(none, PASTE_BAR_H / 2.0, faint(theme.text, 0x24));
+    p.icon('\u{E711}', none, 11.0, theme.text);
+    (all, none)
 }
 
 /// Short "how long ago" for a card footer.
@@ -197,6 +245,8 @@ pub struct ClipPanel {
     max_items: usize,
     /// When the bin was clicked once; a second click soon after clears.
     clear_armed: Option<u64>,
+    /// Chosen with Shift, in the order of the clicks.
+    chosen: Vec<u64>,
 }
 
 impl ClipPanel {
@@ -225,6 +275,7 @@ impl ClipPanel {
             last_save: 0,
             max_items: max,
             clear_armed: None,
+            chosen: Vec::new(),
         }
     }
 
@@ -443,6 +494,8 @@ impl ClipPanel {
     /// A gallery of tiles, three to a row, scrolled up and down.
     fn draw_gallery(&mut self, p: &mut Painter, view: RectF, shown: &[ClipItem], hits: &mut Vec<HitRegion>) {
         let (rects, total) = tiles(shown.len(), view.w, TILE_GAP);
+        // The last row can be scrolled clear of the button over it.
+        let total = total + if self.chosen.is_empty() { 0.0 } else { PASTE_BAR_H + 16.0 };
         self.scroll = self.scroll.clamp(0.0, (total - view.h).max(0.0));
         let now = now_unix_ms();
         p.push_clip(view);
@@ -452,9 +505,17 @@ impl ClipPanel {
                 continue;
             }
             self.draw_tile(p, r, it, now, hits);
+            if let Some(n) = self.chosen.iter().position(|c| *c == it.id) {
+                draw_chosen(p, r, 10.0, n + 1);
+            }
         }
         p.pop_clip();
         hits.retain(|h| !matches!(h.action, Action::Clip(_)) || h.rect.y < view.y || overlaps(h.rect, view));
+        if !self.chosen.is_empty() {
+            let (all, none) = draw_paste_bar(p, RectF { y: view.y + view.h - PASTE_BAR_H - 6.0, ..view }, self.chosen.len());
+            hits.push(HitRegion { rect: all, action: Action::Clip(ClipAction::PasteAll(self.chosen.clone())), drag: false });
+            hits.push(HitRegion { rect: none, action: Action::Clip(ClipAction::ChooseNone), drag: false });
+        }
     }
 
     /// One tile: a picture filling it with its age over it, or the words
@@ -697,6 +758,7 @@ impl Panel for ClipPanel {
     fn on_close(&mut self, _ctx: &mut Ctx) {
         self.search.release();
         self.clear_armed = None;
+        self.chosen.clear();
         self.save(true);
     }
 
@@ -739,8 +801,17 @@ impl Panel for ClipPanel {
                 self.scroll = 0.0;
             }
             ClipAction::FocusSearch => self.search.focus(ctx.hwnd),
+            ClipAction::ChooseNone => self.chosen.clear(),
+            ClipAction::PasteAll(ids) => {
+                self.search.release();
+                self.chosen.clear();
+                let items: Vec<ClipItem> = ids.iter().filter_map(|id| self.store.items.iter().find(|i| i.id == *id).cloned()).collect();
+                super::together::paste(ctx.hwnd, items, dir().join("images"));
+            }
+            ClipAction::Copy(id) if crate::clipbar::shifts::held_to_choose() => choose(&mut self.chosen, *id),
             ClipAction::Copy(id) => {
                 self.search.release();
+                self.chosen.clear();
                 if self.copy_back(*id, ctx.hwnd) {
                     let (fg, class) = watch::foreground();
                     if watch::should_paste(ctx.cfg.clipboard.paste_on_click, class.as_deref(), fg == ctx.hwnd) {
@@ -802,6 +873,9 @@ impl Panel for ClipPanel {
             ClipAction::TogglePause => self.paused = !self.paused,
             ClipAction::DragStart(id) => self.drag_out(*id),
         }
+        // One that is gone can't be pasted.
+        let items = &self.store.items;
+        self.chosen.retain(|c| items.iter().any(|i| i.id == *c));
         true
     }
 
@@ -936,6 +1010,15 @@ mod tests {
     }
 
     #[test]
+    fn copies_are_chosen_in_order_and_a_second_click_lets_go() {
+        let mut c = Vec::new();
+        for id in [4, 7, 2, 7] {
+            choose(&mut c, id);
+        }
+        assert_eq!(c, [4, 2]);
+    }
+
+    #[test]
     fn relative_times_read_naturally() {
         let now = 10_000_000;
         assert_eq!(relative_time(now, now - 5_000), "now");
@@ -1015,6 +1098,12 @@ mod tests {
             let tw = p.text_width(title, &TextStyle { size: 14.0, weight: 600, ..TextStyle::default() }).ceil();
             let mut hits = Vec::new();
             c.draw_window(p, board::head_room(board::W, tw, true), board::body(board::W, board::H), &mut hits);
+        });
+        c.chosen = vec![2, 1, 5];
+        shot::take("clipboard_choosing", board::W as u32, board::H as u32, |p| {
+            c.thumbs.insert(1, shot::landscape(p, 320, 200, 1));
+            c.thumbs.insert(4, shot::landscape(p, 320, 200, 2));
+            c.draw_window(p, board::head_room(board::W, 70.0, true), board::body(board::W, board::H), &mut Vec::new());
         });
     }
 }

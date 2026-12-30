@@ -188,6 +188,8 @@ pub struct App {
     /// Opened from the dock: stays open until this tick (ms) or until the
     /// pointer arrives, as it starts far from the island.
     held_until: Option<u64>,
+    /// A slider of Settings is being dragged: the island shows its value.
+    trial: bool,
     brightness: Option<windows::Win32::System::Power::HPOWERNOTIFY>,
     /// The first brightness broadcast after registering is the current value.
     brightness_primed: bool,
@@ -210,8 +212,6 @@ pub struct App {
     shelf: shelf_host::ShelfState,
     /// The live wallpaper, while on.
     live: Option<crate::livewall::LiveWall>,
-    /// The closed island takes clicks: the pointer is on a music button.
-    live_click: bool,
 }
 
 /// Corner radius (px), whether the top is flush with the screen edge, and
@@ -330,9 +330,9 @@ fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usi
 }
 
 /// The app a click on `popup` opens: a notification's, when known.
-fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
+fn app_of_popup(popup: Option<&PopupKind>) -> Option<(u32, &str)> {
     match popup {
-        Some(PopupKind::Notification { aumid, .. }) if !aumid.is_empty() => Some(aumid),
+        Some(PopupKind::Notification { id, aumid, .. }) if !aumid.is_empty() => Some((*id, aumid)),
         _ => None,
     }
 }
@@ -381,6 +381,7 @@ impl App {
             primary: true,
         });
         let tray = Tray::add(hwnd, tray_visible(&cfg));
+        crate::settings::window::tell(tx.clone());
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
         crate::music::session::set_player(&cfg.music.player);
@@ -427,6 +428,7 @@ impl App {
             volume_keys: None,
             mouse: None,
             held_until: None,
+            trial: false,
             brightness: None,
             brightness_primed: false,
             caps_registered: false,
@@ -442,7 +444,6 @@ impl App {
             mutex,
             shelf: Default::default(),
             live: None,
-            live_click: false,
         };
         app.resize_content()?;
         overlay::set_click_through(hwnd, true);
@@ -526,8 +527,10 @@ impl App {
         self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
             self.preview = None;
-        } else if self.preview.is_none() {
-            self.preview = Some(Preview::start(self.tx.clone(), TIMER_PREVIEW));
+        } else if let Some(p) = &mut self.preview {
+            p.set(self.cfg.current.preview.clone());
+        } else {
+            self.preview = Some(Preview::start(self.tx.clone(), TIMER_PREVIEW, self.cfg.current.preview.clone()));
         }
     }
 
@@ -773,7 +776,8 @@ impl App {
         let showing = current.map(|k| k.size_at(elapsed));
         let is_notification = matches!(current, Some(PopupKind::Notification { .. }));
         if self.size != SizeClass::Expanded {
-            overlay::set_click_through(self.hwnd(), !clickable);
+            // Only over the notification itself: `follow_clicks` sees to it.
+            overlay::set_click_through(self.hwnd(), !clickable || !self.over_popup());
         }
         let Some(size) = showing else {
             unsafe {
@@ -838,7 +842,7 @@ impl App {
     /// Whether music started or ended while closed, for another size.
     fn rest_changed(&self) -> bool {
         let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
-        closed && !self.paused && self.presence != Presence::Hidden && self.size != self.rest_size()
+        closed && !self.trial && !self.paused && self.presence != Presence::Hidden && self.size != self.rest_size()
     }
 
     /// The closed island takes its new size.
@@ -882,7 +886,10 @@ impl App {
         self.size = size;
         self.target_rect = target;
         self.area = area;
-        self.keep_room();
+        // Not at every step of a drag: maximised windows would jump along.
+        if !self.trial {
+            self.keep_room();
+        }
         self.update_volume_keys();
         Ok(())
     }
@@ -1124,7 +1131,6 @@ impl App {
             return;
         }
         overlay::set_click_through(self.hwnd(), true);
-        self.live_click = false;
         self.dwell.block_until_leave();
         self.end_tab_drag();
         self.dragging = None;
@@ -1360,6 +1366,7 @@ impl App {
         }
         match e {
             AppEvent::ConfigChanged => self.reload_config(),
+            AppEvent::Trial(t) => self.on_trial(t),
             AppEvent::Meters(m) => self.on_meters(m),
             AppEvent::ShelfBarDrop(files, text) => self.clip_action(crate::clipboard::panel::ClipAction::Keep(files, text)),
             AppEvent::DropZone(news) => self.on_zone_news(news),
@@ -1472,6 +1479,56 @@ impl App {
         self.apply_config();
         self.apply_autostart();
         self.look_at_wallpaper(false);
+    }
+
+    /// The island itself follows a slider of Settings while it is dragged:
+    /// opened for the open sizes, closed for the others.
+    fn on_trial(&mut self, t: Option<(&'static str, f32)>) {
+        let Some((key, v)) = t else { return self.end_trial() };
+        self.trial = true;
+        self.cfg.current = crate::settings::model::with_island(&self.cfg.current, key, v);
+        if self.paused || self.presence == Presence::Hidden {
+            return;
+        }
+        if about_open(key) {
+            if let Err(e) = self.resize_content() {
+                log::debug(&format!("trial size failed: {e}"));
+            }
+            if self.size != SizeClass::Expanded {
+                // Not over the slider being dragged.
+                let r = island_rect(self.island_area(), self.monitor.scale, &self.cfg.current.island, SizeClass::Expanded);
+                let mut pt = POINT::default();
+                if unsafe { GetCursorPos(&mut pt) }.is_ok() && !r.contains(pt.x, pt.y) {
+                    self.pick_first_tab();
+                    self.expand();
+                }
+                return;
+            }
+        } else if self.size == SizeClass::Expanded {
+            self.collapse();
+        }
+        // Over a maximised window the closed island is a line: shown whole
+        // while its size is being set.
+        let size = if self.size == SizeClass::Slim && key != "slim_h" { SizeClass::Collapsed } else { self.size };
+        if let Err(e) = self.place(size, false) {
+            log::debug(&format!("trial failed: {e}"));
+        }
+        self.redraw();
+    }
+
+    /// The slider was let go: what the file says counts again.
+    fn end_trial(&mut self) {
+        if !std::mem::take(&mut self.trial) {
+            return;
+        }
+        if self.size == SizeClass::Expanded {
+            self.held_until = Some(Self::now_ms() + TRIAL_HOLD_MS);
+        }
+        if read_config_text() != self.config_text {
+            self.reload_config();
+        } else if self.cfg.reload(&self.config_text).is_ok() {
+            self.apply_config();
+        }
     }
 
     /// The desktop's picture has other colours: the config means them now.
@@ -1658,6 +1715,23 @@ impl App {
         self.apply_visibility();
     }
 
+    /// Whether the pointer is on the popup as it is drawn. The window around
+    /// it is as large as the open island.
+    fn over_popup(&self) -> bool {
+        let mut pt = POINT::default();
+        self.size.is_popup() && unsafe { GetCursorPos(&mut pt) }.is_ok() && self.target_rect.contains(pt.x, pt.y)
+    }
+
+    /// Closed, the window takes clicks only on a music button or on a
+    /// notification that opens its app; everywhere else they go to the window
+    /// below. Looked at anew each time, so nothing can leave it catching them.
+    fn follow_clicks(&mut self, on_button: bool) {
+        if self.size != SizeClass::Expanded {
+            let on_popup = self.over_popup() && app_of_popup(self.popups.current(Self::now_ms())).is_some();
+            overlay::set_click_through(self.hwnd(), !(on_button || on_popup));
+        }
+    }
+
     /// Cursor poll: hover dwell opens the island; follows the cursor across
     /// monitors while closed; collapses if the cursor left without a leave event.
     fn on_poll(&mut self) {
@@ -1666,15 +1740,12 @@ impl App {
             return;
         }
         self.feel_for_shake(pt);
-        if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
-            return;
-        }
         // Over a closed island's music button it stays closed, and takes
         // the click it otherwise lets through to what is below.
         let on_button = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && self.over_live_button(pt);
-        if on_button != self.live_click {
-            self.live_click = on_button;
-            overlay::set_click_through(self.hwnd(), !on_button);
+        self.follow_clicks(on_button);
+        if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() || self.trial {
+            return;
         }
         let inside = self.hot_zone().contains(pt.x, pt.y) && !on_button;
         let now = unsafe { GetTickCount64() };
@@ -2026,8 +2097,9 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_PREVIEW => {
+                let theme = self.cfg.current.active_theme().clone();
                 if let Some(p) = &mut self.preview {
-                    p.on_timer();
+                    p.on_timer(&self.dev, &theme);
                 }
                 Some(LRESULT(0))
             }
@@ -2188,9 +2260,9 @@ impl App {
                 Some(LRESULT(1))
             }
             WM_LBUTTONUP if self.size.is_popup() => {
-                if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
-                    // Checked and opened as a shell item, never as a command line.
-                    crate::taskbar::pins::launch_app(&id);
+                let on_it = self.over_popup();
+                if let Some((id, app)) = app_of_popup(self.popups.current(Self::now_ms())).filter(|_| on_it).map(|(id, app)| (id, app.to_owned())) {
+                    crate::notifications::open::open(id, &app);
                     self.waiting.extend(self.popups.clear());
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
@@ -2358,6 +2430,13 @@ pub fn load_startup_config() -> (Config, Option<config::ConfigError>) {
 
 /// How long the notch, opened from the dock, waits for the pointer.
 const DOCK_HOLD_MS: u64 = 5_000;
+/// How long the island stays open once a size's slider is let go.
+const TRIAL_HOLD_MS: u64 = 1_500;
+
+/// Whether a key of the island's section is about the open island.
+fn about_open(key: &str) -> bool {
+    matches!(key, "expanded_w" | "expanded_h" | "radius_expanded")
+}
 
 /// Whether an island opened from the dock is still waiting for the pointer.
 fn held_open(until: Option<u64>, now: u64) -> bool {
@@ -2456,7 +2535,7 @@ mod tests {
     }
 
     fn notice(aumid: &str) -> PopupKind {
-        PopupKind::Notification { app: "App".into(), text: "Hi".into(), aumid: aumid.into(), pieces: Vec::new(), ms: 3000 }
+        PopupKind::Notification { id: 7, app: "App".into(), text: "Hi".into(), aumid: aumid.into(), pieces: Vec::new(), ms: 3000 }
     }
 
     #[test]
@@ -2470,7 +2549,7 @@ mod tests {
 
     #[test]
     fn a_click_on_a_notification_opens_the_app_it_came_from() {
-        assert_eq!(app_of_popup(Some(&notice("com.squirrel.Discord.Discord"))), Some("com.squirrel.Discord.Discord"));
+        assert_eq!(app_of_popup(Some(&notice("com.squirrel.Discord.Discord"))), Some((7, "com.squirrel.Discord.Discord")));
         assert_eq!(app_of_popup(Some(&notice(""))), None, "nothing known to open");
         assert_eq!(app_of_popup(Some(&PopupKind::Error("x".into()))), None);
         assert_eq!(app_of_popup(None), None);

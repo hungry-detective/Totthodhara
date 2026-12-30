@@ -9,6 +9,8 @@
 +{} more	+{} nữa
 0 min	0 phút
 1 event	1 sự kiện
+1 file	1 tệp
+1 page	1 trang
 7 days	7 ngày
 A longer message is cut after these	Tin nhắn dài hơn sẽ bị cắt sau số dòng này
 A note before events	Nhắc nhở trước sự kiện
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	Một đường mảnh cho đến khi bạn trỏ vào, như đảo; cửa sổ chạm tới thanh tác vụ
 A video or picture behind the desktop icons	Video hoặc ảnh phía sau biểu tượng màn hình
 A video's sound	Âm thanh của video
+About & updates	Giới thiệu & cập nhật
 About this PC	Giới thiệu
 Above Windows' taskbar; maximised windows stop at it	Trên thanh tác vụ của Windows; cửa sổ phóng to dừng ở đó
 Accessibility	Hỗ trợ tiếp cận
@@ -48,9 +51,10 @@ Arrow	Mũi tên
 As wide as the closed island	Rộng bằng đảo khi đóng
 Auto	Tự động
 Automatic	Tự động
+Back to the defaults	Về mặc định
 Background	Nền
 Before it hides when still	Trước khi ẩn khi đứng yên
-Black	Đen
+Behaviour	Hoạt động
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth & thiết bị
 Bluetooth devices	Thiết bị Bluetooth
@@ -110,6 +114,7 @@ Closed corners	Góc khi đóng
 Closed height	Chiều cao khi đóng
 Closed line sits	Vị trí đường kẻ khi đóng
 Closed width	Chiều rộng khi đóng
+Closed: {} × {}	Khi đóng: {} × {}
 Closing…	Đang đóng…
 Cloudy	Nhiều mây
 Color filters	Bộ lọc màu
@@ -138,6 +143,7 @@ Couldn't be opened	Không thể mở
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Không thể lưu bản sao hình nền của bạn nên chưa có gì thay đổi
 Couldn't save the picture	Không thể lưu ảnh
 Couldn't save the picture: {}	Không thể lưu ảnh: {}
+Counted while a preview is open; closed, it only waits for Space	Chỉ tính khi đang xem trước; khi đóng, nó chỉ chờ phím Space
 Crosshairs	Hồng tâm
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	ĐĨA
 Daily	Hằng ngày
-Data & about	Dữ liệu & giới thiệu
+Dark	Tối
 Data folder	Thư mục dữ liệu
 Data usage	Mức sử dụng dữ liệu
 Date and time	Ngày & giờ
@@ -165,6 +171,7 @@ Drag all	Kéo tất cả
 Drag files, pictures or text over the bar and a place to drop them opens in it	Kéo tệp, hình ảnh hoặc văn bản lên thanh và một chỗ để thả sẽ mở ra trong đó
 Drag it out	Kéo ra ngoài
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
+Drawing the page…	Đang vẽ trang…
 Drive {}	Ổ đĩa {}
 Drives	Ổ đĩa
 Drizzle	Mưa phùn
@@ -176,6 +183,7 @@ Drop shelf	Kệ thả
 Drop zone while dragging	Vùng thả khi kéo
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
+Edge drew the page with {} and is gone again	Edge đã vẽ trang với {} rồi tắt
 Ellipse	Hình elip
 Empty pill	Viên thuốc trống
 End	Kết thúc
@@ -184,9 +192,11 @@ Energy saver	Trình tiết kiệm năng lượng
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
 Eraser	Tẩy
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
+Everything on this page as it first was	Mọi thứ trên trang này như ban đầu
 Exit	Thoát
 Extend	Mở rộng
 Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
+File preview	Xem trước tệp
 File shelf	Ngăn tệp
 Files	Tệp
 Files from Everything	Tệp từ Everything
@@ -210,6 +220,7 @@ Folders	Thư mục
 Follow mouse	Theo chuột
 Fonts	Phông chữ
 For the weather in the Widgets tab	Cho thời tiết trong tab Tiện ích
+For their pictures and fonts on the internet; off keeps them on this PC	Để tải ảnh và phông chữ trên mạng; tắt thì chỉ ở trên PC này
 Force end	Buộc kết thúc
 Forest	Rừng
 Forgets everything opened from Search	Quên mọi thứ đã mở từ Tìm kiếm
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	Không thể hỏi GitHub
 Glass	Kính
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật của chúng
+Graphics	Đồ họa
 Graphite	Than chì
+HTML files drawn by Edge, out of sight; off shows their code	Tệp HTML do Edge vẽ ngầm; tắt thì hiện mã
 Hanging	Treo
 Hanging joins the top edge like a laptop notch	Dạng treo nối liền cạnh trên như notch của laptop
 Heavy rain	Mưa lớn
 Height	Chiều cao
+Hidden	Đã ẩn
 Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
 Hide clocks	Ẩn đồng hồ
@@ -308,6 +322,7 @@ Live wallpaper	Hình nền động
 Loading controls…	Đang tải các điều khiển…
 Location	Vị trí
 Lock screen	Màn hình khóa
+Look	Giao diện
 Look for updates	Tìm bản cập nhật
 Looking for apps on this PC…	Đang tìm ứng dụng trên máy này…
 Looking outside…	Đang nhìn ra ngoài trời…
@@ -324,6 +339,7 @@ Mark up screenshots	Đánh dấu ảnh chụp màn hình
 Maximised and snapped windows stop below it	Cửa sổ phóng to và cửa sổ gắn cạnh sẽ dừng bên dưới nó
 Measuring…	Đang đo…
 Memory	Bộ nhớ
+Memory, at most	Bộ nhớ, cao nhất
 Microphone	Micrô
 Microphone in use	Micrô đang được dùng
 Microphone is muted	Micrô đang tắt tiếng
@@ -340,6 +356,7 @@ More accessibility settings	Thêm cài đặt hỗ trợ tiếp cận
 More apps	Thêm ứng dụng
 More display settings	Thêm cài đặt hiển thị
 More files	Thêm tệp
+More themes	Chủ đề khác
 More ways to keep it	Cách khác để giữ lại
 Mostly clear	Phần lớn trời quang
 Mouse	Chuột
@@ -405,11 +422,13 @@ Not supported on this Windows build	Không được hỗ trợ trên bản dựn
 Not there now	Hiện không còn ở đó
 Notes	Ghi chú
 Nothing came out of that file	Không lấy được gì từ tệp đó
+Nothing changed	Chưa thay đổi gì
 Nothing copied yet	Chưa sao chép gì
 Nothing counted here yet	Chưa đếm được gì ở đây
 Nothing on this day	Không có gì trong ngày này
 Nothing playing	Không có gì đang phát
 Nothing to do	Không có việc gì
+Nothing yet: press Space on a file	Chưa có gì: nhấn Space trên một tệp
 Notification access is off	Quyền truy cập thông báo đang tắt
 Notifications	Thông báo
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Thông báo chưa được thiết lập: {}. Bạn có thể làm sau trong tab Thông báo.
@@ -445,8 +464,10 @@ Open corners	Góc khi mở
 Open data folder	Mở thư mục dữ liệu
 Open height	Chiều cao khi mở
 Open network	Mạng mở
+Open now for {} s	Đang mở, {} giây
 Open width	Chiều rộng khi mở
 Open {}	Mở {}
+Open: {} × {}	Khi mở: {} × {}
 Opens Search from any app	Mở Tìm kiếm từ bất kỳ ứng dụng nào
 Or drag it from one to the other	Hoặc kéo từ chỗ này sang chỗ kia
 Otherwise they are copied; the shelf itself never moves or deletes anything	Nếu không thì được sao chép; kệ không bao giờ tự di chuyển hay xóa gì
@@ -455,6 +476,7 @@ Over maximised windows	Trên cửa sổ phóng to
 PC screen only	Chỉ màn hình PC
 Paired	Đã ghép nối
 Partly cloudy	Có mây rải rác
+Paste all ({})	Dán tất cả ({})
 Paste link	Dán liên kết
 Paste on click	Dán khi nhấp
 Pause behind full windows	Tạm dừng khi bị cửa sổ che kín
@@ -484,6 +506,7 @@ Preview files with Space	Xem trước tệp bằng Space
 Previous, play or pause, and next while music plays	Trước, phát hoặc tạm dừng, và tiếp khi đang phát nhạc
 Printers and scanners	Máy in & máy quét
 Privacy and security	Quyền riêng tư & bảo mật
+Processor	Bộ xử lý
 Processor and memory	Bộ xử lý và bộ nhớ
 Processor and memory show on	Bộ xử lý và bộ nhớ hiện trên
 Programs	Chương trình
@@ -508,6 +531,7 @@ Remove Totthodhara	Gỡ Totthodhara
 Remove Totthodhara from this PC?	Gỡ Totthodhara khỏi máy này?
 Remove duplicate lines	Xóa dòng trùng lặp
 Removing. Windows may ask for your permission…	Đang gỡ. Windows có thể xin phép bạn…
+Reset	Đặt lại
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Đặt con trỏ lên island ở đầu màn hình để mở nó. Nó chạy cùng Windows; điều đó và mọi thứ khác đều nằm trong Cài đặt của nó.
 Restart	Khởi động lại
 Right	Phải
@@ -560,6 +584,7 @@ Showers	Mưa rào
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side of the screen	Cạnh màn hình
 Sign-in options	Tùy chọn đăng nhập
+Sizes, corners and shape as they first were; the theme stays	Kích thước, góc và hình dạng như ban đầu; giữ nguyên chủ đề
 Smart shelf	Kệ thông minh
 Snow	Tuyết
 Solid when closed	Đặc khi đóng
@@ -569,6 +594,7 @@ Sort lines	Sắp xếp dòng
 Sound	Âm thanh
 Sound output	Đầu ra âm thanh
 Space	Vũ trụ
+Space on a file in Explorer shows what is in it	Nhấn Space trên tệp trong Explorer để xem nội dung
 Sparkle	Lấp lánh
 Speakers	Loa
 Start	Bắt đầu
@@ -591,7 +617,6 @@ Task Manager	Trình quản lý tác vụ
 Task Manager order	Thứ tự Trình quản lý tác vụ
 Task Manager rows	Số hàng Trình quản lý tác vụ
 Taskbar settings	Cài đặt thanh tác vụ
-Tasks	Tác vụ
 Temperature	Nhiệt độ
 Text	Văn bản
 Text size	Cỡ chữ
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	Thanh phía t
 The clipboard has no link or program path.	Bộ nhớ tạm không có liên kết hay đường dẫn chương trình.
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
 The copied items always have one	Các mục đã sao chép luôn có
+The last look, {} s	Lần xem trước đó, {} giây
 The last ones show here	Những mục gần nhất hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
 The newest copies; the clipboard window has them all	Các bản sao mới nhất; cửa sổ bảng tạm có tất cả
-The notch at the top: its look, size and behaviour	Phần tai thỏ phía trên: giao diện, kích thước và hành vi
+The notch at the top: its colours, shape and size	Đảo ở phía trên: màu sắc, hình dạng và kích thước
 The one playing	Cái đang phát
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The shelf is full	Ngăn tệp đã đầy
@@ -627,6 +653,7 @@ The update could not be unpacked	Không thể giải nén bản cập nhật
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 The update has no Totthodhara in it	Bản cập nhật không có Totthodhara
 The update is being fetched again	Bản cập nhật đang được tải lại
+The version, updates, and where things are kept	Phiên bản, cập nhật và nơi lưu dữ liệu
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 The window couldn't be opened.	Không thể mở cửa sổ.
 Their copies stay out of the history	Bản sao của chúng không vào lịch sử
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara vẫn đang được sử dụng: {}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara vẫn đang chạy và không thể đóng: {}
 Totthodhara isn't in that folder any more	Totthodhara không còn ở trong thư mục đó nữa
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara cần Windows 10 phiên bản 2004 trở lên.
-Totthodhara on GitHub	Totthodhara trên GitHub
 Touchpad	Bàn di chuột
 Town or city	Thị trấn hoặc thành phố
 Transform and paste	Chuyển đổi và dán
@@ -725,9 +751,12 @@ Wallpaper	Hình nền
 Wallpapers	Hình nền
 Waves	Sóng
 Weather	Thời tiết
+Web pages as they look	Trang web đúng như hiển thị
+Web pages may go online	Cho phép trang web lên mạng
 Website	Trang web
 What a marked click looks like	Cách hiển thị một lần nhấp được đánh dấu
 What drops down from the island	Những gì trượt xuống từ island
+What it uses	Mức sử dụng
 What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
 What you opened shows while nothing is typed; off keeps none	Những gì bạn đã mở hiện ra khi chưa gõ gì; tắt thì không giữ lại
@@ -735,8 +764,8 @@ Whatever you start shows up here	Bất cứ thứ gì bạn khởi chạy sẽ h
 When nothing is playing	Khi không phát gì
 When several apps have music, the island shows this one	Khi nhiều ứng dụng có nhạc, đảo sẽ hiện ứng dụng này
 When still	Khi đứng yên
+When the island opens and hides, and what it shows while closed	Khi nào đảo mở và ẩn, và hiện gì khi đóng
 Where Totthodhara goes	Nơi Totthodhara xuất hiện
-Where things are kept, and the version	Nơi lưu dữ liệu và phiên bản
 Which monitor shows the island	Màn hình nào hiển thị island
 Which tabs the open island has, and their keys	Các tab của island khi mở và phím tắt của chúng
 While a fullscreen or maximised window covers it	Khi bị cửa sổ toàn màn hình hoặc phóng to che
@@ -756,6 +785,7 @@ Windows Update	Windows Update
 Windows asks for your permission once	Windows chỉ xin phép bạn một lần
 Windows asks once; Totthodhara then restarts	Windows hỏi một lần; sau đó Totthodhara khởi động lại
 Windows behind don't show through; music colours still do	Cửa sổ phía sau không lộ qua; màu của nhạc vẫn lộ qua
+Windows can't play this file here; it may open in another app	Windows không phát được tệp này ở đây; có thể mở bằng ứng dụng khác
 Windows can't read that picture	Windows không đọc được ảnh đó
 Windows couldn't join {}	Windows không thể kết nối với {}
 Windows couldn't list Wi-Fi networks	Windows không thể liệt kê các mạng Wi-Fi
@@ -806,6 +836,7 @@ under 1 min	dưới 1 phút
 {} documents	{} tài liệu
 {} done	Đã xong {}
 {} events	{} sự kiện
+{} files	{} tệp
 {} files saved	Đã lưu {} tệp
 {} free	{} trống
 {} h	{} giờ
@@ -818,6 +849,7 @@ under 1 min	dưới 1 phút
 {} min	{} phút
 {} more, scroll here	{} mục nữa, cuộn ở đây
 {} on the shelf	{} trên ngăn tệp
+{} pages	{} trang
 {} pictures	{} ảnh
 {} presentations	{} bản trình chiếu
 {} sound files	{} tệp âm thanh

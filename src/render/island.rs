@@ -302,6 +302,11 @@ impl IslandVisual {
     }
 
     /// Shows or hides the whole island (fullscreen apps, tray "Pause").
+    /// What moves and grows with the window; a video can lie over it.
+    pub fn over(&self) -> &ContainerVisual {
+        &self.root
+    }
+
     pub fn set_visible(&self, visible: bool) -> Result<()> {
         self.root.SetIsVisible(visible)
     }

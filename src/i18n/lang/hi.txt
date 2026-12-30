@@ -9,6 +9,8 @@
 +{} more	+{} और
 0 min	0 मिनट
 1 event	1 इवेंट
+1 file	1 फ़ाइल
+1 page	1 पेज
 7 days	7 दिन
 A longer message is cut after these	लंबा संदेश इसके बाद काटा जाता है
 A note before events	इवेंट से पहले रिमाइंडर
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	आइलैंड की तरह, इशारा करने तक एक पतली रेखा; विंडो टास्कबार तक पहुँचती हैं
 A video or picture behind the desktop icons	डेस्कटॉप आइकनों के पीछे एक वीडियो या तस्वीर
 A video's sound	वीडियो की आवाज़
+About & updates	परिचय और अपडेट
 About this PC	इस PC के बारे में
 Above Windows' taskbar; maximised windows stop at it	Windows टास्कबार के ऊपर; बड़ी की गई विंडो इस पर रुकती हैं
 Accessibility	पहुँच-योग्यता
@@ -48,9 +51,10 @@ Arrow	तीर
 As wide as the closed island	बंद आइलैंड जितनी चौड़ी
 Auto	स्वतः
 Automatic	अपने-आप
+Back to the defaults	डिफ़ॉल्ट पर वापस
 Background	पृष्ठभूमि
 Before it hides when still	रुके रहने पर छिपने से पहले
-Black	काला
+Behaviour	व्यवहार
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth और डिवाइस
 Bluetooth devices	Bluetooth डिवाइस
@@ -110,6 +114,7 @@ Closed corners	बंद होने पर कोने
 Closed height	बंद होने पर ऊँचाई
 Closed line sits	बंद रेखा की जगह
 Closed width	बंद होने पर चौड़ाई
+Closed: {} × {}	बंद: {} × {}
 Closing…	बंद हो रहा है…
 Cloudy	बादल
 Color filters	रंग फ़िल्टर
@@ -138,6 +143,7 @@ Couldn't be opened	खोला नहीं जा सका
 Couldn't keep a copy of your own wallpaper, so nothing was changed	आपके अपने वॉलपेपर की कॉपी नहीं रखी जा सकी, इसलिए कुछ नहीं बदला गया
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
 Couldn't save the picture: {}	चित्र सहेजा नहीं जा सका: {}
+Counted while a preview is open; closed, it only waits for Space	पूर्वावलोकन खुला रहने पर गिना जाता है; बंद होने पर यह सिर्फ़ Space का इंतज़ार करता है
 Crosshairs	क्रॉसहेयर
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	डिस्क
 Daily	रोज़ाना
-Data & about	डेटा और परिचय
+Dark	गहरा
 Data folder	डेटा फ़ोल्डर
 Data usage	डेटा उपयोग
 Date and time	दिनांक और समय
@@ -165,6 +171,7 @@ Drag all	सभी खींचें
 Drag files, pictures or text over the bar and a place to drop them opens in it	फ़ाइलें, चित्र या टेक्स्ट बार पर खींचें और उसमें उन्हें छोड़ने की जगह खुलती है
 Drag it out	इसे बाहर खींचें
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
+Drawing the page…	पेज बनाया जा रहा है…
 Drive {}	ड्राइव {}
 Drives	ड्राइव
 Drizzle	बूँदाबाँदी
@@ -176,6 +183,7 @@ Drop shelf	ड्रॉप शेल्फ़
 Drop zone while dragging	खींचते समय ड्रॉप ज़ोन
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
+Edge drew the page with {} and is gone again	Edge ने पेज {} में बनाया और बंद हो गया
 Ellipse	दीर्घवृत्त
 Empty pill	खाली कैप्सूल
 End	समाप्त करें
@@ -184,9 +192,11 @@ Energy saver	ऊर्जा बचतकर्ता
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोलें  ·  Ctrl+Enter: फ़ोल्डर दिखाएँ  ·  Esc: बंद करें
 Eraser	इरेज़र
 Events from the calendars you use	आपके कैलेंडर के इवेंट
+Everything on this page as it first was	इस पेज का सब कुछ पहले जैसा
 Exit	बाहर निकलें
 Extend	विस्तारित करें
 Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
+File preview	फ़ाइल पूर्वावलोकन
 File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Files from Everything	Everything से फ़ाइलें
@@ -210,6 +220,7 @@ Folders	फ़ोल्डर
 Follow mouse	माउस के साथ
 Fonts	फ़ॉन्ट
 For the weather in the Widgets tab	विजेट टैब में मौसम के लिए
+For their pictures and fonts on the internet; off keeps them on this PC	इंटरनेट पर मौजूद चित्रों और फ़ॉन्ट के लिए; बंद होने पर वे इसी PC पर रहते हैं
 Force end	ज़बरदस्ती बंद करें
 Forest	वन
 Forgets everything opened from Search	खोज से खोली गई हर चीज़ भूल जाता है
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
 Glass	ग्लास
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
+Graphics	ग्राफ़िक्स
 Graphite	ग्रेफ़ाइट
+HTML files drawn by Edge, out of sight; off shows their code	HTML फ़ाइलें Edge परदे के पीछे बनाता है; बंद होने पर कोड दिखता है
 Hanging	लटका हुआ
 Hanging joins the top edge like a laptop notch	लटका हुआ आकार लैपटॉप नॉच की तरह ऊपरी किनारे से जुड़ता है
 Heavy rain	भारी बारिश
 Height	ऊँचाई
+Hidden	छिपा हुआ
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide clocks	घड़ियाँ छिपाएँ
@@ -308,6 +322,7 @@ Live wallpaper	लाइव वॉलपेपर
 Loading controls…	नियंत्रण लोड हो रहे हैं…
 Location	स्थान
 Lock screen	लॉक स्क्रीन
+Look	रूप
 Look for updates	अपडेट देखें
 Looking for apps on this PC…	इस पीसी पर ऐप खोजे जा रहे हैं…
 Looking outside…	बाहर का मौसम देखा जा रहा है…
@@ -324,6 +339,7 @@ Mark up screenshots	स्क्रीनशॉट पर निशान लग
 Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
 Measuring…	मापा जा रहा है…
 Memory	मेमोरी
+Memory, at most	मेमोरी, अधिकतम
 Microphone	माइक्रोफ़ोन
 Microphone in use	माइक्रोफ़ोन उपयोग में है
 Microphone is muted	माइक्रोफ़ोन म्यूट है
@@ -340,6 +356,7 @@ More accessibility settings	अधिक पहुँच-योग्यता �
 More apps	अधिक ऐप्स
 More display settings	अधिक डिस्प्ले सेटिंग्स
 More files	अधिक फ़ाइलें
+More themes	और थीम
 More ways to keep it	इसे रखने के और तरीके
 Mostly clear	अधिकतर साफ़
 Mouse	माउस
@@ -405,11 +422,13 @@ Not supported on this Windows build	इस Windows बिल्ड पर सम
 Not there now	अब यहाँ नहीं है
 Notes	नोट्स
 Nothing came out of that file	उस फ़ाइल से कुछ नहीं निकला
+Nothing changed	कुछ नहीं बदला
 Nothing copied yet	अभी तक कुछ कॉपी नहीं किया गया
 Nothing counted here yet	अभी तक यहाँ कुछ गिना नहीं गया
 Nothing on this day	इस दिन कुछ नहीं
 Nothing playing	कुछ नहीं चल रहा
 Nothing to do	कोई कार्य नहीं
+Nothing yet: press Space on a file	अभी कुछ नहीं: किसी फ़ाइल पर Space दबाएँ
 Notification access is off	सूचना पहुँच बंद है
 Notifications	सूचनाएँ
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	सूचनाएँ सेट अप नहीं हैं: {}। आप इसे बाद में सूचनाएँ टैब में कर सकते हैं।
@@ -445,8 +464,10 @@ Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
 Open height	खुलने पर ऊँचाई
 Open network	खुला नेटवर्क
+Open now for {} s	अभी खुला है, {} से.
 Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
+Open: {} × {}	खुला: {} × {}
 Opens Search from any app	किसी भी ऐप से खोज खोलता है
 Or drag it from one to the other	या इसे एक से दूसरे पर खींचें
 Otherwise they are copied; the shelf itself never moves or deletes anything	नहीं तो कॉपी होती हैं; शेल्फ़ ख़ुद कभी कुछ नहीं हटाती या मिटाती
@@ -455,6 +476,7 @@ Over maximised windows	अधिकतम विंडो पर
 PC screen only	केवल PC स्क्रीन
 Paired	युग्मित
 Partly cloudy	आंशिक बादल
+Paste all ({})	सब पेस्ट करें ({})
 Paste link	लिंक पेस्ट करें
 Paste on click	क्लिक पर पेस्ट करें
 Pause behind full windows	पूरी विंडो के पीछे रोकें
@@ -484,6 +506,7 @@ Preview files with Space	Space से फ़ाइलों का पूर्�
 Previous, play or pause, and next while music plays	संगीत चलते समय पिछला, चलाएँ या रोकें, और अगला
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
+Processor	प्रोसेसर
 Processor and memory	प्रोसेसर और मेमोरी
 Processor and memory show on	प्रोसेसर और मेमोरी यहाँ दिखें
 Programs	प्रोग्राम
@@ -508,6 +531,7 @@ Remove Totthodhara	Totthodhara हटाएँ
 Remove Totthodhara from this PC?	इस PC से Totthodhara हटाएँ?
 Remove duplicate lines	दोहराई पंक्तियाँ हटाएँ
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
+Reset	रीसेट
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
 Right	दाएँ
@@ -560,6 +584,7 @@ Showers	बौछारें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side of the screen	स्क्रीन की तरफ़
 Sign-in options	साइन-इन विकल्प
+Sizes, corners and shape as they first were; the theme stays	साइज़, कोने और आकार पहले जैसे; थीम वही रहती है
 Smart shelf	स्मार्ट शेल्फ़
 Snow	बर्फ़
 Solid when closed	बंद होने पर ठोस
@@ -569,6 +594,7 @@ Sort lines	पंक्तियाँ क्रमबद्ध करें
 Sound	ध्वनि
 Sound output	ध्वनि आउटपुट
 Space	अंतरिक्ष
+Space on a file in Explorer shows what is in it	एक्सप्लोरर में फ़ाइल पर Space दबाने से उसकी सामग्री दिखती है
 Sparkle	चमक
 Speakers	स्पीकर
 Start	प्रारंभ
@@ -591,7 +617,6 @@ Task Manager	कार्य प्रबंधक
 Task Manager order	कार्य प्रबंधक क्रम
 Task Manager rows	कार्य प्रबंधक पंक्तियाँ
 Taskbar settings	टास्कबार सेटिंग्स
-Tasks	कार्य
 Temperature	तापमान
 Text	टेक्स्ट
 Text size	टेक्स्ट आकार
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	टास्�
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
 The copied items always have one	कॉपी किए गए आइटम पर हमेशा रहता है
+The last look, {} s	पिछली बार, {} से.
 The last ones show here	हाल की फ़ाइलें यहाँ दिखती हैं
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The newest copies; the clipboard window has them all	नई कॉपियाँ; क्लिपबोर्ड विंडो में सब हैं
-The notch at the top: its look, size and behaviour	ऊपर का नॉच: रूप, आकार और व्यवहार
+The notch at the top: its colours, shape and size	ऊपर का आइलैंड: रंग, आकार और साइज़
 The one playing	जो चल रहा है
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
 The shelf is full	शेल्फ़ भर गया है
@@ -627,6 +653,7 @@ The update could not be unpacked	अपडेट खोला नहीं ज�
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The update has no Totthodhara in it	अपडेट में Totthodhara नहीं है
 The update is being fetched again	अपडेट फिर से लाया जा रहा है
+The version, updates, and where things are kept	संस्करण, अपडेट, और चीज़ें कहाँ रखी हैं
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।
 Their copies stay out of the history	उनकी कॉपी इतिहास में नहीं रहती
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara अभी भी उपयोग म
 Totthodhara is still running and couldn't be closed: {}	Totthodhara अभी भी चल रहा है और बंद नहीं हो सका: {}
 Totthodhara isn't in that folder any more	Totthodhara अब उस फ़ोल्डर में नहीं है
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara को Windows 10 संस्करण 2004 या उसके बाद का चाहिए।
-Totthodhara on GitHub	GitHub पर Totthodhara
 Touchpad	टचपैड
 Town or city	कस्बा या शहर
 Transform and paste	बदलें और पेस्ट करें
@@ -725,9 +751,12 @@ Wallpaper	वॉलपेपर
 Wallpapers	वॉलपेपर
 Waves	तरंगें
 Weather	मौसम
+Web pages as they look	वेब पेज जैसे दिखते हैं
+Web pages may go online	वेब पेज ऑनलाइन जा सकते हैं
 Website	वेबसाइट
 What a marked click looks like	चिह्नित क्लिक कैसा दिखता है
 What drops down from the island	आइलैंड से क्या नीचे आता है
+What it uses	यह कितना लेता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
 What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
 What you opened shows while nothing is typed; off keeps none	जब तक कुछ नहीं लिखा, खोला गया दिखता है; बंद होने पर कुछ नहीं रखा जाता
@@ -735,8 +764,8 @@ Whatever you start shows up here	आप जो भी चलाएँगे, व
 When nothing is playing	जब कुछ नहीं चल रहा हो
 When several apps have music, the island shows this one	जब कई ऐप में संगीत हो, तो आइलैंड यह दिखाता है
 When still	रुके रहने पर
+When the island opens and hides, and what it shows while closed	आइलैंड कब खुलता और छिपता है, और बंद रहने पर क्या दिखाता है
 Where Totthodhara goes	Totthodhara कहाँ इंस्टॉल हो
-Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
 While a fullscreen or maximised window covers it	जब कोई फ़ुलस्क्रीन या बड़ी विंडो इसे ढक दे
@@ -756,6 +785,7 @@ Windows Update	Windows अपडेट
 Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है
 Windows asks once; Totthodhara then restarts	Windows एक बार पूछता है; फिर Totthodhara पुनः प्रारंभ होता है
 Windows behind don't show through; music colours still do	पीछे की विंडो नहीं झलकतीं; संगीत के रंग फिर भी दिखते हैं
+Windows can't play this file here; it may open in another app	Windows इस फ़ाइल को यहाँ नहीं चला सकता; शायद किसी और ऐप में खुले
 Windows can't read that picture	Windows वह चित्र नहीं पढ़ सकता
 Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
@@ -806,6 +836,7 @@ under 1 min	1 मिनट से कम
 {} documents	{} दस्तावेज़
 {} done	{} पूरे
 {} events	{} इवेंट
+{} files	{} फ़ाइलें
 {} files saved	{} फ़ाइलें सहेजी गईं
 {} free	{} खाली
 {} h	{} घं.
@@ -818,6 +849,7 @@ under 1 min	1 मिनट से कम
 {} min	{} मिनट
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
 {} on the shelf	शेल्फ़ पर {}
+{} pages	{} पेज
 {} pictures	{} चित्र
 {} presentations	{} प्रस्तुतियाँ
 {} sound files	{} ध्वनि फ़ाइलें

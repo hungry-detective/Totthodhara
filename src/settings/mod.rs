@@ -3,6 +3,7 @@
 pub mod apps;
 pub mod calendars;
 pub mod edit;
+mod island_preview;
 pub mod livegallery;
 pub mod model;
 pub mod widgets;

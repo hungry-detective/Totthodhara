@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, AtomicU64, Ordering}
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::SystemInformation::GetTickCount64;
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_ESCAPE, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_SPACE};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_END, VK_ADD, VK_ESCAPE, VK_HOME, VK_LWIN, VK_MENU, VK_NEXT, VK_OEM_MINUS, VK_OEM_PLUS, VK_PRIOR, VK_SUBTRACT, VK_RWIN, VK_SHIFT, VK_SPACE};
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GUITHREADINFO, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetWindowThreadProcessId, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_UP,
     PostMessageW,
@@ -21,6 +21,10 @@ const NAME_MS: u64 = 1200;
 
 static TARGET: AtomicIsize = AtomicIsize::new(0);
 static OPEN: AtomicBool = AtomicBool::new(false);
+/// It has more than fits: Page Up and Down, Home and End move it.
+static SCROLLS: AtomicBool = AtomicBool::new(false);
+/// It can be enlarged: + and − do that.
+static ZOOMS: AtomicBool = AtomicBool::new(false);
 /// When a letter or digit last went to a window with files.
 static TYPED_AT: AtomicU64 = AtomicU64::new(0);
 /// The key held down, whose repeats don't count.
@@ -40,6 +44,27 @@ impl Keys {
 /// Whether a preview is up (Esc is only ours then).
 pub fn set_open(on: bool) {
     OPEN.store(on, Ordering::Relaxed);
+}
+
+pub fn set_scrolls(on: bool) {
+    SCROLLS.store(on, Ordering::Relaxed);
+}
+
+pub fn set_zooms(on: bool) {
+    ZOOMS.store(on, Ordering::Relaxed);
+}
+
+/// + and −, beside the letters or the numbers.
+fn zooms(vk: u32) -> Option<Signal> {
+    match VIRTUAL_KEY(vk as u16) {
+        VK_OEM_PLUS | VK_ADD => Some(Signal::Closer),
+        VK_OEM_MINUS | VK_SUBTRACT => Some(Signal::Farther),
+        _ => None,
+    }
+}
+
+fn scrolls(vk: u32) -> bool {
+    [VK_PRIOR, VK_NEXT, VK_HOME, VK_END].iter().any(|k| u32::from(k.0) == vk)
 }
 
 fn class_of(h: HWND) -> String {
@@ -81,6 +106,8 @@ fn meaning(vk: u32, modified: bool, open: bool, since_letter: u64) -> Option<Sig
         _ if modified => None,
         VK_SPACE if open || since_letter >= NAME_MS => Some(Signal::Toggle),
         VK_ESCAPE if open => Some(Signal::Close),
+        _ if open && scrolls(vk) => Some(Signal::Scroll),
+        _ if open => zooms(vk),
         _ => None,
     }
 }
@@ -95,7 +122,8 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
         let k = unsafe { &*(lp.0 as *const KBDLLHOOKSTRUCT) };
         if k.flags.0 & LLKHF_UP.0 != 0 {
             HELD.store(0, Ordering::Relaxed);
-        } else if HELD.swap(k.vkCode, Ordering::Relaxed) != k.vkCode && pressed(k.vkCode) {
+        // Held down, only Page Up and Down, + and − go on.
+        } else if (HELD.swap(k.vkCode, Ordering::Relaxed) != k.vkCode || scrolls(k.vkCode) || zooms(k.vkCode).is_some()) && pressed(k.vkCode) {
             return LRESULT(1);
         }
     }
@@ -107,7 +135,8 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
 fn pressed(vk: u32) -> bool {
     let now = unsafe { GetTickCount64() };
     let names = (0x30..=0x5A).contains(&vk);
-    let ours = vk == u32::from(VK_SPACE.0) || (vk == u32::from(VK_ESCAPE.0) && OPEN.load(Ordering::Relaxed));
+    let up = OPEN.load(Ordering::Relaxed);
+    let ours = vk == u32::from(VK_SPACE.0) || (up && (vk == u32::from(VK_ESCAPE.0) || (scrolls(vk) && SCROLLS.load(Ordering::Relaxed)) || (zooms(vk).is_some() && ZOOMS.load(Ordering::Relaxed))));
     if !(names || ours) || !in_file_list() {
         return false;
     }
@@ -119,7 +148,7 @@ fn pressed(vk: u32) -> bool {
     let open = OPEN.load(Ordering::Relaxed);
     let Some(s) = meaning(vk, modified(), open, since) else { return false };
     unsafe {
-        let _ = PostMessageW(Some(HWND(TARGET.load(Ordering::Relaxed) as *mut _)), WM_APP_PREVIEW, WPARAM(s as usize), LPARAM(0));
+        let _ = PostMessageW(Some(HWND(TARGET.load(Ordering::Relaxed) as *mut _)), WM_APP_PREVIEW, WPARAM(s as usize), LPARAM(vk as isize));
     }
     open
 }
@@ -145,6 +174,10 @@ mod tests {
         assert_eq!(meaning(ESC, false, true, 0), Some(Signal::Close));
         assert_eq!(meaning(ESC, false, false, 5_000), None);
         assert_eq!(meaning(0x41, false, true, 5_000), None);
+        let down = u32::from(VK_NEXT.0);
+        assert_eq!((meaning(down, false, true, 0), meaning(down, false, false, 0)), (Some(Signal::Scroll), None));
+        let plus = u32::from(VK_ADD.0);
+        assert_eq!((meaning(plus, false, true, 0), meaning(plus, false, false, 5_000), meaning(plus, true, true, 0)), (Some(Signal::Closer), None, None));
     }
 
     #[test]

@@ -953,11 +953,15 @@ impl WallpapersCfg {
 pub struct PreviewCfg {
     /// Space on a file in Explorer shows what is in it.
     pub enabled: bool,
+    /// Web pages (.html) as they look, not their code.
+    pub web: bool,
+    /// Those pages may load what they need from the internet.
+    pub online: bool,
 }
 
 impl Default for PreviewCfg {
     fn default() -> Self {
-        Self { enabled: true }
+        Self { enabled: true, web: true, online: false }
     }
 }
 

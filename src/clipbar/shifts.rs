@@ -29,6 +29,16 @@ impl Shifts {
     }
 }
 
+/// Whether Shift is held, for choosing several copies. Holding it for that
+/// is then no tap of Shift.
+pub fn held_to_choose() -> bool {
+    let held = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(0x10) } < 0;
+    if held && let Ok(mut t) = TAPS.lock() {
+        t.get_or_insert_with(Taps::default).spoil();
+    }
+    held
+}
+
 /// Left Shift, right Shift, or Shift as Windows names it.
 pub fn is_shift(vk: u32) -> bool {
     matches!(vk, 0x10 | 0xA0 | 0xA1)

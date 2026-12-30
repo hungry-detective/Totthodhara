@@ -9,6 +9,8 @@
 +{} more	+{} weitere
 0 min	0 Min.
 1 event	1 Termin
+1 file	1 Datei
+1 page	1 Seite
 7 days	7 Tage
 A longer message is cut after these	Eine längere Nachricht wird danach gekürzt
 A note before events	Hinweis vor Terminen
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	Eine dünne Linie, bis Sie darauf zeigen, wie die Insel; Fenster reichen bis zur Taskleiste
 A video or picture behind the desktop icons	Ein Video oder Bild hinter den Desktopsymbolen
 A video's sound	Der Ton eines Videos
+About & updates	Info & Updates
 About this PC	Info
 Above Windows' taskbar; maximised windows stop at it	Über der Taskleiste von Windows; maximierte Fenster enden davor
 Accessibility	Barrierefreiheit
@@ -48,9 +51,10 @@ Arrow	Pfeil
 As wide as the closed island	So breit wie die geschlossene Insel
 Auto	Auto
 Automatic	Automatisch
+Back to the defaults	Zurück zum Standard
 Background	Hintergrund
 Before it hides when still	Bevor er sich im Stillstand ausblendet
-Black	Schwarz
+Behaviour	Verhalten
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth und Geräte
 Bluetooth devices	Bluetooth-Geräte
@@ -110,6 +114,7 @@ Closed corners	Ecken (geschlossen)
 Closed height	Höhe (geschlossen)
 Closed line sits	Die geschlossene Linie sitzt
 Closed width	Breite (geschlossen)
+Closed: {} × {}	Geschlossen: {} × {}
 Closing…	Wird geschlossen…
 Cloudy	Bewölkt
 Color filters	Farbfilter
@@ -138,6 +143,7 @@ Couldn't be opened	Konnte nicht geöffnet werden
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Ihr Hintergrund konnte nicht gesichert werden, daher wurde nichts geändert
 Couldn't save the picture	Bild konnte nicht gespeichert werden
 Couldn't save the picture: {}	Bild konnte nicht gespeichert werden: {}
+Counted while a preview is open; closed, it only waits for Space	Gezählt, solange eine Vorschau offen ist; sonst wartet sie nur auf die Leertaste
 Crosshairs	Fadenkreuz
 Ctrl+Alt+D	Strg+Alt+D
 Ctrl+Alt+H	Strg+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Strg+Umschalt+S
 Ctrl+Space	Strg+Leertaste
 DISK	DISK
 Daily	Täglich
-Data & about	Daten & Info
+Dark	Dunkel
 Data folder	Datenordner
 Data usage	Datennutzung
 Date and time	Datum und Uhrzeit
@@ -165,6 +171,7 @@ Drag all	Alle ziehen
 Drag files, pictures or text over the bar and a place to drop them opens in it	Dateien, Bilder oder Text über die Leiste ziehen, und darin öffnet sich ein Platz zum Ablegen
 Drag it out	Herausziehen
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bereich aufziehen oder Fenster anklicken  ·  Eingabe nimmt alles  ·  Esc
+Drawing the page…	Seite wird gezeichnet…
 Drive {}	Laufwerk {}
 Drives	Laufwerke
 Drizzle	Nieselregen
@@ -176,6 +183,7 @@ Drop shelf	Ablageregal
 Drop zone while dragging	Ablagefläche beim Ziehen
 Duplicate	Duplizieren
 Dynamic Island and dock	Dynamic Island und Dock
+Edge drew the page with {} and is gone again	Edge hat die Seite mit {} gezeichnet und ist wieder weg
 Ellipse	Ellipse
 Empty pill	Leere Pille
 End	Beenden
@@ -184,9 +192,11 @@ Energy saver	Energiesparmodus
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Eingabe öffnet  ·  Strg+Eingabe zeigt den Ordner  ·  Esc schließt
 Eraser	Radierer
 Events from the calendars you use	Termine aus Ihren Kalendern
+Everything on this page as it first was	Alles auf dieser Seite wie am Anfang
 Exit	Beenden
 Extend	Erweitern
 Fetched from LRCLIB using only the song title and artist	Von LRCLIB, nur anhand von Titel und Interpret
+File preview	Dateivorschau
 File shelf	Dateiablage
 Files	Dateien
 Files from Everything	Dateien aus Everything
@@ -210,6 +220,7 @@ Folders	Ordner
 Follow mouse	Maus folgen
 Fonts	Schriftarten
 For the weather in the Widgets tab	Für das Wetter im Tab „Widgets“
+For their pictures and fonts on the internet; off keeps them on this PC	Für ihre Bilder und Schriften im Internet; aus hält sie auf diesem PC
 Force end	Beenden erzwingen
 Forest	Wald
 Forgets everything opened from Search	Vergisst alles, was über die Suche geöffnet wurde
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	GitHub ist nicht erreichbar
 Glass	Glas
 Google Calendar, Outlook or Todoist, by their secret link	Google Kalender, Outlook oder Todoist über ihren geheimen Link
+Graphics	Grafik
 Graphite	Graphit
+HTML files drawn by Edge, out of sight; off shows their code	HTML-Dateien, unsichtbar von Edge gezeichnet; aus zeigt den Code
 Hanging	Hängend
 Hanging joins the top edge like a laptop notch	Hängend: am oberen Rand wie die Notch eines Laptops
 Heavy rain	Starkregen
 Height	Höhe
+Hidden	Ausgeblendet
 Hidden (password). Click to copy it again.	Ausgeblendet (Kennwort). Zum erneuten Kopieren klicken.
 Hidden on screen and encrypted for your Windows account	Ausgeblendet und für Ihr Windows-Konto verschlüsselt
 Hide clocks	Uhren ausblenden
@@ -308,6 +322,7 @@ Live wallpaper	Live-Hintergrund
 Loading controls…	Steuerelemente werden geladen…
 Location	Standort
 Lock screen	Sperrbildschirm
+Look	Aussehen
 Look for updates	Nach Updates suchen
 Looking for apps on this PC…	Suche Apps auf diesem PC…
 Looking outside…	Blick nach draußen…
@@ -324,6 +339,7 @@ Mark up screenshots	Screenshots beschriften
 Maximised and snapped windows stop below it	Maximierte und angedockte Fenster enden darunter
 Measuring…	Wird gemessen…
 Memory	Speicher
+Memory, at most	Speicher, höchstens
 Microphone	Mikrofon
 Microphone in use	Mikrofon wird verwendet
 Microphone is muted	Mikrofon stummgeschaltet
@@ -340,6 +356,7 @@ More accessibility settings	Weitere Einstellungen für Barrierefreiheit
 More apps	Weitere Apps
 More display settings	Weitere Anzeigeeinstellungen
 More files	Weitere Dateien
+More themes	Weitere Designs
 More ways to keep it	Weitere Arten, ihn zu behalten
 Mostly clear	Überwiegend klar
 Mouse	Maus
@@ -405,11 +422,13 @@ Not supported on this Windows build	In diesem Windows-Build nicht unterstützt
 Not there now	Nicht mehr da
 Notes	Notizen
 Nothing came out of that file	Aus dieser Datei kam nichts heraus
+Nothing changed	Nichts geändert
 Nothing copied yet	Noch nichts kopiert
 Nothing counted here yet	Hier wurde noch nichts gezählt
 Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
 Nothing to do	Nichts zu tun
+Nothing yet: press Space on a file	Noch nichts: Leertaste auf einer Datei drücken
 Notification access is off	Benachrichtigungszugriff ist aus
 Notifications	Benachrichtigungen
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Benachrichtigungen sind nicht eingerichtet: {}. Das geht später im Tab „Benachrichtigungen“.
@@ -445,8 +464,10 @@ Open corners	Ecken (offen)
 Open data folder	Datenordner öffnen
 Open height	Höhe (offen)
 Open network	Offenes Netzwerk
+Open now for {} s	Jetzt offen, seit {} s
 Open width	Breite (offen)
 Open {}	{} öffnen
+Open: {} × {}	Geöffnet: {} × {}
 Opens Search from any app	Öffnet die Suche aus jeder App
 Or drag it from one to the other	Oder ziehen Sie sie von einem zum anderen
 Otherwise they are copied; the shelf itself never moves or deletes anything	Sonst werden sie kopiert; das Regal selbst verschiebt oder löscht nie etwas
@@ -455,6 +476,7 @@ Over maximised windows	Über maximierten Fenstern
 PC screen only	Nur PC-Bildschirm
 Paired	Gekoppelt
 Partly cloudy	Teilweise bewölkt
+Paste all ({})	Alle einfügen ({})
 Paste link	Link einfügen
 Paste on click	Beim Klicken einfügen
 Pause behind full windows	Hinter vollen Fenstern anhalten
@@ -484,6 +506,7 @@ Preview files with Space	Dateivorschau mit Leertaste
 Previous, play or pause, and next while music plays	Zurück, Wiedergabe oder Pause und Weiter, während Musik läuft
 Printers and scanners	Drucker und Scanner
 Privacy and security	Datenschutz und Sicherheit
+Processor	Prozessor
 Processor and memory	Prozessor und Arbeitsspeicher
 Processor and memory show on	Prozessor und Arbeitsspeicher zeigen auf
 Programs	Programme
@@ -508,6 +531,7 @@ Remove Totthodhara	Totthodhara entfernen
 Remove Totthodhara from this PC?	Totthodhara von diesem PC entfernen?
 Remove duplicate lines	Doppelte Zeilen entfernen
 Removing. Windows may ask for your permission…	Wird entfernt. Windows fragt evtl. nach Ihrer Erlaubnis…
+Reset	Zurücksetzen
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Halten Sie den Zeiger auf die Insel oben am Bildschirm, um sie zu öffnen. Totthodhara startet mit Windows; das und alles andere finden Sie in den Einstellungen.
 Restart	Neu starten
 Right	Rechts
@@ -560,6 +584,7 @@ Showers	Schauer
 Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, damit sie keine Tabs verdeckt
 Side of the screen	Bildschirmseite
 Sign-in options	Anmeldeoptionen
+Sizes, corners and shape as they first were; the theme stays	Größen, Ecken und Form wie am Anfang; das Design bleibt
 Smart shelf	Smartes Regal
 Snow	Schnee
 Solid when closed	Deckend, wenn geschlossen
@@ -569,6 +594,7 @@ Sort lines	Zeilen sortieren
 Sound	Sound
 Sound output	Audioausgabe
 Space	Weltraum
+Space on a file in Explorer shows what is in it	Leertaste auf einer Datei im Explorer zeigt, was darin ist
 Sparkle	Funkeln
 Speakers	Lautsprecher
 Start	Start
@@ -591,7 +617,6 @@ Task Manager	Task-Manager
 Task Manager order	Task-Manager-Reihenfolge
 Task Manager rows	Task-Manager-Zeilen
 Taskbar settings	Taskleisteneinstellungen
-Tasks	Aufgaben
 Temperature	Temperatur
 Text	Text
 Text size	Textgröße
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	Die Leiste ü
 The clipboard has no link or program path.	Die Zwischenablage enthält keinen Link und keinen Programmpfad.
 The closed island stays a thin line; hover it to see the music	Die geschlossene Insel bleibt eine dünne Linie; zeigen Sie darauf, um die Musik zu sehen
 The copied items always have one	Die kopierten Einträge haben immer einen
+The last look, {} s	Der letzte Blick, {} s
 The last ones show here	Die letzten erscheinen hier
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
 The newest copies; the clipboard window has them all	Die neuesten Kopien; das Zwischenablage-Fenster hat alle
-The notch at the top: its look, size and behaviour	Die Notch oben: Aussehen, Größe und Verhalten
+The notch at the top: its colours, shape and size	Die Insel oben: Farben, Form und Größe
 The one playing	Der gerade spielt
 The picture service didn't answer	Der Bilderdienst antwortet nicht
 The shelf is full	Die Ablage ist voll
@@ -627,6 +653,7 @@ The update could not be unpacked	Das Update konnte nicht entpackt werden
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
 The update has no Totthodhara in it	Im Update ist kein Totthodhara
 The update is being fetched again	Das Update wird erneut geladen
+The version, updates, and where things are kept	Version, Updates und Speicherort
 The weather service didn't answer	Der Wetterdienst antwortet nicht
 The window couldn't be opened.	Das Fenster konnte nicht geöffnet werden.
 Their copies stay out of the history	Ihre Kopien bleiben aus dem Verlauf
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara wird noch verwendet: {}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara läuft noch und konnte nicht geschlossen werden: {}
 Totthodhara isn't in that folder any more	Totthodhara ist nicht mehr in diesem Ordner
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara benötigt Windows 10 Version 2004 oder neuer.
-Totthodhara on GitHub	Totthodhara auf GitHub
 Touchpad	Touchpad
 Town or city	Ort oder Stadt
 Transform and paste	Umwandeln und einfügen
@@ -725,9 +751,12 @@ Wallpaper	Hintergrund
 Wallpapers	Hintergründe
 Waves	Wellen
 Weather	Wetter
+Web pages as they look	Webseiten, wie sie aussehen
+Web pages may go online	Webseiten dürfen ins Internet
 Website	Website
 What a marked click looks like	Wie ein markierter Klick aussieht
 What drops down from the island	Was aus der Insel herunterklappt
+What it uses	Was sie verbraucht
 What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
 What you opened shows while nothing is typed; off keeps none	Was Sie geöffnet haben, erscheint, solange nichts eingegeben ist; aus behält nichts
@@ -735,8 +764,8 @@ Whatever you start shows up here	Alles, was Sie starten, erscheint hier
 When nothing is playing	Wenn nichts läuft
 When several apps have music, the island shows this one	Wenn mehrere Apps Musik haben, zeigt die Insel diese
 When still	Im Stillstand
+When the island opens and hides, and what it shows while closed	Wann sich die Insel öffnet und ausblendet und was sie geschlossen zeigt
 Where Totthodhara goes	Installationsordner für Totthodhara
-Where things are kept, and the version	Speicherort und Version
 Which monitor shows the island	Welcher Bildschirm die Insel zeigt
 Which tabs the open island has, and their keys	Tabs der geöffneten Insel und ihre Tasten
 While a fullscreen or maximised window covers it	Während ein Vollbild- oder maximiertes Fenster ihn verdeckt
@@ -756,6 +785,7 @@ Windows Update	Windows Update
 Windows asks for your permission once	Windows fragt einmal nach Ihrer Erlaubnis
 Windows asks once; Totthodhara then restarts	Windows fragt einmal; dann startet Totthodhara neu
 Windows behind don't show through; music colours still do	Fenster dahinter scheinen nicht durch, Musikfarben schon
+Windows can't play this file here; it may open in another app	Windows kann diese Datei hier nicht abspielen; vielleicht öffnet sie eine andere App
 Windows can't read that picture	Windows kann dieses Bild nicht lesen
 Windows couldn't join {}	Windows konnte keine Verbindung mit {} herstellen
 Windows couldn't list Wi-Fi networks	Windows konnte keine WLAN-Netzwerke auflisten
@@ -806,6 +836,7 @@ under 1 min	unter 1 Min.
 {} documents	{} Dokumente
 {} done	{} erledigt
 {} events	{} Termine
+{} files	{} Dateien
 {} files saved	{} Dateien gespeichert
 {} free	{} frei
 {} h	{} Std.
@@ -818,6 +849,7 @@ under 1 min	unter 1 Min.
 {} min	{} Min.
 {} more, scroll here	{} weitere, hier scrollen
 {} on the shelf	{} in der Ablage
+{} pages	{} Seiten
 {} pictures	{} Bilder
 {} presentations	{} Präsentationen
 {} sound files	{} Audiodateien

@@ -47,7 +47,7 @@ mod window;
 
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
-use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::Threading::{CreateMutexW, GetCurrentProcess, TerminateProcess};
 use windows::Win32::System::WinRT::{CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT, DispatcherQueueOptions};
 use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, FindWindowW, GetMessageW, MSG, PostMessageW, TranslateMessage};
 use windows::System::DispatcherQueueController;
@@ -126,6 +126,11 @@ fn run() -> Result<()> {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+        // The app has let go of everything of its own by now. Windows' graphics
+        // still hold things, and letting go of those while the process unloads
+        // counts as a crash, whose report kept the exe busy for half a minute:
+        // too long for an update. So nothing is unloaded.
+        let _ = TerminateProcess(GetCurrentProcess(), 0);
         Ok(())
     }
 }

@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicIsize, Ordering::SeqCst};
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
-use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::Graphics::Gdi::{ClientToScreen, MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, IDC_HAND, LoadCursorW, DestroyWindow, GUITHREADINFO, GetForegroundWindow, GetGUIThreadInfo, GetWindowThreadProcessId, HWND_TOPMOST, MA_NOACTIVATE,
@@ -55,6 +55,9 @@ pub fn place(anchor: RectI, work: RectI, n: usize, scale: f32) -> RectI {
     let top = if below + h <= work.bottom { below } else { (anchor.top - gap - h).max(work.top) };
     RectI { left, top, right: left + w, bottom: top + h }
 }
+
+/// The room "Paste all" takes under the rows once copies are chosen (DIP).
+pub const CHOSEN_H: f32 = 38.0;
 
 /// Which row is under `y` (DIP), if any.
 pub fn row_at(y: f32, n: usize) -> Option<usize> {
@@ -290,6 +293,10 @@ pub struct Smart {
     pub away: u8,
     /// Its right-click menu is open.
     pub menu: bool,
+    /// Chosen with Shift, in the order of the clicks.
+    pub chosen: Vec<u64>,
+    /// "Paste all", and the way out of choosing (DIP).
+    pub bar: Option<(RectF, RectF)>,
 }
 
 impl Smart {
@@ -313,7 +320,7 @@ impl Smart {
             Ok(visual)
         })();
         match built {
-            Ok(visual) => Ok(Smart { hwnd, visual, scale, rect, cards, hover: None, tracking: false, target, since: now, visited: false, away: 0, menu: false }),
+            Ok(visual) => Ok(Smart { hwnd, visual, scale, rect, cards, hover: None, tracking: false, target, since: now, visited: false, away: 0, menu: false, chosen: Vec::new(), bar: None }),
             Err(e) => {
                 unsafe {
                     let _ = DestroyWindow(hwnd);
@@ -328,11 +335,34 @@ impl Smart {
     }
 
     pub fn draw(&mut self, dev: &RenderDevice, cache: &TextCache, theme: &Theme) {
-        let (cards, hover) = (&self.cards, self.hover);
-        let res = draw_on(self.visual.content_surface(), &dev.dwrite, cache, theme, self.scale, |p| paint(p, cards, hover, theme));
+        if let Err(e) = self.fit(dev) {
+            crate::log::debug(&format!("smart shelf resize failed: {e}"));
+        }
+        let (cards, hover, chosen) = (&self.cards, self.hover, &self.chosen);
+        let mut bar = None;
+        let res = draw_on(self.visual.content_surface(), &dev.dwrite, cache, theme, self.scale, |p| bar = paint(p, cards, hover, chosen, theme));
+        self.bar = bar;
         if let Err(e) = res {
             crate::log::debug(&format!("smart shelf draw failed: {e}"));
         }
+    }
+
+    /// Makes it as tall as its rows, and the button when copies are chosen.
+    /// It grows down, or up where the screen ends.
+    fn fit(&mut self, dev: &RenderDevice) -> Result<()> {
+        let extra = if self.chosen.is_empty() { 0.0 } else { CHOSEN_H };
+        let h = ((height(self.cards.len()) + extra) * self.scale).round() as i32;
+        let r = self.rect;
+        if (h - r.height()).abs() <= 1 {
+            return Ok(());
+        }
+        let screen = crate::monitors::info_for(unsafe { MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST) }).map(|m| crate::monitors::work_area(m.rect).unwrap_or(m.rect));
+        let top = screen.map_or(r.top, |s| r.top.min(s.bottom - h).max(s.top));
+        self.rect = RectI { top, bottom: top + h, ..r };
+        let (w, hf) = (r.width() as f32, h as f32);
+        self.visual.resize_content(dev, w, hf)?;
+        self.visual.set_shape(Vector2 { x: w, y: hf }, Vector2 { x: 0.0, y: 0.0 }, RADIUS * self.scale, None, 0.0, false)?;
+        unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), r.left, top, r.width(), h, SWP_NOACTIVATE) }
     }
 
     /// Whether the pointer (screen px) is near the list.
@@ -344,15 +374,21 @@ impl Smart {
 }
 
 /// The copies, one a row, numbered as on the bar; the one under the
-/// pointer is lit.
-fn paint(p: &mut Painter, cards: &[Card], hover: Option<usize>, theme: &Theme) {
+/// pointer is lit, chosen ones are marked. Where "Paste all" and the way
+/// out are, once there are any.
+fn paint(p: &mut Painter, cards: &[Card], hover: Option<usize>, chosen: &[u64], theme: &Theme) -> Option<(RectF, RectF)> {
     for (i, c) in cards.iter().enumerate() {
         let r = RectF { x: PAD, y: PAD + i as f32 * ROW_H, w: W - 2.0 * PAD, h: ROW_H - 4.0 };
         if hover == Some(i) {
             p.round_rect(r, 9.0, Rgba(theme.accent.0, theme.accent.1, theme.accent.2, 0x40));
         }
         super::draw_card(p, r, i + 1, c, theme, false);
+        if let Some(n) = chosen.iter().position(|id| *id == c.id) {
+            crate::clipboard::panel::draw_chosen(p, r, 9.0, n + 1);
+        }
     }
+    let y = PAD + cards.len() as f32 * ROW_H + 2.0;
+    (!chosen.is_empty()).then(|| crate::clipboard::panel::draw_paste_bar(p, RectF { x: PAD, y, w: W - 2.0 * PAD, h: CHOSEN_H }, chosen.len()))
 }
 
 impl Drop for Smart {
@@ -434,7 +470,11 @@ mod tests {
         let h = height(cards.len());
         crate::ui::painter::shot::take("smart_shelf", W as u32, h as u32, |p| {
             p.round_rect(RectF { x: 0.0, y: 0.0, w: W, h }, RADIUS, Rgba(0x20, 0x22, 0x28, 0xFF));
-            paint(p, &cards, Some(1), &theme);
+            paint(p, &cards, Some(1), &[], &theme);
+        });
+        crate::ui::painter::shot::take("smart_shelf_choosing", W as u32, (h + CHOSEN_H) as u32, |p| {
+            p.round_rect(RectF { x: 0.0, y: 0.0, w: W, h: h + CHOSEN_H }, RADIUS, Rgba(0x20, 0x22, 0x28, 0xFF));
+            paint(p, &cards, None, &[3, 1], &theme);
         });
     }
 }

@@ -42,10 +42,11 @@ fn size(w: f32, h: f32) -> (u32, u32) {
     (px(w), px(h))
 }
 
-fn page(pdf: &PdfDocument, i: u32, to: To) -> Result<Vec<u8>> {
+fn page(pdf: &PdfDocument, i: u32, to: To, most: Option<u32>) -> Result<Vec<u8>> {
     let page = pdf.GetPage(i)?;
     let s = page.Size()?;
     let (w, h) = size(s.Width, s.Height);
+    let (w, h) = most.filter(|m| *m < w).map_or((w, h), |m| (m, (h as f32 * m as f32 / w as f32).round().max(1.0) as u32));
     let how = PdfPageRenderOptions::new()?;
     how.SetDestinationWidth(w)?;
     how.SetDestinationHeight(h)?;
@@ -60,6 +61,28 @@ fn page(pdf: &PdfDocument, i: u32, to: To) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// An open PDF, for looking through its pages.
+pub struct Pdf(PdfDocument);
+
+impl Pdf {
+    pub fn open(file: &Path) -> std::result::Result<Pdf, String> {
+        open(file).map(Pdf)
+    }
+
+    pub fn count(&self) -> u32 {
+        self.0.PageCount().unwrap_or(0)
+    }
+
+    pub fn size(&self, i: u32) -> (f32, f32) {
+        self.0.GetPage(i).and_then(|p| p.Size()).map_or((1.0, 1.0), |s| (s.Width, s.Height))
+    }
+
+    /// A page as a picture no wider than `most` px.
+    pub fn png(&self, i: u32, most: u32) -> std::result::Result<Vec<u8>, String> {
+        page(&self.0, i, To::Png, Some(most)).map_err(|e| why(&e))
+    }
+}
+
 /// Draws every page of `file` into the folder `out`. An empty error means it
 /// was stopped.
 pub fn draw(file: &Path, to: To, out: &Path, stop: &AtomicBool, progress: &dyn Fn(f32)) -> std::result::Result<Vec<PathBuf>, String> {
@@ -71,7 +94,7 @@ pub fn draw(file: &Path, to: To, out: &Path, stop: &AtomicBool, progress: &dyn F
                 return Err(String::new());
             }
             let path = out.join(format!("page{i}.{}", to.ending()));
-            let bytes = page(&pdf, i, to).map_err(|e| why(&e))?;
+            let bytes = page(&pdf, i, to, None).map_err(|e| why(&e))?;
             std::fs::write(&path, bytes).map_err(|e| {
                 log::debug(&format!("pdf page: {e}"));
                 crate::i18n::tr("There is no room for the pictures").to_string()

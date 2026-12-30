@@ -146,7 +146,7 @@ impl NotifPanel {
         let known: HashSet<u32> = self.store.items.iter().map(|i| i.id).collect();
         let fresh = new_popups(&known, items, &ctx.cfg.notifications.muted_apps, self.primed, &|i| banners.contains(&i.id));
         if ctx.cfg.popups.notifications {
-            self.popups.extend(fresh.iter().map(|i| crate::popups::notification(i.app.clone(), &one_line(&i.title, &i.body), i.aumid.clone(), ctx.cfg)));
+            self.popups.extend(fresh.iter().map(|i| crate::popups::notification(i.id, i.app.clone(), &one_line(&i.title, &i.body), i.aumid.clone(), ctx.cfg)));
         }
         if !fresh.is_empty() && !self.is_open {
             self.unread = true;
@@ -305,10 +305,8 @@ impl Panel for NotifPanel {
         match *a {
             NotifAction::Open(id) => {
                 if let Some(i) = self.store.items.iter().find(|i| i.id == id) {
-                    // Checked and opened as a shell item, never as an
-                    // explorer.exe command line.
                     if !i.aumid.is_empty() {
-                        crate::taskbar::pins::launch_app(&i.aumid);
+                        super::open::open(id, &i.aumid);
                     }
                 }
             }

@@ -57,7 +57,7 @@ Every text, link, colour, picture and file you copy becomes a card on a thin bar
 </tr>
 <tr>
 <td><b>Smart shelf.</b> Press <kbd>Shift</kbd> twice and your newest copies show by the text cursor (or the pointer). Click one to paste it; <kbd>Shift</kbd> twice again, a click elsewhere or <kbd>Esc</kbd> puts it away.</td>
-<td><b>Clipboard window.</b> Your whole history as cards, with search and tabs for text, links, pictures and files.</td>
+<td><b>Clipboard window.</b> Your whole history as cards, with search and tabs for text, links, pictures and files. Hold <kbd>Shift</kbd> and click to choose several, then <b>Paste all</b> pastes them in that order (on the bar and in the smart shelf too).</td>
 </tr>
 </table>
 
@@ -78,7 +78,7 @@ A video or picture behind your desktop icons, made to cost as little as possible
 ## 🖱️ And more
 
 - **Mouse tools:** press <kbd>Ctrl</kbd> twice to find the pointer, click marks, crosshairs, jump across screens, hide the pointer while typing.
-- **Space to preview:** press <kbd>Space</kbd> on a file in Explorer to see what is in it.
+- **Space to preview:** press <kbd>Space</kbd> on a file in Explorer to see what is in it: pictures and SVG drawings, every page of a PDF, web pages (HTML) as they look, videos and music that play right there, text and code, the words of Word, Excel, PowerPoint and OpenDocument files, and what a ZIP holds. Scroll with the wheel, the scrollbar, <kbd>Page Up</kbd>/<kbd>Page Down</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>. Zoom a picture with the wheel (<kbd>Ctrl</kbd> and the wheel for pages and text), <kbd>+</kbd>/<kbd>-</kbd>, or a double click, and drag to move it; GIFs move. Its page in Settings, **File preview**, also shows the memory, processor and graphics it uses.
 - **12 languages,** themes from glass to solid colours, and it follows Windows' light and dark mode.
 
 ## ⚙️ Settings
@@ -106,6 +106,7 @@ Nothing is sent anywhere unless you use the feature that needs it.
 | Wallpapers tab | Bing, Wallhaven, Picsum |
 | Calendars you add by link | The address you gave |
 | "Install Everything" in Search | winget, Windows' own installer, which downloads it from voidtools |
+| Web pages (HTML files) previewed with Space, only after you switch "Web pages may go online" on | Whatever addresses the page names |
 | Apps and sites you add | Only opened when you click them |
 
 ## Build from source

@@ -9,6 +9,8 @@
 +{} more	+{}개 더
 0 min	0분
 1 event	일정 1개
+1 file	파일 1개
+1 page	1페이지
 7 days	7일
 A longer message is cut after these	더 긴 메시지는 이후 잘립니다
 A note before events	일정 전 알림
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	아일랜드처럼 가리킬 때까지 얇은 선; 창은 작업 표시줄까지 닿습니다
 A video or picture behind the desktop icons	바탕 화면 아이콘 뒤의 동영상이나 그림
 A video's sound	동영상 소리
+About & updates	정보 및 업데이트
 About this PC	이 PC 정보
 Above Windows' taskbar; maximised windows stop at it	Windows 작업 표시줄 위. 최대화한 창은 여기까지
 Accessibility	접근성
@@ -48,9 +51,10 @@ Arrow	화살표
 As wide as the closed island	닫힌 아일랜드만큼 넓게
 Auto	자동
 Automatic	자동
+Back to the defaults	기본값으로 되돌리기
 Background	배경
 Before it hides when still	멈춘 뒤 숨기 전까지
-Black	검정
+Behaviour	동작
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth 및 장치
 Bluetooth devices	Bluetooth 장치
@@ -110,6 +114,7 @@ Closed corners	닫힘 상태 모서리
 Closed height	닫힘 상태 높이
 Closed line sits	닫힌 선의 위치
 Closed width	닫힘 상태 너비
+Closed: {} × {}	닫힘: {} × {}
 Closing…	닫는 중…
 Cloudy	흐림
 Color filters	색 필터
@@ -138,6 +143,7 @@ Couldn't be opened	열 수 없음
 Couldn't keep a copy of your own wallpaper, so nothing was changed	현재 배경 화면의 사본을 보관할 수 없어 아무것도 변경하지 않았습니다
 Couldn't save the picture	사진을 저장할 수 없습니다
 Couldn't save the picture: {}	사진을 저장할 수 없습니다: {}
+Counted while a preview is open; closed, it only waits for Space	미리 보기가 열려 있는 동안 측정합니다. 닫혀 있으면 Space만 기다립니다
 Crosshairs	십자선
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	디스크
 Daily	매일
-Data & about	데이터 및 정보
+Dark	어둡게
 Data folder	데이터 폴더
 Data usage	데이터 사용량
 Date and time	날짜 및 시간
@@ -165,6 +171,7 @@ Drag all	모두 끌기
 Drag files, pictures or text over the bar and a place to drop them opens in it	파일, 그림, 텍스트를 바 위로 끌면 그 안에 놓을 자리가 열립니다
 Drag it out	끌어서 꺼내기
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	영역을 드래그하거나 창을 클릭  ·  Enter: 전체 화면  ·  Esc
+Drawing the page…	페이지 그리는 중…
 Drive {}	드라이브 {}
 Drives	드라이브
 Drizzle	이슬비
@@ -176,6 +183,7 @@ Drop shelf	드롭 선반
 Drop zone while dragging	끌 때 놓을 곳 표시
 Duplicate	복제
 Dynamic Island and dock	다이내믹 아일랜드와 독
+Edge drew the page with {} and is gone again	Edge가 {}로 페이지를 그리고 종료했습니다
 Ellipse	타원
 Empty pill	빈 캡슐
 End	끝내기
@@ -184,9 +192,11 @@ Energy saver	에너지 절약
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: 열기  ·  Ctrl+Enter: 폴더 표시  ·  Esc: 닫기
 Eraser	지우개
 Events from the calendars you use	사용하는 캘린더의 일정
+Everything on this page as it first was	이 페이지의 모든 설정을 처음처럼
 Exit	끝내기
 Extend	확장
 Fetched from LRCLIB using only the song title and artist	곡 제목과 아티스트만 사용해 LRCLIB에서 가져옵니다
+File preview	파일 미리 보기
 File shelf	파일 선반
 Files	파일
 Files from Everything	Everything에서 파일 찾기
@@ -210,6 +220,7 @@ Folders	폴더
 Follow mouse	마우스 따라가기
 Fonts	글꼴
 For the weather in the Widgets tab	위젯 탭의 날씨에 사용
+For their pictures and fonts on the internet; off keeps them on this PC	인터넷의 그림과 글꼴을 위해. 끄면 이 PC 안에만 머묾
 Force end	강제 종료
 Forest	숲
 Forgets everything opened from Search	검색에서 연 항목을 모두 지웁니다
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	GitHub에 확인할 수 없습니다
 Glass	유리
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook, Todoist의 비공개 링크로
+Graphics	그래픽
 Graphite	그래파이트
+HTML files drawn by Edge, out of sight; off shows their code	HTML 파일을 Edge가 보이지 않게 그립니다. 끄면 코드를 표시
 Hanging	매달기
 Hanging joins the top edge like a laptop notch	매달기는 노트북 노치처럼 위쪽 가장자리에 붙습니다
 Heavy rain	폭우
 Height	높이
+Hidden	숨김
 Hidden (password). Click to copy it again.	숨김(암호). 클릭하면 다시 복사합니다.
 Hidden on screen and encrypted for your Windows account	화면에서 숨기고 Windows 계정용으로 암호화합니다
 Hide clocks	시계 숨기기
@@ -308,6 +322,7 @@ Live wallpaper	라이브 배경 화면
 Loading controls…	컨트롤 불러오는 중…
 Location	위치
 Lock screen	잠금 화면
+Look	모양
 Look for updates	업데이트 찾기
 Looking for apps on this PC…	이 PC에서 앱을 찾는 중…
 Looking outside…	바깥 날씨 확인 중…
@@ -324,6 +339,7 @@ Mark up screenshots	스크린샷에 표시하기
 Maximised and snapped windows stop below it	최대화하거나 스냅한 창은 그 아래에서 멈춥니다
 Measuring…	측정 중…
 Memory	메모리
+Memory, at most	메모리(최대)
 Microphone	마이크
 Microphone in use	마이크 사용 중
 Microphone is muted	마이크 음소거됨
@@ -340,6 +356,7 @@ More accessibility settings	추가 접근성 설정
 More apps	앱 더 보기
 More display settings	추가 디스플레이 설정
 More files	파일 더 보기
+More themes	테마 더 보기
 More ways to keep it	다른 보관 방법
 Mostly clear	대체로 맑음
 Mouse	마우스
@@ -405,11 +422,13 @@ Not supported on this Windows build	이 Windows 빌드에서는 지원되지 않
 Not there now	지금은 없음
 Notes	메모
 Nothing came out of that file	이 파일에서 나온 결과가 없습니다
+Nothing changed	변경 없음
 Nothing copied yet	아직 복사한 항목이 없습니다
 Nothing counted here yet	아직 기록이 없습니다
 Nothing on this day	이날 일정 없음
 Nothing playing	재생 중인 항목 없음
 Nothing to do	할 일이 없습니다
+Nothing yet: press Space on a file	아직 없음: 파일에서 Space를 누르세요
 Notification access is off	알림 액세스가 꺼져 있음
 Notifications	알림
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	알림이 설정되지 않았습니다: {}. 나중에 알림 탭에서 설정할 수 있습니다.
@@ -445,8 +464,10 @@ Open corners	열림 상태 모서리
 Open data folder	데이터 폴더 열기
 Open height	열림 상태 높이
 Open network	개방형 네트워크
+Open now for {} s	지금 열려 있음, {}초
 Open width	열림 상태 너비
 Open {}	{} 열기
+Open: {} × {}	열림: {} × {}
 Opens Search from any app	어느 앱에서나 검색을 엽니다
 Or drag it from one to the other	또는 한쪽에서 다른 쪽으로 끌어 옮기세요
 Otherwise they are copied; the shelf itself never moves or deletes anything	아니면 복사됩니다. 선반은 직접 옮기거나 지우지 않습니다
@@ -455,6 +476,7 @@ Over maximised windows	최대화된 창 위에서
 PC screen only	PC 화면만
 Paired	페어링됨
 Partly cloudy	구름 조금
+Paste all ({})	모두 붙여넣기 ({})
 Paste link	링크 붙여넣기
 Paste on click	클릭하면 붙여넣기
 Pause behind full windows	가득 찬 창 뒤에서는 일시정지
@@ -484,6 +506,7 @@ Preview files with Space	Space로 파일 미리 보기
 Previous, play or pause, and next while music plays	음악 재생 중 이전, 재생/일시정지, 다음
 Printers and scanners	프린터 및 스캐너
 Privacy and security	개인 정보 및 보안
+Processor	프로세서
 Processor and memory	프로세서와 메모리
 Processor and memory show on	프로세서와 메모리 표시 위치
 Programs	프로그램
@@ -508,6 +531,7 @@ Remove Totthodhara	Totthodhara 제거
 Remove Totthodhara from this PC?	이 PC에서 Totthodhara를 제거할까요?
 Remove duplicate lines	중복 줄 제거
 Removing. Windows may ask for your permission…	제거 중입니다. Windows에서 권한을 요청할 수 있습니다…
+Reset	초기화
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	화면 위쪽의 아일랜드에 포인터를 올리면 열립니다. Windows와 함께 시작되며, 이 옵션을 비롯한 모든 항목은 설정에 있습니다.
 Restart	다시 시작
 Right	오른쪽
@@ -560,6 +584,7 @@ Showers	소나기
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side of the screen	화면 쪽
 Sign-in options	로그인 옵션
+Sizes, corners and shape as they first were; the theme stays	크기, 모서리, 모양을 처음처럼; 테마는 그대로
 Smart shelf	스마트 선반
 Snow	눈
 Solid when closed	닫혔을 때 불투명
@@ -569,6 +594,7 @@ Sort lines	줄 정렬
 Sound	소리
 Sound output	소리 출력
 Space	우주
+Space on a file in Explorer shows what is in it	탐색기의 파일에서 Space를 누르면 내용을 표시
 Sparkle	반짝임
 Speakers	스피커
 Start	시작
@@ -591,7 +617,6 @@ Task Manager	작업 관리자
 Task Manager order	작업 관리자 정렬
 Task Manager rows	작업 관리자 행 수
 Taskbar settings	작업 표시줄 설정
-Tasks	작업
 Temperature	온도
 Text	텍스트
 Text size	텍스트 크기
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	작업 표시
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
 The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
 The copied items always have one	복사한 항목에는 항상 있습니다
+The last look, {} s	마지막 미리 보기, {}초
 The last ones show here	최근 항목이 여기에 표시됩니다
 The link didn't answer: check the internet connection, or copy it again.	링크가 응답하지 않습니다: 인터넷 연결을 확인하거나 다시 복사하세요.
 The newest copies; the clipboard window has them all	최신 복사 항목. 클립보드 창에 모두 있습니다
-The notch at the top: its look, size and behaviour	위쪽 노치: 모양, 크기, 동작
+The notch at the top: its colours, shape and size	위쪽 아일랜드: 색, 모양, 크기
 The one playing	재생 중인 것
 The picture service didn't answer	사진 서비스가 응답하지 않습니다
 The shelf is full	선반이 가득 찼습니다
@@ -627,6 +653,7 @@ The update could not be unpacked	업데이트의 압축을 풀 수 없습니다
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
 The update has no Totthodhara in it	업데이트에 Totthodhara가 없습니다
 The update is being fetched again	업데이트를 다시 받는 중입니다
+The version, updates, and where things are kept	버전, 업데이트, 저장 위치
 The weather service didn't answer	날씨 서비스가 응답하지 않습니다
 The window couldn't be opened.	창을 열 수 없습니다.
 Their copies stay out of the history	해당 복사본은 기록에 남지 않습니다
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara가 아직 사용 중입니다: {}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara가 아직 실행 중이며 닫을 수 없습니다: {}
 Totthodhara isn't in that folder any more	Totthodhara가 더 이상 그 폴더에 없습니다
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara에는 Windows 10 버전 2004 이상이 필요합니다.
-Totthodhara on GitHub	GitHub의 Totthodhara
 Touchpad	터치패드
 Town or city	도시 또는 지역
 Transform and paste	변환 후 붙여넣기
@@ -725,9 +751,12 @@ Wallpaper	배경 화면
 Wallpapers	배경 화면
 Waves	파도
 Weather	날씨
+Web pages as they look	웹 페이지를 보이는 그대로
+Web pages may go online	웹 페이지의 인터넷 연결 허용
 Website	웹사이트
 What a marked click looks like	표시된 클릭의 모양
 What drops down from the island	아일랜드에서 내려오는 항목
+What it uses	사용량
 What the closed island shows	닫힌 아일랜드에 표시할 내용
 What you copy, kept for later	복사한 항목을 나중을 위해 보관
 What you opened shows while nothing is typed; off keeps none	아무것도 입력하지 않으면 연 항목이 표시됩니다. 끄면 아무것도 남기지 않습니다
@@ -735,8 +764,8 @@ Whatever you start shows up here	재생하는 음악이 여기에 표시됩니�
 When nothing is playing	재생 중이 아닐 때
 When several apps have music, the island shows this one	여러 앱에 음악이 있을 때 아일랜드가 이것을 표시합니다
 When still	멈춰 있을 때
+When the island opens and hides, and what it shows while closed	아일랜드가 열리고 숨는 때, 닫혀 있을 때 보여 주는 것
 Where Totthodhara goes	Totthodhara 설치 위치
-Where things are kept, and the version	저장 위치 및 버전
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
 While a fullscreen or maximised window covers it	전체 화면이나 최대화된 창에 가려진 동안
@@ -756,6 +785,7 @@ Windows Update	Windows 업데이트
 Windows asks for your permission once	Windows에서 권한을 한 번 요청합니다
 Windows asks once; Totthodhara then restarts	Windows에서 한 번 물은 후 Totthodhara가 다시 시작됩니다
 Windows behind don't show through; music colours still do	뒤의 창은 비치지 않지만 음악 색상은 계속 표시됩니다
+Windows can't play this file here; it may open in another app	여기서 재생할 수 없습니다. 다른 앱에서 열릴 수 있습니다
 Windows can't read that picture	Windows에서 이 사진을 읽을 수 없습니다
 Windows couldn't join {}	Windows에서 {}에 연결할 수 없습니다
 Windows couldn't list Wi-Fi networks	Windows에서 Wi-Fi 네트워크 목록을 가져올 수 없습니다
@@ -806,6 +836,7 @@ under 1 min	1분 미만
 {} documents	문서 {}개
 {} done	완료 {}개
 {} events	일정 {}개
+{} files	파일 {}개
 {} files saved	파일 {}개 저장됨
 {} free	{} 사용 가능
 {} h	{}시간
@@ -818,6 +849,7 @@ under 1 min	1분 미만
 {} min	{}분
 {} more, scroll here	{}개 더 있음, 여기서 스크롤
 {} on the shelf	선반에 {}개
+{} pages	{}페이지
 {} pictures	사진 {}개
 {} presentations	프레젠테이션 {}개
 {} sound files	오디오 파일 {}개

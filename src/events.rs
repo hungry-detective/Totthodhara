@@ -68,6 +68,9 @@ pub enum ZoneNews {
 #[derive(Debug)]
 pub enum AppEvent {
     ConfigChanged,
+    /// A slider of Settings being dragged: the island tries this value of its
+    /// config section at once; None when it is let go.
+    Trial(Option<(&'static str, f32)>),
     /// CPU, memory and network use for the shelf bar, once a second.
     Meters(crate::clipbar::meters::Sample),
     /// A bar along a screen edge took, moved or gave back its space.

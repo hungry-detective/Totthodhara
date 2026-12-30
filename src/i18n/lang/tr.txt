@@ -9,6 +9,8 @@
 +{} more	+{} daha
 0 min	0 dk
 1 event	1 etkinlik
+1 file	1 dosya
+1 page	1 sayfa
 7 days	7 gün
 A longer message is cut after these	Daha uzun bir ileti bundan sonra kesilir
 A note before events	Etkinliklerden önce hatırlatma
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	Üzerine gelene kadar ince bir çizgi, ada gibi; pencereler görev çubuğuna kadar uzanır
 A video or picture behind the desktop icons	Masaüstü simgelerinin arkasında bir video veya resim
 A video's sound	Videonun sesi
+About & updates	Hakkında ve güncellemeler
 About this PC	Hakkında
 Above Windows' taskbar; maximised windows stop at it	Windows görev çubuğunun üstünde; büyütülmüş pencereler orada durur
 Accessibility	Erişilebilirlik
@@ -48,9 +51,10 @@ Arrow	Ok
 As wide as the closed island	Kapalı ada kadar geniş
 Auto	Otomatik
 Automatic	Otomatik
+Back to the defaults	Varsayılana dön
 Background	Arka plan
 Before it hides when still	Durduğunda gizlenmeden önce
-Black	Siyah
+Behaviour	Davranış
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth ve cihazlar
 Bluetooth devices	Bluetooth cihazları
@@ -110,6 +114,7 @@ Closed corners	Köşeler (kapalı)
 Closed height	Yükseklik (kapalı)
 Closed line sits	Kapalı çizginin yeri
 Closed width	Genişlik (kapalı)
+Closed: {} × {}	Kapalı: {} × {}
 Closing…	Kapatılıyor…
 Cloudy	Bulutlu
 Color filters	Renk filtreleri
@@ -138,6 +143,7 @@ Couldn't be opened	Açılamadı
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın kopyası saklanamadı, bu yüzden hiçbir şey değiştirilmedi
 Couldn't save the picture	Resim kaydedilemedi
 Couldn't save the picture: {}	Resim kaydedilemedi: {}
+Counted while a preview is open; closed, it only waits for Space	Önizleme açıkken sayılır; kapalıyken yalnızca Boşluk tuşunu bekler
 Crosshairs	Artı imleç
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Shift+S
 Ctrl+Space	Ctrl+Space
 DISK	DİSK
 Daily	Günlük
-Data & about	Veriler ve hakkında
+Dark	Koyu
 Data folder	Veri klasörü
 Data usage	Veri kullanımı
 Date and time	Tarih ve saat
@@ -165,6 +171,7 @@ Drag all	Tümünü sürükle
 Drag files, pictures or text over the bar and a place to drop them opens in it	Dosyaları, resimleri veya metni çubuğun üzerine sürükleyin; içinde bırakma yeri açılır
 Drag it out	Dışarı sürükleyin
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Bir alanı sürükleyerek seçin veya bir pencereye tıklayın  ·  Enter her şeyi alır  ·  Esc
+Drawing the page…	Sayfa çiziliyor…
 Drive {}	Sürücü {}
 Drives	Sürücüler
 Drizzle	Çisenti
@@ -176,6 +183,7 @@ Drop shelf	Bırakma rafı
 Drop zone while dragging	Sürüklerken bırakma alanı
 Duplicate	Çoğalt
 Dynamic Island and dock	Dynamic Island ve dock
+Edge drew the page with {} and is gone again	Edge sayfayı {} ile çizdi ve kapandı
 Ellipse	Elips
 Empty pill	Boş kapsül
 End	Sonlandır
@@ -184,9 +192,11 @@ Energy saver	Enerji tasarrufu
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter açar  ·  Ctrl+Enter klasörü gösterir  ·  Esc kapatır
 Eraser	Silgi
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
+Everything on this page as it first was	Bu sayfadaki her şey ilk hâline
 Exit	Çıkış
 Extend	Genişlet
 Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
+File preview	Dosya önizleme
 File shelf	Dosya rafı
 Files	Dosyalar
 Files from Everything	Dosyalar Everything'den
@@ -210,6 +220,7 @@ Folders	Klasörler
 Follow mouse	Fareyi izle
 Fonts	Yazı tipleri
 For the weather in the Widgets tab	Pencere öğeleri sekmesindeki hava durumu için
+For their pictures and fonts on the internet; off keeps them on this PC	İnternetteki resimleri ve yazı tipleri için; kapalıyken bu bilgisayarda kalır
 Force end	Zorla sonlandır
 Forest	Orman
 Forgets everything opened from Search	Aramadan açılan her şeyi unutur
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	GitHub'a ulaşılamadı
 Glass	Cam
 Google Calendar, Outlook or Todoist, by their secret link	Gizli bağlantılarıyla Google Takvim, Outlook veya Todoist
+Graphics	Grafik
 Graphite	Grafit
+HTML files drawn by Edge, out of sight; off shows their code	HTML dosyalarını Edge arka planda çizer; kapalıyken kodu gösterir
 Hanging	Sarkan
 Hanging joins the top edge like a laptop notch	Sarkan: dizüstü bilgisayar çentiği gibi üst kenara bitişir
 Heavy rain	Şiddetli yağmur
 Height	Yükseklik
+Hidden	Gizli
 Hidden (password). Click to copy it again.	Gizli (parola). Yeniden kopyalamak için tıklayın.
 Hidden on screen and encrypted for your Windows account	Ekranda gizlenir ve Windows hesabınız için şifrelenir
 Hide clocks	Saatleri gizle
@@ -308,6 +322,7 @@ Live wallpaper	Canlı duvar kağıdı
 Loading controls…	Denetimler yükleniyor…
 Location	Konum
 Lock screen	Kilit ekranı
+Look	Görünüm
 Look for updates	Güncellemeleri ara
 Looking for apps on this PC…	Bu bilgisayardaki uygulamalar aranıyor…
 Looking outside…	Dışarıya bakılıyor…
@@ -324,6 +339,7 @@ Mark up screenshots	Ekran görüntülerine işaret koy
 Maximised and snapped windows stop below it	Ekranı kaplayan ve yaslanan pencereler altında durur
 Measuring…	Ölçülüyor…
 Memory	Bellek
+Memory, at most	Bellek, en çok
 Microphone	Mikrofon
 Microphone in use	Mikrofon kullanımda
 Microphone is muted	Mikrofon sessiz
@@ -340,6 +356,7 @@ More accessibility settings	Diğer erişilebilirlik ayarları
 More apps	Diğer uygulamalar
 More display settings	Diğer ekran ayarları
 More files	Diğer dosyalar
+More themes	Diğer temalar
 More ways to keep it	Saklamanın diğer yolları
 Mostly clear	Çoğunlukla açık
 Mouse	Fare
@@ -405,11 +422,13 @@ Not supported on this Windows build	Bu Windows derlemesinde desteklenmiyor
 Not there now	Artık orada değil
 Notes	Notlar
 Nothing came out of that file	Bu dosyadan bir şey çıkmadı
+Nothing changed	Değişiklik yok
 Nothing copied yet	Henüz bir şey kopyalanmadı
 Nothing counted here yet	Burada henüz bir şey sayılmadı
 Nothing on this day	Bu günde bir şey yok
 Nothing playing	Çalan bir şey yok
 Nothing to do	Yapılacak bir şey yok
+Nothing yet: press Space on a file	Henüz yok: bir dosyada Boşluk tuşuna basın
 Notification access is off	Bildirim erişimi kapalı
 Notifications	Bildirimler
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Bildirimler ayarlanmadı: {}. Bunu daha sonra Bildirimler sekmesinde yapabilirsiniz.
@@ -445,8 +464,10 @@ Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
 Open height	Yükseklik (açık)
 Open network	Açık ağ
+Open now for {} s	Şimdi açık, {} sn
 Open width	Genişlik (açık)
 Open {}	{} sayfasını aç
+Open: {} × {}	Açık: {} × {}
 Opens Search from any app	Her uygulamadan aramayı açar
 Or drag it from one to the other	Ya da birinden diğerine sürükleyin
 Otherwise they are copied; the shelf itself never moves or deletes anything	Yoksa kopyalanır; raf kendisi hiçbir şeyi taşımaz veya silmez
@@ -455,6 +476,7 @@ Over maximised windows	Ekranı kaplayan pencerelerin üstünde
 PC screen only	Yalnızca bilgisayar ekranı
 Paired	Eşleştirildi
 Partly cloudy	Parçalı bulutlu
+Paste all ({})	Tümünü yapıştır ({})
 Paste link	Bağlantıyı yapıştır
 Paste on click	Tıklayınca yapıştır
 Pause behind full windows	Tam pencerelerin arkasında duraklat
@@ -484,6 +506,7 @@ Preview files with Space	Space ile dosya önizleme
 Previous, play or pause, and next while music plays	Müzik çalarken önceki, oynat veya duraklat ve sonraki
 Printers and scanners	Yazıcılar ve tarayıcılar
 Privacy and security	Gizlilik ve güvenlik
+Processor	İşlemci
 Processor and memory	İşlemci ve bellek
 Processor and memory show on	İşlemci ve bellek nerede görünsün
 Programs	Programlar
@@ -508,6 +531,7 @@ Remove Totthodhara	Totthodhara'ü kaldır
 Remove Totthodhara from this PC?	Totthodhara bu bilgisayardan kaldırılsın mı?
 Remove duplicate lines	Yinelenen satırları kaldır
 Removing. Windows may ask for your permission…	Kaldırılıyor. Windows izninizi isteyebilir…
+Reset	Sıfırla
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Açmak için işaretçiyi ekranın üstündeki adanın üzerinde bekletin. Windows ile başlar; bu ve diğer her şey Ayarlar'dadır.
 Restart	Yeniden başlat
 Right	Sağ
@@ -560,6 +584,7 @@ Showers	Sağanak
 Shrink to a thin line so it never covers tabs	Sekmeleri hiç kapatmaması için ince bir çizgiye küçülür
 Side of the screen	Ekranın tarafı
 Sign-in options	Oturum açma seçenekleri
+Sizes, corners and shape as they first were; the theme stays	Boyutlar, köşeler ve biçim ilk hâline; tema kalır
 Smart shelf	Akıllı raf
 Snow	Kar
 Solid when closed	Kapalıyken opak
@@ -569,6 +594,7 @@ Sort lines	Satırları sırala
 Sound	Ses
 Sound output	Ses çıkışı
 Space	Uzay
+Space on a file in Explorer shows what is in it	Gezgin’de bir dosyada Boşluk tuşu içindekini gösterir
 Sparkle	Parıltı
 Speakers	Hoparlörler
 Start	Başlat
@@ -591,7 +617,6 @@ Task Manager	Görev Yöneticisi
 Task Manager order	Görev Yöneticisi sırası
 Task Manager rows	Görev Yöneticisi satırları
 Taskbar settings	Görev çubuğu ayarları
-Tasks	Görevler
 Temperature	Sıcaklık
 Text	Metin
 Text size	Metin boyutu
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	Görev çubu�
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
 The closed island stays a thin line; hover it to see the music	Kapalı ada ince bir çizgi olarak kalır; müziği görmek için üzerine gelin
 The copied items always have one	Kopyalanan öğelerde her zaman vardır
+The last look, {} s	Son bakış, {} sn
 The last ones show here	Son kullanılanlar burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The newest copies; the clipboard window has them all	En yeni kopyalar; pano penceresinde hepsi var
-The notch at the top: its look, size and behaviour	Üstteki çentik: görünüm, boyut ve davranış
+The notch at the top: its colours, shape and size	Üstteki ada: renkleri, biçimi ve boyutu
 The one playing	Çalan
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The shelf is full	Raf dolu
@@ -627,6 +653,7 @@ The update could not be unpacked	Güncelleme açılamadı
 The update couldn't be put in place. Nothing has changed.	Güncelleme yerleştirilemedi. Hiçbir şey değişmedi.
 The update has no Totthodhara in it	Güncellemede Totthodhara yok
 The update is being fetched again	Güncelleme yeniden indiriliyor
+The version, updates, and where things are kept	Sürüm, güncellemeler ve verilerin saklandığı yer
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.
 Their copies stay out of the history	Kopyaları geçmişe girmez
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara hâlâ kullanımda: {}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara hâlâ çalışıyor ve kapatılamadı: {}
 Totthodhara isn't in that folder any more	Totthodhara artık o klasörde değil
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara, Windows 10 sürüm 2004 veya sonrasını gerektirir.
-Totthodhara on GitHub	GitHub'da Totthodhara
 Touchpad	Dokunmatik yüzey
 Town or city	İlçe veya şehir
 Transform and paste	Dönüştür ve yapıştır
@@ -725,9 +751,12 @@ Wallpaper	Duvar kağıdı
 Wallpapers	Duvar kağıtları
 Waves	Dalgalar
 Weather	Hava durumu
+Web pages as they look	Web sayfaları göründüğü gibi
+Web pages may go online	Web sayfaları internete bağlanabilir
 Website	Web sitesi
 What a marked click looks like	İşaretli tıklamanın görünümü
 What drops down from the island	Adadan aşağı açılanlar
+What it uses	Ne kadar kullanıyor
 What the closed island shows	Kapalı adanın gösterdiği
 What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
 What you opened shows while nothing is typed; off keeps none	Hiçbir şey yazılmadığında açtıklarınız görünür; kapalıyken hiçbiri tutulmaz
@@ -735,8 +764,8 @@ Whatever you start shows up here	Başlattığınız her şey burada görünür
 When nothing is playing	Hiçbir şey çalmıyorken
 When several apps have music, the island shows this one	Birden çok uygulamada müzik varken ada bunu gösterir
 When still	Hareketsizken
+When the island opens and hides, and what it shows while closed	Adanın ne zaman açılıp gizlendiği ve kapalıyken ne gösterdiği
 Where Totthodhara goes	Totthodhara yükleme konumu
-Where things are kept, and the version	Verilerin saklandığı yer ve sürüm
 Which monitor shows the island	Adanın gösterileceği monitör
 Which tabs the open island has, and their keys	Açık adadaki sekmeler ve tuşları
 While a fullscreen or maximised window covers it	Tam ekran veya büyütülmüş bir pencere onu kapatırken
@@ -756,6 +785,7 @@ Windows Update	Windows Update
 Windows asks for your permission once	Windows izninizi bir kez ister
 Windows asks once; Totthodhara then restarts	Windows bir kez sorar; ardından Totthodhara yeniden başlar
 Windows behind don't show through; music colours still do	Arkadaki pencereler görünmez; müzik renkleri yine görünür
+Windows can't play this file here; it may open in another app	Windows bu dosyayı burada oynatamıyor; başka bir uygulamada açılabilir
 Windows can't read that picture	Windows bu resmi okuyamıyor
 Windows couldn't join {}	Windows şu ağa bağlanamadı: {}
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi ağlarını listeleyemedi
@@ -806,6 +836,7 @@ under 1 min	1 dk'dan az
 {} documents	{} belge
 {} done	{} tamamlandı
 {} events	{} etkinlik
+{} files	{} dosya
 {} files saved	{} dosya kaydedildi
 {} free	{} boş
 {} h	{} sa
@@ -818,6 +849,7 @@ under 1 min	1 dk'dan az
 {} min	{} dk
 {} more, scroll here	{} tane daha, buradan kaydırın
 {} on the shelf	Rafta {}
+{} pages	{} sayfa
 {} pictures	{} resim
 {} presentations	{} sunu
 {} sound files	{} ses dosyası

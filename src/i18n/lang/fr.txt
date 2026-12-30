@@ -9,6 +9,8 @@
 +{} more	+{} autres
 0 min	0 min
 1 event	1 événement
+1 file	1 fichier
+1 page	1 page
 7 days	7 jours
 A longer message is cut after these	Un message plus long est coupé après
 A note before events	Une alerte avant les événements
@@ -16,6 +18,7 @@ A pen, highlighter, arrows, boxes and text under the area picked; Enter or Done 
 A thin line until you point at it, like the island; windows reach the taskbar	Une fine ligne jusqu’à ce que vous la pointiez, comme l’îlot ; les fenêtres vont jusqu’à la barre des tâches
 A video or picture behind the desktop icons	Une vidéo ou une image derrière les icônes du bureau
 A video's sound	Le son de la vidéo
+About & updates	À propos et mises à jour
 About this PC	Informations système
 Above Windows' taskbar; maximised windows stop at it	Au-dessus de la barre des tâches de Windows ; les fenêtres agrandies s'y arrêtent
 Accessibility	Accessibilité
@@ -48,9 +51,10 @@ Arrow	Flèche
 As wide as the closed island	Aussi large que l’îlot fermé
 Auto	Auto
 Automatic	Automatique
+Back to the defaults	Revenir aux valeurs par défaut
 Background	Arrière-plan
 Before it hides when still	Avant de se masquer à l’arrêt
-Black	Noir
+Behaviour	Comportement
 Bluetooth	Bluetooth
 Bluetooth and devices	Bluetooth et appareils
 Bluetooth devices	Appareils Bluetooth
@@ -110,6 +114,7 @@ Closed corners	Coins (fermé)
 Closed height	Hauteur (fermé)
 Closed line sits	La ligne fermée se place
 Closed width	Largeur (fermé)
+Closed: {} × {}	Fermée : {} × {}
 Closing…	Fermeture…
 Cloudy	Nuageux
 Color filters	Filtres de couleur
@@ -138,6 +143,7 @@ Couldn't be opened	Impossible d'ouvrir
 Couldn't keep a copy of your own wallpaper, so nothing was changed	Impossible de conserver une copie de votre fond d'écran : rien n'a été modifié
 Couldn't save the picture	Impossible d'enregistrer l'image
 Couldn't save the picture: {}	Impossible d'enregistrer l'image : {}
+Counted while a preview is open; closed, it only waits for Space	Compté tant qu’un aperçu est ouvert ; fermé, il attend seulement Espace
 Crosshairs	Réticule
 Ctrl+Alt+D	Ctrl+Alt+D
 Ctrl+Alt+H	Ctrl+Alt+H
@@ -147,7 +153,7 @@ Ctrl+Shift+S	Ctrl+Maj+S
 Ctrl+Space	Ctrl+Espace
 DISK	DISQUE
 Daily	Quotidien
-Data & about	Données et infos
+Dark	Sombre
 Data folder	Dossier de données
 Data usage	Utilisation des données
 Date and time	Date et heure
@@ -165,6 +171,7 @@ Drag all	Tout glisser
 Drag files, pictures or text over the bar and a place to drop them opens in it	Faites glisser des fichiers, images ou textes sur la barre et un emplacement pour les déposer s’y ouvre
 Drag it out	Faites-le glisser dehors
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Faites glisser sur une zone ou cliquez sur une fenêtre  ·  Entrée prend tout  ·  Échap
+Drawing the page…	Dessin de la page…
 Drive {}	Lecteur {}
 Drives	Lecteurs
 Drizzle	Bruine
@@ -176,6 +183,7 @@ Drop shelf	Étagère de dépôt
 Drop zone while dragging	Zone de dépôt pendant le glisser
 Duplicate	Dupliquer
 Dynamic Island and dock	Dynamic Island et dock
+Edge drew the page with {} and is gone again	Edge a dessiné la page avec {} et s’est refermé
 Ellipse	Ellipse
 Empty pill	Pilule vide
 End	Terminer
@@ -184,9 +192,11 @@ Energy saver	Économiseur d'énergie
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrée ouvre  ·  Ctrl+Entrée affiche le dossier  ·  Échap ferme
 Eraser	Gomme
 Events from the calendars you use	Événements de vos calendriers
+Everything on this page as it first was	Tout sur cette page comme au début
 Exit	Quitter
 Extend	Étendre
 Fetched from LRCLIB using only the song title and artist	Récupérées sur LRCLIB à partir du titre et de l'artiste uniquement
+File preview	Aperçu des fichiers
 File shelf	Étagère à fichiers
 Files	Fichiers
 Files from Everything	Fichiers depuis Everything
@@ -210,6 +220,7 @@ Folders	Dossiers
 Follow mouse	Suivre la souris
 Fonts	Polices
 For the weather in the Widgets tab	Pour la météo de l'onglet Widgets
+For their pictures and fonts on the internet; off keeps them on this PC	Pour leurs images et polices sur Internet ; désactivé, elles restent sur ce PC
 Force end	Forcer l'arrêt
 Forest	Forêt
 Forgets everything opened from Search	Oublie tout ce qui a été ouvert depuis Recherche
@@ -233,11 +244,14 @@ Ghibli	Ghibli
 GitHub couldn't be asked	Impossible de contacter GitHub
 Glass	Verre
 Google Calendar, Outlook or Todoist, by their secret link	Google Agenda, Outlook ou Todoist, via leur lien secret
+Graphics	Graphique
 Graphite	Graphite
+HTML files drawn by Edge, out of sight; off shows their code	Fichiers HTML dessinés par Edge en coulisse ; désactivé, montre leur code
 Hanging	Suspendu
 Hanging joins the top edge like a laptop notch	Suspendu : collé au bord supérieur comme l'encoche d'un portable
 Heavy rain	Fortes pluies
 Height	Hauteur
+Hidden	Masquée
 Hidden (password). Click to copy it again.	Masqué (mot de passe). Cliquez pour le recopier.
 Hidden on screen and encrypted for your Windows account	Masqués à l'écran et chiffrés pour votre compte Windows
 Hide clocks	Masquer les horloges
@@ -308,6 +322,7 @@ Live wallpaper	Fond d'écran animé
 Loading controls…	Chargement des contrôles…
 Location	Localisation
 Lock screen	Écran de verrouillage
+Look	Apparence
 Look for updates	Rechercher les mises à jour
 Looking for apps on this PC…	Recherche des apps sur ce PC…
 Looking outside…	Coup d'œil dehors…
@@ -324,6 +339,7 @@ Mark up screenshots	Annoter les captures
 Maximised and snapped windows stop below it	Les fenêtres agrandies et ancrées s'arrêtent en dessous
 Measuring…	Mesure…
 Memory	Mémoire
+Memory, at most	Mémoire, au plus
 Microphone	Microphone
 Microphone in use	Microphone utilisé
 Microphone is muted	Microphone coupé
@@ -340,6 +356,7 @@ More accessibility settings	Plus de paramètres d'accessibilité
 More apps	Plus d'applications
 More display settings	Plus de paramètres d'affichage
 More files	Plus de fichiers
+More themes	Plus de thèmes
 More ways to keep it	D’autres façons de la garder
 Mostly clear	Plutôt dégagé
 Mouse	Souris
@@ -405,11 +422,13 @@ Not supported on this Windows build	Non pris en charge sur cette build de Window
 Not there now	Introuvable
 Notes	Notes
 Nothing came out of that file	Ce fichier n'a rien produit
+Nothing changed	Rien de changé
 Nothing copied yet	Rien n'a encore été copié
 Nothing counted here yet	Rien n'a encore été compté ici
 Nothing on this day	Rien ce jour-là
 Nothing playing	Aucune lecture
 Nothing to do	Rien à faire
+Nothing yet: press Space on a file	Rien encore : appuyez sur Espace sur un fichier
 Notification access is off	L'accès aux notifications est désactivé
 Notifications	Notifications
 Notifications aren't set up: {}. You can do it later in the Notifications tab.	Notifications non configurées : {}. Vous pourrez le faire plus tard dans l'onglet Notifications.
@@ -445,8 +464,10 @@ Open corners	Coins (ouvert)
 Open data folder	Ouvrir le dossier de données
 Open height	Hauteur (ouvert)
 Open network	Réseau ouvert
+Open now for {} s	Ouvert depuis {} s
 Open width	Largeur (ouvert)
 Open {}	Ouvrir {}
+Open: {} × {}	Ouverte : {} × {}
 Opens Search from any app	Ouvre la recherche depuis n’importe quelle appli
 Or drag it from one to the other	Ou faites-le glisser de l'un à l'autre
 Otherwise they are copied; the shelf itself never moves or deletes anything	Sinon ils sont copiés ; l’étagère ne déplace ni ne supprime jamais rien
@@ -455,6 +476,7 @@ Over maximised windows	Sur les fenêtres agrandies
 PC screen only	Écran du PC uniquement
 Paired	Associé
 Partly cloudy	Partiellement nuageux
+Paste all ({})	Tout coller ({})
 Paste link	Coller le lien
 Paste on click	Coller au clic
 Pause behind full windows	Pause derrière les fenêtres pleines
@@ -484,6 +506,7 @@ Preview files with Space	Aperçu des fichiers avec Espace
 Previous, play or pause, and next while music plays	Précédent, lecture ou pause et suivant pendant la musique
 Printers and scanners	Imprimantes et scanners
 Privacy and security	Confidentialité et sécurité
+Processor	Processeur
 Processor and memory	Processeur et mémoire
 Processor and memory show on	Processeur et mémoire s'affichent sur
 Programs	Programmes
@@ -508,6 +531,7 @@ Remove Totthodhara	Supprimer Totthodhara
 Remove Totthodhara from this PC?	Supprimer Totthodhara de ce PC ?
 Remove duplicate lines	Supprimer les lignes en double
 Removing. Windows may ask for your permission…	Suppression. Windows peut vous demander l'autorisation…
+Reset	Réinitialiser
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Placez le pointeur sur l'îlot en haut de l'écran pour l'ouvrir. Il démarre avec Windows ; ce réglage et tous les autres sont dans ses Paramètres.
 Restart	Redémarrer
 Right	Droite
@@ -560,6 +584,7 @@ Showers	Averses
 Shrink to a thin line so it never covers tabs	Se réduit à une fine ligne pour ne jamais masquer les onglets
 Side of the screen	Côté de l’écran
 Sign-in options	Options de connexion
+Sizes, corners and shape as they first were; the theme stays	Tailles, coins et forme comme au début ; le thème reste
 Smart shelf	Étagère intelligente
 Snow	Neige
 Solid when closed	Opaque une fois fermé
@@ -569,6 +594,7 @@ Sort lines	Trier les lignes
 Sound	Son
 Sound output	Sortie audio
 Space	Espace
+Space on a file in Explorer shows what is in it	Espace sur un fichier de l’Explorateur montre son contenu
 Sparkle	Étincelle
 Speakers	Haut-parleurs
 Start	Démarrer
@@ -591,7 +617,6 @@ Task Manager	Gestionnaire des tâches
 Task Manager order	Ordre du Gestionnaire des tâches
 Task Manager rows	Lignes du Gestionnaire des tâches
 Taskbar settings	Paramètres de la barre des tâches
-Tasks	Tâches
 Temperature	Température
 Text	Texte
 Text size	Taille du texte
@@ -616,10 +641,11 @@ The bar above Windows' taskbar: what you copied, meters and clocks	La barre au-d
 The clipboard has no link or program path.	Le presse-papiers ne contient ni lien ni chemin de programme.
 The closed island stays a thin line; hover it to see the music	L'îlot fermé reste une ligne fine ; survolez-le pour voir la musique
 The copied items always have one	Les éléments copiés en ont toujours une
+The last look, {} s	Le dernier aperçu, {} s
 The last ones show here	Les dernières captures s'affichent ici
 The link didn't answer: check the internet connection, or copy it again.	Le lien ne répond pas : vérifiez la connexion Internet ou copiez-le à nouveau.
 The newest copies; the clipboard window has them all	Les copies les plus récentes ; la fenêtre du presse-papiers les a toutes
-The notch at the top: its look, size and behaviour	L’encoche en haut : apparence, taille et comportement
+The notch at the top: its colours, shape and size	L’île en haut : ses couleurs, sa forme et sa taille
 The one playing	Celui qui joue
 The picture service didn't answer	Le service d'images ne répond pas
 The shelf is full	L'étagère est pleine
@@ -627,6 +653,7 @@ The update could not be unpacked	La mise à jour n’a pas pu être décompress�
 The update couldn't be put in place. Nothing has changed.	Impossible d'installer la mise à jour. Rien n'a changé.
 The update has no Totthodhara in it	La mise à jour ne contient pas Totthodhara
 The update is being fetched again	La mise à jour est à nouveau téléchargée
+The version, updates, and where things are kept	La version, les mises à jour et l’emplacement des données
 The weather service didn't answer	Le service météo ne répond pas
 The window couldn't be opened.	Impossible d'ouvrir la fenêtre.
 Their copies stay out of the history	Leurs copies restent hors de l'historique
@@ -675,7 +702,6 @@ Totthodhara is still in use: {}	Totthodhara est toujours utilisé : {}
 Totthodhara is still running and couldn't be closed: {}	Totthodhara est toujours en cours d'exécution et n'a pas pu être fermé : {}
 Totthodhara isn't in that folder any more	Totthodhara n'est plus dans ce dossier
 Totthodhara needs Windows 10 version 2004 or later.	Totthodhara nécessite Windows 10 version 2004 ou ultérieure.
-Totthodhara on GitHub	Totthodhara sur GitHub
 Touchpad	Pavé tactile
 Town or city	Ville ou commune
 Transform and paste	Transformer et coller
@@ -725,9 +751,12 @@ Wallpaper	Fond d'écran
 Wallpapers	Fonds d'écran
 Waves	Vagues
 Weather	Météo
+Web pages as they look	Pages web telles qu’elles s’affichent
+Web pages may go online	Les pages web peuvent aller en ligne
 Website	Site web
 What a marked click looks like	L’aspect d’un clic marqué
 What drops down from the island	Ce qui descend de l'îlot
+What it uses	Ce qu’il consomme
 What the closed island shows	Ce qu'affiche l'îlot fermé
 What you copy, kept for later	Ce que vous copiez, gardé pour plus tard
 What you opened shows while nothing is typed; off keeps none	Ce que vous avez ouvert s’affiche tant que rien n’est tapé ; désactivé, rien n’est gardé
@@ -735,8 +764,8 @@ Whatever you start shows up here	Tout ce que vous lancez apparaît ici
 When nothing is playing	Quand rien n'est en lecture
 When several apps have music, the island shows this one	Quand plusieurs apps ont de la musique, l'île montre celle-ci
 When still	À l’arrêt
+When the island opens and hides, and what it shows while closed	Quand l’île s’ouvre et se masque, et ce qu’elle montre fermée
 Where Totthodhara goes	Dossier d'installation de Totthodhara
-Where things are kept, and the version	Emplacement des données et version
 Which monitor shows the island	Écran qui affiche l'îlot
 Which tabs the open island has, and their keys	Onglets de l'îlot ouvert et leurs raccourcis
 While a fullscreen or maximised window covers it	Quand une fenêtre plein écran ou agrandie le couvre
@@ -756,6 +785,7 @@ Windows Update	Windows Update
 Windows asks for your permission once	Windows vous demande l'autorisation une seule fois
 Windows asks once; Totthodhara then restarts	Windows demande une fois ; Totthodhara redémarre ensuite
 Windows behind don't show through; music colours still do	Les fenêtres derrière ne transparaissent pas ; les couleurs de la musique, si
+Windows can't play this file here; it may open in another app	Windows ne peut pas lire ce fichier ici ; une autre application le pourra peut-être
 Windows can't read that picture	Windows ne peut pas lire cette image
 Windows couldn't join {}	Windows n'a pas pu se connecter à {}
 Windows couldn't list Wi-Fi networks	Windows n'a pas pu lister les réseaux Wi-Fi
@@ -806,6 +836,7 @@ under 1 min	moins d'1 min
 {} documents	{} documents
 {} done	{} terminées
 {} events	{} événements
+{} files	{} fichiers
 {} files saved	{} fichiers enregistrés
 {} free	{} libres
 {} h	{} h
@@ -818,6 +849,7 @@ under 1 min	moins d'1 min
 {} min	{} min
 {} more, scroll here	{} de plus, faites défiler ici
 {} on the shelf	{} sur l'étagère
+{} pages	{} pages
 {} pictures	{} images
 {} presentations	{} présentations
 {} sound files	{} fichiers audio

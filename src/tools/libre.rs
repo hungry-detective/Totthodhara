@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::JobObjects::{
-    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject, QueryInformationJobObject, JobObjectBasicAccountingInformation, JOBOBJECT_BASIC_ACCOUNTING_INFORMATION,
 };
 use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows::Win32::System::Threading::CREATE_NO_WINDOW;
@@ -83,10 +83,10 @@ fn arguments(kind: Kind, file: &Path, to: To, out: &Path, settings: &Path) -> Ve
 }
 
 /// Ends everything in it when it goes.
-struct Job(HANDLE);
+pub struct Job(HANDLE);
 
 impl Job {
-    fn new() -> windows::core::Result<Job> {
+    pub fn new() -> windows::core::Result<Job> {
         unsafe {
             let job = Job(CreateJobObjectW(None, None)?);
             let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
@@ -94,6 +94,22 @@ impl Job {
             SetInformationJobObject(job.0, JobObjectExtendedLimitInformation, (&raw const limits).cast(), size_of_val(&limits) as u32)?;
             Ok(job)
         }
+    }
+
+    pub fn add(&self, child: &std::process::Child) -> windows::core::Result<()> {
+        unsafe { AssignProcessToJobObject(self.0, HANDLE(child.as_raw_handle())) }
+    }
+
+    /// The most memory everything in it had at once (bytes), and the
+    /// processor time it took (100 ns).
+    pub fn used(&self) -> (u64, u64) {
+        let mut most = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        let mut time = JOBOBJECT_BASIC_ACCOUNTING_INFORMATION::default();
+        unsafe {
+            let _ = QueryInformationJobObject(Some(self.0), JobObjectExtendedLimitInformation, (&raw mut most).cast(), size_of_val(&most) as u32, None);
+            let _ = QueryInformationJobObject(Some(self.0), JobObjectBasicAccountingInformation, (&raw mut time).cast(), size_of_val(&time) as u32, None);
+        }
+        (most.PeakJobMemoryUsed as u64, (time.TotalKernelTime + time.TotalUserTime).max(0) as u64)
     }
 }
 
@@ -132,7 +148,7 @@ fn run(program: &Path, kind: Kind, file: &Path, to: To, out: &Path, settings: &P
     let mut run = Command::new(program);
     run.args(arguments(kind, file, to, out, settings)).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(CREATE_NO_WINDOW.0);
     let mut child = run.spawn().map_err(|e| says(&e))?;
-    if let Err(e) = unsafe { AssignProcessToJobObject(job.0, HANDLE(child.as_raw_handle())) } {
+    if let Err(e) = job.add(&child) {
         let _ = child.kill();
         return Err(says(&e));
     }
